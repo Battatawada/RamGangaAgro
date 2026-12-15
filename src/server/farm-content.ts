@@ -51,7 +51,7 @@ export const publicFarm = cache(async () => {
     ),
   ]);
   for (const row of settings) {
-    if (row.section === "operators") continue;
+    if (row.section === "operators" || row.section === "pricing") continue;
     Object.assign(result[row.section], row.fields);
     if (row.section === "policy") result.policyDate = row.modified;
   }

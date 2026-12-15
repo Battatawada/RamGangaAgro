@@ -43,6 +43,7 @@ const headings = {
   farm: "Farm and crops",
   policy: "Policies and wholesale",
   operators: "Private operator directory",
+  pricing: "Private shop prices",
 };
 const statuses = {
   new: "New",
@@ -61,7 +62,9 @@ function Settings({ rows }: { rows: SettingsRow[] }) {
           {headings[section]}
         </summary>
         <p className="my-5 text-ink-muted">
-          {section === "operators"
+          {section === "pricing"
+            ? "These figures appear only in the administrator shop preview. They do not enable sales."
+            : section === "operators"
             ? "Visible only to administrators. Invitations, access and MFA are managed in Clerk."
             : section === "policy"
               ? "Full notices replace the standard text. Leave blank for the built-in policy. Retention text describes your practice and does not schedule deletion."

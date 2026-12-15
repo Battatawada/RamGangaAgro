@@ -1,3 +1,4 @@
+import ShopPreview from "@/app/admin/preview/page";
 import { renderToStaticMarkup } from "react-dom/server";
 import AdminArea from "@/app/admin/[area]/page";
 import Dashboard from "@/app/admin/page";
@@ -96,7 +97,17 @@ it("runs dashboard workflows against development and rolls back all changes", as
         );
         expect(row.matches).toBe(true);
       }
+      const [pricing] = await tx.execute<{ revision: number }>(
+        sql`select revision from farm_settings where section='pricing'`,
+      );
+      await save("settings", "pricing", {
+        loose: "123.45", packed: "678.90", revision: String(pricing?.revision ?? 0),
+      });
+      const preview = renderToStaticMarkup(await ShopPreview());
+      expect(preview.includes("123.45")).toBe(true);
+      expect(preview.includes("678.90")).toBe(true);
       const result = await publicFarm();
+      expect(result).not.toHaveProperty("pricing");
       expect(result.farm.story).toBe(tag);
       expect(result.business.email).toBe("farm@example.org");
       expect(result.policy.minimum).toBe("42");
@@ -217,7 +228,7 @@ it("runs dashboard workflows against development and rolls back all changes", as
       const [audit] = await tx.execute<{ count: number }>(
         sql`select count(*)::int as count from audit_log where actor_clerk_user_id=${harness.actor} and action like 'admin.%'`,
       );
-      expect(audit.count).toBe(22 + 3 * Object.keys(slots).length);
+      expect(audit.count).toBe(23 + 3 * Object.keys(slots).length);
       throw rollback;
     });
   } catch (error) {
@@ -226,4 +237,4 @@ it("runs dashboard workflows against development and rolls back all changes", as
     await closeDbForTests();
     vi.unstubAllEnvs();
   }
-}, 150000);
+}, 210000);

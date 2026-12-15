@@ -1,3 +1,4 @@
+import { FarmView } from "@/components/FarmView";
 import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { metadataFor } from "@/content/seo";
 export const metadata: Metadata = metadataFor("/wholesale");
 
 export default async function WholesalePage() {
-  const { policy } = await publicFarm();
+  const { policy, business, photos } = await publicFarm();
   return (
     <>
       <Breadcrumbs items={[{ label: "Wholesale" }]} path="/wholesale" />
@@ -24,8 +25,17 @@ export default async function WholesalePage() {
           Nothing on this form is an order or a contract. The farm confirms
           availability on reply. Read our <Link href="/privacy" className="text-link">privacy policy</Link> before sending.
         </p>
-        <div className="mt-10 max-w-[40rem]">
+        <div className="mt-10 grid items-start gap-12 lg:grid-cols-2">
           <WholesaleForm minimum={Number(policy.minimum)} gstRequired={policy.gst === "required"} />
+          <aside className="grid gap-5 bg-paper-raised p-6">
+            <FarmView photos={photos} slot="rice" />
+            <h2 className="type-h3">Talk to the farm</h2>
+            {business.dispatchPin && <p>Dispatch PIN · {business.dispatchPin}, Rajasthan</p>}
+            <p>Tell us whether you need a trial lot or a regular supply. We’ll check the available grain, packing options and freight for your destination before quoting.</p>
+            {business.phone && <a className="text-link" href={"tel:" + business.phone.replace(/[^+0-9]/g, "")}>{business.phone}</a>}
+            {business.email && <a className="text-link break-all" href={"mailto:" + business.email}>{business.email}</a>}
+            <Link href="/grow/raktshali-rice" className="text-link">See the rice up close</Link>
+          </aside>
         </div>
         <p className="mt-8">
           <Link href="/contact" className="text-link">

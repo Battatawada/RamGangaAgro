@@ -21,6 +21,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             enquiries: "Enquiries",
             subscribers: "Waitlist",
             journal: "Journal",
+            preview: "Shop preview",
           }).map(([path, label]) => (
             <Link
               key={path}

@@ -251,7 +251,7 @@ export const storyChapters: StoryChapter[] = [
     paragraphs: [
       "Leave your email address for a single note when the next harvest is ready.",
     ],
-    status: "placeholder",
+    status: "approved",
     mediaId: "seasonal-line",
     href: "/follow",
     linkLabel: "Join the waitlist",

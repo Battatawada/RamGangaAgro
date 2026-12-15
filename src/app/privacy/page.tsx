@@ -71,8 +71,8 @@ export default async function PrivacyPage() {
             </p>
             <p className="mt-4 text-ink-muted">
               <strong>Wholesale enquiries.</strong> We store your name and email
-              with your company, phone number, GSTIN, crop, quantity,
-              destination and sample request so the farm can respond to your
+              with your company, phone number, crop, quantity, destination,
+              and any GSTIN, buyer requirements or sample request you provide so the farm can respond to your
               enquiry.
             </p>
             {process.env.NEXT_PUBLIC_SENTRY_DSN?.trim() ? (

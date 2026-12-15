@@ -90,7 +90,7 @@ export default async function CropPage({ params }: Params) {
             <p className="mt-4 text-ink-muted">Season: {crop.season}</p>
           ) : null}
         </div>
-        {rice ? <RiceGallery description={rice.description} /> : (
+        {rice ? <RiceGallery secondary={photos.some(p => p.slot === "grain")} description={rice.description} /> : (
         <figure className="m-0">
           <div className={`flex justify-center px-8 py-10 ${cropPanelClass[crop.tone]}`}>
             {hero ? (

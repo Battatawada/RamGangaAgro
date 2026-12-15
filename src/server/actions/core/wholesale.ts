@@ -17,6 +17,7 @@ function formatWholesaleMessage(data: z.infer<typeof wholesaleSchema>): string {
     `Phone: ${data.phone}`,
     `GSTIN: ${data.gstin}`,
     `Sample requested: ${data.sample === "on" ? "yes" : "no"}`,
+    ...(data.requirements ? ["Buyer requirements: " + data.requirements] : []),
   ].join("\n");
 }
 

@@ -93,6 +93,7 @@ export const wholesaleRules = (minimum: number, gstRequired: boolean) => z
       value => (!gstRequired && value === "") || gstinPattern.test(value),
       "Enter a valid 15-character GSTIN.",
     ).prefault(""),
+    requirements: z.string().trim().max(800).optional(),
     sample: z.literal("on").optional(),
     website: z.string().max(0),
   })

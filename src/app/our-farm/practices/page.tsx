@@ -1,3 +1,4 @@
+import { FarmView } from "@/components/FarmView";
 import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { fileContent } from "@/content/source";
 export const metadata: Metadata = metadataFor("/our-farm/practices");
 
 export default async function PracticesPage() {
-  const { farm } = await publicFarm();
+  const { farm, photos } = await publicFarm();
   const opening = fileContent.chapterById("farm-practices");
   const sections = fileContent
     .chaptersFor("practices")
@@ -38,7 +39,15 @@ export default async function PracticesPage() {
           <DecorativeMark id="seeds" className="h-20 w-44" />
         </div>
 
-        <div className="mt-16 max-w-[40rem] lg:mt-20">
+        <section className="mt-12 grid items-center gap-10 border-t border-line pt-10 md:grid-cols-2">
+          <FarmView photos={photos} slot="calves" portrait />
+          <div className="max-w-[35rem]">
+            <h2 className="type-h2">Ganga, Yamuna and Santoshi</h2>
+            <p className="type-deck mt-6">These are three of the names you’ll hear in our cowshed. Our Gir cows, their calves and our Gir bull are part of the family.</p>
+            <p className="mt-5 leading-relaxed">At home we say Gau Mata. For us, that means looking after them every day, whether we’re sowing a field or waiting for the next season. We don’t sell our cows or their products.</p>
+          </div>
+        </section>
+        <div className="mt-12 max-w-[40rem]">
           {[
             ["Our first steps with vermicompost", farm.motivation],
             ["From the cows to the field", farm.methods],

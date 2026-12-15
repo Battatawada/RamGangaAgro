@@ -55,6 +55,20 @@ describe("farm administration", () => {
     );
   });
 
+  it("accepts small buyer enquiries and validates private price fields", () => {
+    const fields = wholesaleRules(1, false).shape;
+    expect(fields.quantityKg.safeParse("1").success).toBe(true);
+    expect(fields.gstin.safeParse("").success).toBe(true);
+    expect(fields.requirements.safeParse("Trial lot").success).toBe(true);
+    expect(fields.requirements.safeParse("a".repeat(801)).success).toBe(false);
+    const data = new FormData();
+    data.set("loose", "123");
+    data.set("packed", "456");
+    expect(parseSettings("pricing", data).fields?.packed).toBe("456");
+    data.set("loose", "-1");
+    expect(parseSettings("pricing", data).error).toBe("loose");
+  });
+
   it("limits post URLs to a single safe slug", () => {
     expect(postSchema.shape.slug.safeParse("../admin").success).toBe(false);
     expect(postSchema.shape.slug.safeParse("first-harvest").success).toBe(true);

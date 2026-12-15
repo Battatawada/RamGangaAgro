@@ -1,3 +1,4 @@
+import { FarmView } from "@/components/FarmView";
 import Image from "next/image";
 import { publicFarm } from "@/server/farm-content";
 import { publishedPosts } from "@/server/farm-content";
@@ -134,7 +135,9 @@ export default async function HomePage() {
           </p>
         </div>
         <div className="hero-plate">
-          {hero ? (
+          {photos.some(p => p.slot === "farm") ? (
+            <FarmView photos={photos} slot="farm" priority />
+          ) : hero ? (
             <HeroPlate primary={hero} priority />
           ) : (
             <PhotoSlot label="A field photograph will appear here when the farm supplies one." />
@@ -181,7 +184,8 @@ export default async function HomePage() {
           ) : null}
           {natural ? (
             <div className="border-t border-green pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
-              <p className="type-eyebrow mb-5 text-green">{natural.eyebrow}</p>
+              <FarmView photos={photos} slot="cows" />
+              <p className="type-eyebrow my-5 text-green">{natural.eyebrow}</p>
               <h2 className="type-h2">{natural.title}</h2>
               {natural.paragraphs.map((paragraph) => (
                 <p key={paragraph} className="mt-6 max-w-[36ch] text-ink-muted">

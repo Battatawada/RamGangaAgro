@@ -11,6 +11,7 @@ export const sections = {
     entity: "Business type",
     postalAddress: "Postal address with PIN",
     phone: "Public phone",
+    dispatchPin: "Wholesale dispatch PIN code",
     email: "Public email",
     privacyEmail: "Privacy and grievance email",
     responseTime: "Typical reply time",
@@ -42,6 +43,10 @@ export const sections = {
     privacy: "Privacy notice",
     terms: "Website terms",
   },
+  pricing: {
+    loose: "Loose rice reference (₹ per kg)",
+    packed: "Estimated packed rice (₹ per kg)",
+  },
   operators: {
     adminName: "Primary administrator",
     adminEmail: "Administrator email",
@@ -51,7 +56,7 @@ export const sections = {
   },
 };
 export type Section = keyof typeof sections;
-export const sectionKey = z.enum(["business", "farm", "policy", "operators"]);
+export const sectionKey = z.enum(["business", "farm", "policy", "operators", "pricing"]);
 export const slots = {
   farm: "Farm landscape",
   rice: "Rice",
@@ -59,15 +64,16 @@ export const slots = {
   harvest: "Harvest",
   team: "Farm team",
   entrance: "Farm entrance",
+  light: "Low sunlight",
+  path: "Green corridor",
+  rows: "Field rows",
+  garden: "Farm garden",
+  grain: "Second grain view",
+  calves: "Calves",
+  cows: "Gir herd",
+  fodder: "Feeding trough",
 };
-export const photoSlot = z.enum([
-  "farm",
-  "rice",
-  "wheat",
-  "harvest",
-  "team",
-  "entrance",
-]);
+export const photoSlot = z.enum(Object.keys(slots) as (keyof typeof slots)[]);
 export const longFields = new Set([
   "story",
   "motivation",
@@ -84,6 +90,7 @@ export const defaults: Record<Section, Record<string, string>> = {
   farm: {},
   policy: { minimum: "25", gst: "required" },
   operators: {},
+  pricing: {},
 };
 
 export function parseSettings(section: Section, form: FormData) {
@@ -97,6 +104,8 @@ export function parseSettings(section: Section, form: FormData) {
       rule = z.union([z.email().max(254), z.literal("")]);
     if (name in socialProfiles)
       rule = z.union([z.url({ protocol: /^https$/ }).max(500), z.literal("")]);
+    if (section === "pricing") rule = z.string().regex(/^(?:[1-9]\d{0,5}(?:\.\d{1,2})?)?$/);
+    if (name === "dispatchPin") rule = z.string().regex(/^(?:[1-9]\d{5})?$/);
     if (name === "phone") rule = z.string().regex(/^[+0-9() -]{6,28}$|^$/);
     if (name === "minimum") rule = z.string().regex(/^[1-9]\d{0,5}$/);
     if (name === "gst") rule = z.enum(["required", "optional"]);

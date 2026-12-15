@@ -1,3 +1,4 @@
+import { FarmView } from "@/components/FarmView";
 import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { fileContent } from "@/content/source";
 export const metadata: Metadata = metadataFor("/our-farm/the-land");
 
 export default async function TheLandPage() {
-  const { farm } = await publicFarm();
+  const { farm, photos } = await publicFarm();
   const land = fileContent.chapterById("farm-land");
   const note = fileContent.chapterById("farm-land-note");
 
@@ -42,6 +43,11 @@ export default async function TheLandPage() {
           ))}
         </div>
 
+        <div className="my-12 grid gap-7 sm:grid-cols-2">
+          {["rows", "path", "garden", "light"].map(slot => (
+            <FarmView key={slot} photos={photos} slot={slot} />
+          ))}
+        </div>
         {!farm.visits && note ? (
           <div className="max-w-[40rem]">
             <FieldObservation title={note.title} paragraphs={note.paragraphs} />

@@ -73,13 +73,8 @@ describe("public content boundaries", () => {
     expect(html).toContain('alt=""');
   });
 
-  it("keeps placeholder chapters free of measurements", () => {
+  it("has no unfinished placeholder chapters", () => {
     const placeholders = storyChapters.filter((chapter) => chapter.status === "placeholder");
-    expect(placeholders.length).toBeGreaterThan(0);
-    const text = placeholders
-      .flatMap((chapter) => [chapter.title, ...chapter.paragraphs])
-      .join(" ")
-      .toLowerCase();
-    expect(text).not.toMatch(/\d+\s*(acre|hectare|kg|ton)/);
+    expect(placeholders).toHaveLength(0);
   });
 });

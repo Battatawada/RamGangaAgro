@@ -1,3 +1,4 @@
+import { FarmView } from "@/components/FarmView";
 import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { fileContent } from "@/content/source";
 export const metadata: Metadata = metadataFor("/our-farm/story");
 
 export default async function StoryPage() {
-  const { farm } = await publicFarm();
+  const { farm, photos } = await publicFarm();
   const opening = fileContent.chapterById("farm-story");
   const next = fileContent.chapterById("farm-story-gap");
 
@@ -56,6 +57,7 @@ export default async function StoryPage() {
           ) : null}
         </div>
 
+        <div className="my-10 max-w-3xl"><FarmView photos={photos} slot="garden" /></div>
         {next ? (
           <WhatComesNext
             title={next.title}

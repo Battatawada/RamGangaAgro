@@ -77,8 +77,13 @@ export function WholesaleForm({ minimum, gstRequired }: { minimum: number; gstRe
         />
       </FieldBlock>
 
-      <FieldBlock label="Destination" error={errors.destination} id="wholesale-dest">
+      <FieldBlock label="Delivery town, state and PIN code" error={errors.destination} id="wholesale-dest">
         <input id="wholesale-dest" name="destination" required className="field-input" />
+      </FieldBlock>
+
+      <FieldBlock label="Buyer requirements (optional)" error={errors.requirements} id="wholesale-requirements">
+        <textarea id="wholesale-requirements" name="requirements" rows={4} maxLength={800}
+          placeholder="Preferred bag size, milling, monthly volume and delivery date" className="field-input" />
       </FieldBlock>
 
       <FieldBlock label={gstRequired ? "GSTIN" : "GSTIN (optional)"} error={errors.gstin} id="wholesale-gstin">

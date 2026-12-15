@@ -1,3 +1,4 @@
+import { FarmView } from "@/components/FarmView";
 import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -33,24 +34,10 @@ export default async function OurFarmPage() {
             Other crops · {farm.others}
           </p>
         )}
-        {photos.length > 0 && (
-          <div className="mt-12 grid gap-6 sm:grid-cols-2">
-            {photos.map((photo) => (
-              <figure key={photo.slot}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  className="aspect-[4/3] w-full object-cover"
-                  src={"/farm-photo/" + photo.slot}
-                  alt={photo.description}
-                  loading="lazy"
-                />
-                <figcaption className="mt-2 text-ink-muted">
-                  {photo.description}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
+        <div className="mt-10 grid items-start gap-8 sm:grid-cols-2">
+          <FarmView photos={photos} slot="farm" priority />
+          <FarmView photos={photos} slot="cows" />
+        </div>
         <ul className="mt-16 grid list-none gap-x-16 gap-y-12 p-0 md:grid-cols-2 lg:mt-20">
           {chapters.map((chapter) => (
             <li key={chapter.id} className="border-t border-line pt-6">
@@ -70,6 +57,11 @@ export default async function OurFarmPage() {
             </li>
           ))}
         </ul>
+        <div className="mt-14 grid items-start gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {photos.filter(p => !["farm", "cows"].includes(p.slot)).map(p => (
+            <FarmView key={p.slot} photos={photos} slot={p.slot} portrait={p.slot === "calves"} />
+          ))}
+        </div>
       </div>
     </>
   );
