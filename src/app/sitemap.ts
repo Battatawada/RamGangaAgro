@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import type { MetadataRoute } from "next";
 import { siteContentLastModified } from "@/content/content-revision";
 import { listDiscoveryPaths } from "@/content/discovery-paths";
@@ -9,6 +10,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return paths.map((path) => ({
     url: path === "/" ? site.url : `${site.url}${path}`,
-    lastModified: siteContentLastModified,
+    ...(path.startsWith("/journal") ? {} : { lastModified: siteContentLastModified }),
   }));
 }

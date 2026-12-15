@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   date,
+  customType,
   index,
   integer,
   jsonb,
@@ -325,3 +326,40 @@ export const media = pgTable(
     ),
   ],
 );
+
+export const farmSettings = pgTable("farm_settings", {
+  section: text("section").primaryKey(),
+  fields: jsonb("fields").notNull(),
+  revision: integer("revision").notNull().default(1),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const farmPosts = pgTable("farm_posts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  excerpt: text("excerpt").notNull(),
+  body: text("body").notNull(),
+  byline: text("byline").notNull(),
+  crop: text("crop").notNull().default(""),
+  publishedOn: date("published_on").notNull(),
+  published: boolean("published").notNull().default(false),
+  revision: integer("revision").notNull().default(1),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const enquiryProgress = pgTable("enquiry_progress", {
+  messageId: uuid("message_id").primaryKey(),
+  status: text("status").notNull(),
+  note: text("note").notNull().default(""),
+  revision: integer("revision").notNull().default(1),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [check("enquiry_progress_status_check", sql`${table.status} in ('new','in_progress','replied','archived')`)]);
+
+const bytea = customType<{data: Buffer}>({dataType: () => "bytea"});
+export const farmPhotos = pgTable("farm_photos", {
+  slot: text("slot").primaryKey(),
+  description: text("description").notNull(),
+  image: bytea("image").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

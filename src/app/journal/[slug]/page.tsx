@@ -1,3 +1,4 @@
+import { publishedPosts } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -16,7 +17,7 @@ type Params = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const post = fileContent.getPost(slug);
+  const post = (await publishedPosts(slug))[0];
   if (!post) {
     return { title: "Page not found", robots: { index: false, follow: true } };
   }
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function JournalEntryPage({ params }: Params) {
   const { slug } = await params;
-  const post = fileContent.getPost(slug);
+  const post = (await publishedPosts(slug))[0];
   if (!post) notFound();
 
   const nonce = requestNonce(await headers());

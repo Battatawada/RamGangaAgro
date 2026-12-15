@@ -1,3 +1,4 @@
+import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -7,7 +8,8 @@ import { fileContent } from "@/content/source";
 
 export const metadata: Metadata = metadataFor("/our-farm/practices");
 
-export default function PracticesPage() {
+export default async function PracticesPage() {
+  const { farm } = await publicFarm();
   const opening = fileContent.chapterById("farm-practices");
   const sections = fileContent
     .chaptersFor("practices")
@@ -16,7 +18,10 @@ export default function PracticesPage() {
   return (
     <>
       <Breadcrumbs
-        items={[{ label: "Our Farm", href: "/our-farm" }, { label: "Natural farming" }]}
+        items={[
+          { label: "Our Farm", href: "/our-farm" },
+          { label: "Natural farming" },
+        ]}
         path="/our-farm/practices"
       />
       <div className="container-page section">
@@ -24,6 +29,16 @@ export default function PracticesPage() {
           <div>
             <p className="type-eyebrow mb-5 text-green">{opening?.eyebrow}</p>
             <h1 className="type-h1">{opening?.title ?? "Natural farming."}</h1>
+            {farm.motivation && (
+              <p className="mt-5 whitespace-pre-line">
+                <strong>Why we farm naturally</strong> {farm.motivation}
+              </p>
+            )}
+            {farm.methods && (
+              <p className="mt-5 whitespace-pre-line">
+                <strong>How we grow</strong> {farm.methods}
+              </p>
+            )}
             {opening?.paragraphs.map((paragraph) => (
               <p key={paragraph} className="type-deck mt-6 text-ink-muted">
                 {paragraph}

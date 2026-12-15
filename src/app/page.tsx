@@ -1,3 +1,5 @@
+import { publicFarm } from "@/server/farm-content";
+import { publishedPosts } from "@/server/farm-content";
 import Link from "next/link";
 import { preload } from "react-dom";
 import { Button } from "@/components/Button";
@@ -17,7 +19,7 @@ import { isEnabled } from "@/server/flags";
 
 export const metadata = metadataFor("/");
 
-function CropSpread({ crop }: { crop: Crop }) {
+function CropSpread({ crop, update }: { crop: Crop; update?: string }) {
   const drawing = mediaById(crop.mediaId);
   const image = drawing ? (
     <IllustrationImage
@@ -33,11 +35,10 @@ function CropSpread({ crop }: { crop: Crop }) {
         <div className="container-page grid items-center gap-10 py-16 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-16 lg:py-24">
           <div className="max-w-[36rem]">
             <hr className="mb-6 h-px w-12 border-0 bg-raktshali" />
-            {crop.status ? <HarvestStatus status={crop.status} /> : null}
-            <h2 className="type-h2 mt-3 max-w-[14ch]">Raktshali, still in the field.</h2>
+            {!update && crop.status ? <HarvestStatus status={crop.status} /> : null}
+            <h2 className="type-h2 mt-3 max-w-[14ch]">{update || "Raktshali, still in the field."}</h2>
             <p className="mt-6 max-w-[38ch] text-ink-muted">
-              Raktshali is grown at Ram Ganga Agro. It is not for sale. The
-              page holds the name, and room for the farm’s own account.
+              Raktshali is grown at Ram Ganga Agro. It is not for sale. Join the waitlist to hear when the harvest is ready.
             </p>
             <p className="mt-6">
               <Link href={`/grow/${crop.slug}`} className="text-link">
@@ -58,10 +59,9 @@ function CropSpread({ crop }: { crop: Crop }) {
         <div className="max-w-[36rem]">
           <hr className="mb-6 h-px w-12 border-0 bg-grain" />
           <p className="type-eyebrow mb-5 text-green">Wheat</p>
-          <h2 className="type-h2">Wheat, grown here.</h2>
+          <h2 className="type-h2">{update || "Wheat, grown here."}</h2>
           <p className="mt-6 max-w-[38ch] text-ink-muted">
-            Wheat is grown at Ram Ganga Agro. Variety, season, and a harvest
-            account have not been published.
+            We grow wheat in Mamoni alongside our rice. Write to the farm to ask about the next wheat harvest.
           </p>
           <p className="mt-6">
             <Link href={`/grow/${crop.slug}`} className="text-link">
@@ -98,6 +98,8 @@ export default async function HomePage() {
     fetchPriority: "high",
   });
 
+  const [latest] = await publishedPosts();
+  const {farm} = await publicFarm();
   const crops = fileContent.listCrops();
   const intro = fileContent.chapterById("home-intro");
   const natural = fileContent.chapterById("home-natural");
@@ -132,7 +134,7 @@ export default async function HomePage() {
         </div>
         <div className="hero-actions">
           <div className="flex flex-wrap gap-3">
-            <Button href="/our-farm">Read the farm</Button>
+            <Button href="/our-farm">Our farm</Button>
             <Button href="/grow" variant="quiet">
               What we grow
             </Button>
@@ -194,21 +196,17 @@ export default async function HomePage() {
         <p className="type-eyebrow text-green">Our harvest</p>
         <h2 className="type-h2 mt-4 max-w-[16ch]">What we grow.</h2>
         <p className="mt-5 max-w-[36ch] text-ink-muted">
-          Raktshali and wheat each have a page. A name here is a crop in the
-          field. Another crop joins them when the farm confirms its name.
+          Explore the two grains we grow in Mamoni.
         </p>
       </section>
 
       {crops.map((crop) => (
-        <CropSpread key={crop.slug} crop={crop} />
+        <CropSpread key={crop.slug} crop={crop} update={crop.tone === "wheat" ? farm.wheatStatus : farm.riceStatus} />
       ))}
 
       <section className="container-page section">
         <p className="type-eyebrow mb-5 text-green">From the land to the table</p>
-        <h2 className="type-h2 max-w-[18ch]">The path the story follows.</h2>
-        <p className="mt-5 max-w-[36ch] text-ink-muted">
-          Each part is written when the farm has something to say.
-        </p>
+        <h2 className="type-h2 max-w-[18ch]">Explore the farm.</h2>
         <div className="mt-8">
           <FarmJourney steps={landToTable} />
         </div>
@@ -218,7 +216,7 @@ export default async function HomePage() {
         <div className="container-page section grid items-start gap-16 lg:grid-cols-2 lg:gap-20">
           <div>
             <p className="type-eyebrow mb-5 text-green">From the farm</p>
-            <JournalEmpty />
+            {latest ? <article><h2 className="type-h2"><Link href={"/journal/"+latest.slug}>{latest.title}</Link></h2><p className="mt-4">{latest.excerpt}</p></article> : <JournalEmpty />}
             <p className="mt-6">
               <Link href="/journal" className="text-link">
                 Read the farm journal
@@ -240,7 +238,7 @@ export default async function HomePage() {
       </section>
 
       <section className="container-page section border-t border-line pb-20">
-        <p className="type-eyebrow text-green">When the grain is packed</p>
+        <p className="type-eyebrow text-green">Harvest enquiries</p>
         {isEnabled("STOREFRONT_ENABLED") ? (
           <p className="mt-4">
             <Link href="/shop" className="text-link type-h3 inline-flex min-h-11 items-center">
@@ -252,7 +250,7 @@ export default async function HomePage() {
             <Link href="#follow" className="text-link">
               Join the waitlist
             </Link>{" "}
-            for the first packs from the farm.
+            for a harvest update, or <Link href="/wholesale" className="text-link">ask about wholesale quantities</Link>.
           </p>
         )}
       </section>

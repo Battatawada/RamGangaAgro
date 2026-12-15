@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { trackEvent } from "@/components/Analytics";
 import { contactAction } from "@/server/actions";
-import type { ActionResult } from "@/server/actions/result";
+import { messages, type ActionResult } from "@/server/actions/result";
 
-export function ContactForm() {
+export function ContactForm({ hindi = false }: { hindi?: boolean }) {
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
@@ -28,15 +28,14 @@ export function ContactForm() {
 
   if (state?.ok) {
     return (
-      <div className="surface p-8">
-        <p className="type-h3">Your note has been received.</p>
+      <div role="status" className="surface p-8">
+        <p className="type-h3">{hindi ? "आपका संदेश मिल गया है।" : "Your note has been received."}</p>
         <p className="mt-4 text-ink-muted">
-          The farm has your note. Check your inbox for a short automatic
-          confirmation if email delivery is enabled.
+          {hindi ? "आपको दोबारा संदेश भेजने की ज़रूरत नहीं है।" : "The farm can reply to the email address you provided."}
         </p>
         <p className="mt-4">
-          <Link href="/" className="text-link">
-            Back to the farm
+          <Link href={hindi ? "/hi" : "/"} className="text-link">
+            {hindi ? "मुख्य पृष्ठ" : "Back to the farm"}
           </Link>
         </p>
       </div>
@@ -49,7 +48,7 @@ export function ContactForm() {
     <form action={formAction} className="grid max-w-[40rem] gap-5">
       <div>
         <label className="field-label" htmlFor="contact-name">
-          Name
+          {hindi ? "नाम" : "Name"}
         </label>
         <input
           ref={nameRef}
@@ -65,14 +64,14 @@ export function ContactForm() {
         />
         {errors.name ? (
           <p className="field-error" id="contact-name-error">
-            {errors.name}
+            {hindi ? "अपना नाम लिखें।" : errors.name}
           </p>
         ) : null}
       </div>
 
       <div>
         <label className="field-label" htmlFor="contact-email">
-          Email
+          {hindi ? "ईमेल" : "Email"}
         </label>
         <input
           ref={emailRef}
@@ -88,14 +87,14 @@ export function ContactForm() {
         />
         {errors.email ? (
           <p className="field-error" id="contact-email-error">
-            {errors.email}
+            {hindi ? "सही ईमेल पता लिखें।" : errors.email}
           </p>
         ) : null}
       </div>
 
       <div>
         <label className="field-label" htmlFor="contact-message">
-          Message
+          {hindi ? "संदेश (कम से कम 10 अक्षर)" : "Message"}
         </label>
         <textarea
           ref={messageRef}
@@ -111,7 +110,7 @@ export function ContactForm() {
         />
         {errors.message ? (
           <p className="field-error" id="contact-message-error">
-            {errors.message}
+            {hindi ? "10 से 2000 अक्षरों का संदेश लिखें।" : errors.message}
           </p>
         ) : null}
       </div>
@@ -121,17 +120,21 @@ export function ContactForm() {
 
       <div>
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? "Sending…" : "Send"}
+          {hindi ? (pending ? "भेज रहे हैं…" : "भेजें") : (pending ? "Sending…" : "Send")}
         </button>
       </div>
 
       <p aria-live="polite" className="field-error empty:hidden">
-        {state && !state.ok ? state.message : ""}
+        {state && !state.ok && (hindi
+          ? state.message === messages.contactTooMany
+            ? "कृपया कुछ समय बाद फिर कोशिश करें।"
+            : "संदेश नहीं भेजा गया। जानकारी जाँचें और फिर कोशिश करें।"
+          : state.message)}
       </p>
 
       <p className="text-sm text-ink-muted">
         <Link href="/privacy" className="text-link">
-          What the farm does with this note
+          {hindi ? "गोपनीयता नीति (अंग्रेज़ी में)" : "What the farm does with this note"}
         </Link>
       </p>
     </form>

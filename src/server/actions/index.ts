@@ -125,5 +125,7 @@ export async function unsubscribeAction(
     message: messages.unsubscribeTooMany,
   });
   if (!("ip" in context)) return context;
-  return submitUnsubscribe(read(formData, ["email"]), context);
+  const result = await submitUnsubscribe(read(formData, ["email"]), context);
+  if (result.ok) (await cookies()).delete("rga_followed");
+  return result;
 }

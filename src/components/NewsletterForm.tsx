@@ -10,7 +10,7 @@ import type { ActionResult } from "@/server/actions/result";
 export function NewsletterForm({
   source,
   redirectTo = "/follow",
-  submitLabel = "Join the farm journal",
+  submitLabel = "Join the harvest waitlist",
 }: {
   source: string;
   redirectTo?: string;
@@ -33,7 +33,7 @@ export function NewsletterForm({
     }
     if (state.fieldErrors?.email) emailRef.current?.focus();
     else if (state.fieldErrors?.consent) consentRef.current?.focus();
-  }, [state, router]);
+  }, [state, router, redirectTo, source]);
 
   const emailError = state && !state.ok ? state.fieldErrors?.email : undefined;
   const consentError = state && !state.ok ? state.fieldErrors?.consent : undefined;

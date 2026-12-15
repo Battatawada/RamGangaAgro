@@ -25,7 +25,7 @@ export default async function FollowPage() {
               </p>
               <p className="mt-6">
                 <Link href="/unsubscribe" className="text-link">
-                  Remove your address
+                  Unsubscribe from harvest email
                 </Link>
               </p>
             </div>
@@ -40,7 +40,7 @@ export default async function FollowPage() {
                 available to enquire about.
               </p>
               <div className="mt-8">
-                <NewsletterForm source="homepage" redirectTo="/follow" />
+                <NewsletterForm source="waitlist:follow" redirectTo="/follow" />
               </div>
               <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
                 <Link href="/journal" className="text-link">

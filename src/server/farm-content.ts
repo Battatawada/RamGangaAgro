@@ -1,0 +1,81 @@
+import "server-only";
+import { cache } from "react";
+import { sql } from "drizzle-orm";
+import type { JournalPost } from "@/content/journal";
+import { getDb } from "./db";
+import { defaults, type Section } from "./farm-fields";
+
+export type SettingsRow = {
+  section: Section;
+  fields: Record<string, string>;
+  revision: number;
+  modified: string;
+};
+export type Photo = { slot: string; description: string };
+export type PostRow = {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  body: string;
+  byline: string;
+  published_on: string;
+  published: boolean;
+  crop: string;
+  revision: number;
+};
+
+export function contentEnabled() {
+  return (
+    process.env.SITE_CONTENT_ENABLED === "true" ||
+    process.env.ADMIN_UI_ENABLED === "true"
+  );
+}
+
+export const publicFarm = cache(async () => {
+  const result = {
+    business: { ...defaults.business },
+    farm: { ...defaults.farm },
+    policy: { ...defaults.policy },
+    photos: [] as Photo[],
+    policyDate: "",
+  };
+  if (!contentEnabled()) return result;
+  const db = getDb();
+  const [settings, photos] = await Promise.all([
+    db.execute<SettingsRow>(sql`select section, fields, revision,
+      to_char(updated_at at time zone 'Asia/Kolkata','DD FMMonth YYYY') as modified
+      from farm_settings where section in ('business','farm','policy')`),
+    db.execute<Photo>(
+      sql`select slot, description from farm_photos order by slot`,
+    ),
+  ]);
+  for (const row of settings) {
+    if (row.section === "operators") continue;
+    Object.assign(result[row.section], row.fields);
+    if (row.section === "policy") result.policyDate = row.modified;
+  }
+  result.photos = [...photos];
+  return result;
+});
+
+export const publishedPosts = cache(
+  async (slug?: string): Promise<JournalPost[]> => {
+    if (!contentEnabled()) return [];
+    const rows = await getDb()
+      .execute<PostRow>(sql`select slug, title, excerpt, ${slug ? sql`body` : sql`'' as body`}, byline, crop,
+    to_char(published_on, 'YYYY-MM-DD') as published_on from farm_posts
+    where published ${slug ? sql`and slug = ${slug}` : sql``} order by published_on desc, slug`);
+    return rows.map((row) => ({
+      slug: row.slug,
+      title: row.title,
+      excerpt: row.excerpt,
+      byline: row.byline,
+      body: row.body.split(/\n\s*\n/),
+      date: row.published_on,
+      kind: "note",
+      mediaId: null,
+      cropSlugs: row.crop ? [row.crop] : [],
+    }));
+  },
+);

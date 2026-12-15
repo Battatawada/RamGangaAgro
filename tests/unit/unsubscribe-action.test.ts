@@ -129,6 +129,21 @@ describe("unsubscribe action", () => {
     expect(JSON.stringify(blocked)).not.toContain("list");
   });
 
+  it("returns a generic retry message when the database update fails", async () => {
+    const update = vi.spyOn(store, "unsubscribeEmail").mockRejectedValue(new Error("unavailable"));
+    try {
+      await listed("reader@example.com");
+      for (const email of ["reader@example.com", "unknown@example.com"]) {
+        expect(await submitUnsubscribe({ email }, { ip: "10.0.2.19" })).toEqual({
+          ok: false,
+          message: messages.unsubscribeFailed,
+        });
+      }
+    } finally {
+      update.mockRestore();
+    }
+  });
+
   it("does not claim success when the store fails during the check", async () => {
     setRateLimiterForTests({
       async check() {

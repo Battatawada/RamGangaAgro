@@ -28,22 +28,22 @@ export const publicPageSeo = [
   {
     path: "/our-farm",
     title: "Our farm at Mamoni, Baran | Ram Ganga Agro",
-    description: `Ram Ganga Agro is a working farm at ${farmLocation}. Story, land, and practices pages are being written.`,
+    description: `Ram Ganga Agro is a working farm at ${farmLocation}. Explore the land, natural farming and the grains we grow.`,
   },
   {
     path: "/our-farm/story",
     title: "Our story | Ram Ganga Agro",
-    description: `The people behind Ram Ganga Agro at ${farmLocation}. The full story is not published yet.`,
+    description: `Meet Ram Ganga Agro through the rice and wheat we grow at ${farmLocation}.`,
   },
   {
     path: "/our-farm/the-land",
     title: "The land at Mamoni | Ram Ganga Agro",
-    description: `Where Ram Ganga Agro grows its crops at ${farmLocation}. Field notes and maps are not published yet.`,
+    description: `Where Ram Ganga Agro grows its crops at ${farmLocation}.`,
   },
   {
     path: "/our-farm/practices",
     title: "Natural farming practices | Ram Ganga Agro",
-    description: `Ram Ganga Agro practices natural farming at ${farmLocation}. Methods and inputs are not described on this page yet.`,
+    description: `Ram Ganga Agro practices natural farming at ${farmLocation}. Ask about either crop.`,
   },
   {
     path: "/grow",
@@ -86,7 +86,7 @@ export const publicPageSeo = [
   {
     path: "/wholesale",
     title: "Wholesale enquiries | Ram Ganga Agro",
-    description: `Request a quote for Raktshali rice or wheat from Ram Ganga Agro at ${farmLocation}. MOQ and terms are confirmed on reply.`,
+    description: `Request a quote for Raktshali rice or wheat from Ram Ganga Agro at ${farmLocation}. Check enquiry quantities and share your destination.`,
   },
   {
     path: "/shop",
@@ -213,7 +213,7 @@ export function cropDescription(slug: string, summary: string): string {
     return `Raktshali (Rakthashali, Raktashali) from ${farmLocation}, grown by Ram Ganga Agro. It is currently growing in the field. It is not for sale.`;
   }
   if (slug === "wheat") {
-    return `Farm-grown wheat from ${farmLocation} at Ram Ganga Agro. Variety and harvest details are not published yet.`;
+    return `Farm-grown wheat from ${farmLocation} at Ram Ganga Agro. Contact the farm about the next harvest.`;
   }
   return summary;
 }

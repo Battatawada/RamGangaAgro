@@ -1,3 +1,5 @@
+import { publicFarm } from "@/server/farm-content";
+import { publishedPosts } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,10 +25,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!crop) {
     return { title: "Page not found", robots: { index: false, follow: true } };
   }
+  const {farm} = await publicFarm();
+  const update = slug === "wheat" ? farm.wheatStatus : farm.riceStatus;
   const path = `/grow/${crop.slug}`;
   return metadataForPath(path, {
     title: cropTitle(crop.slug, crop.name),
-    description: cropDescription(crop.slug, crop.summary),
+    description: update || cropDescription(crop.slug, crop.summary),
     absoluteTitle: true,
   });
 }
@@ -53,7 +57,11 @@ export default async function CropPage({ params }: Params) {
   if (!crop) notFound();
 
   const hero = mediaById(crop.heroMediaId);
-  const notes = fileContent.postsForCrop(crop.slug);
+  const notes = (await publishedPosts()).filter(p => p.cropSlugs.includes(crop.slug));
+  const { farm } = await publicFarm();
+  const wheat = crop.slug === "wheat";
+  const update = wheat ? farm.wheatStatus : farm.riceStatus;
+  const season = wheat ? farm.wheatSeason : farm.riceSeason;
   const siblings = fileContent.otherCrops(crop.slug);
   const photographs = crop.photographIds.map((id) => mediaById(id)).filter(isAsset);
   const field = crop.fieldMediaId ? mediaById(crop.fieldMediaId) : undefined;
@@ -70,8 +78,11 @@ export default async function CropPage({ params }: Params) {
 
       <div className="container-page grid items-end gap-10 pt-8 pb-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(240px,0.95fr)] lg:gap-16 lg:pb-20">
         <div className="max-w-[36rem] lg:pb-6">
-          {crop.status ? <HarvestStatus status={crop.status} /> : null}
+          {!update && crop.status ? <HarvestStatus status={crop.status} /> : null}
           <h1 className="type-h1 mt-3">{crop.name}</h1>
+          {update && <p className="mt-5">{update}</p>}
+          {wheat && farm.wheat && <p className="mt-4">Variety · {farm.wheat}</p>}
+          {season && <p className="mt-4">Harvest · {season}</p>}
           <p className="type-deck mt-5 text-ink-muted">{crop.summary}</p>
           {crop.season ? (
             <p className="mt-4 text-ink-muted">Season: {crop.season}</p>

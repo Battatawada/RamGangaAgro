@@ -1,3 +1,5 @@
+import { publicFarm } from "@/server/farm-content";
+import { filledSocialProfiles } from "@/content/contact-config";
 import type { Metadata } from "next";
 import { Fraunces, Noto_Sans, Noto_Serif_Devanagari } from "next/font/google";
 import { connection } from "next/server";
@@ -63,7 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const structuredData = jsonLd(publicStructuredData());
+
 
 export default async function RootLayout({
   children,
@@ -72,6 +74,8 @@ export default async function RootLayout({
 }) {
   // Strict CSP needs a per-request nonce, so the tree renders on the request.
   await connection();
+  const { business } = await publicFarm();
+  const structuredData = jsonLd(publicStructuredData(filledSocialProfiles(business).map(p => p.href)));
   const nonce = requestNonce(await headers());
 
   return (

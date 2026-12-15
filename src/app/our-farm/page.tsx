@@ -1,3 +1,4 @@
+import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -6,7 +7,8 @@ import { fileContent } from "@/content/source";
 
 export const metadata: Metadata = metadataFor("/our-farm");
 
-export default function OurFarmPage() {
+export default async function OurFarmPage() {
+  const { farm, photos } = await publicFarm();
   const opening = fileContent.chapterById("farm-opening");
   const chapters = fileContent.chaptersFor("farm-index");
 
@@ -26,6 +28,29 @@ export default function OurFarmPage() {
           ))}
         </div>
 
+        {farm.others && (
+          <p className="mt-5 whitespace-pre-line">
+            Other crops · {farm.others}
+          </p>
+        )}
+        {photos.length > 0 && (
+          <div className="mt-12 grid gap-6 sm:grid-cols-2">
+            {photos.map((photo) => (
+              <figure key={photo.slot}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className="aspect-[4/3] w-full object-cover"
+                  src={"/farm-photo/" + photo.slot}
+                  alt={photo.description}
+                  loading="lazy"
+                />
+                <figcaption className="mt-2 text-ink-muted">
+                  {photo.description}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
         <ul className="mt-16 grid list-none gap-x-16 gap-y-12 p-0 md:grid-cols-2 lg:mt-20">
           {chapters.map((chapter) => (
             <li key={chapter.id} className="border-t border-line pt-6">

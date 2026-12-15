@@ -1,5 +1,6 @@
 import { crops } from "@/content/crops";
-import { journalPosts } from "@/content/journal";
+import { publishedPosts } from "@/server/farm-content";
+
 import { indexablePaths } from "@/content/seo";
 import { isPageSearchIndexable } from "@/content/search-index";
 import { isEnabled } from "@/server/flags";
@@ -7,14 +8,13 @@ import { listCatalog } from "@/server/catalog";
 
 /** Paths that belong in the sitemap, robots discovery, and llms.txt together. */
 export async function listDiscoveryPaths(): Promise<string[]> {
+  const journalPosts = await publishedPosts();
   const paths = [
     ...indexablePaths(),
     ...crops
       .map((crop) => `/grow/${crop.slug}`)
       .filter((path) => isPageSearchIndexable(path)),
-    ...journalPosts
-      .map((post) => `/journal/${post.slug}`)
-      .filter(() => isPageSearchIndexable("/journal")),
+    ...(journalPosts.length ? ["/journal", ...journalPosts.map(post => "/journal/"+post.slug)] : []),
   ];
 
   if (isEnabled("STOREFRONT_ENABLED")) {
@@ -31,5 +31,5 @@ export async function listDiscoveryPaths(): Promise<string[]> {
     }
   }
 
-  return paths;
+  return [...new Set(paths)];
 }

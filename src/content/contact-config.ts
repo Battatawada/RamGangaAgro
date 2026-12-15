@@ -26,7 +26,7 @@ export const socialProfiles = {
   youtube: trim(process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE),
 } as const;
 
-export function filledSocialProfiles(): { label: string; href: string }[] {
+export function filledSocialProfiles(profiles: Record<string,string> = socialProfiles): { label: string; href: string }[] {
   const entries: { label: string; key: keyof typeof socialProfiles }[] = [
     { label: "Instagram", key: "instagram" },
     { label: "Facebook", key: "facebook" },
@@ -34,7 +34,7 @@ export function filledSocialProfiles(): { label: string; href: string }[] {
   ];
   return entries
     .map(({ label, key }) => {
-      const href = socialProfiles[key];
+      const href = profiles[key];
       return href ? { label, href } : null;
     })
     .filter((item): item is { label: string; href: string } => item !== null);

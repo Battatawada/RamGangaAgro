@@ -38,8 +38,11 @@ async function main() {
     process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production";
 
   const violations = [];
+  const guardedFlags = FLAGS.filter(
+    (name) => name !== "ADMIN_UI_ENABLED" || process.env.ALLOW_PRODUCTION_ADMIN_UI !== "true",
+  );
 
-  for (const name of FLAGS) {
+  for (const name of guardedFlags) {
     if (process.env[name] === "true") {
       violations.push(`process.env.${name}=true`);
     }
@@ -49,7 +52,7 @@ async function main() {
     for (const file of envFiles) {
       const raw = await readEnv(file);
       if (!raw) continue;
-      for (const name of FLAGS) {
+      for (const name of guardedFlags) {
         if (flagValue(raw, name) === "true") {
           violations.push(`${file}: ${name}=true`);
         }

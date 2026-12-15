@@ -1,11 +1,13 @@
+import { publicFarm } from "@/server/farm-content";
 import Link from "next/link";
-import { farmLocation, filledSocialProfiles, trustDetails } from "@/content/contact-config";
+import { farmLocation, filledSocialProfiles } from "@/content/contact-config";
 import { footerLegalNav, primaryNav, site } from "@/content/site";
 import { flags } from "@/server/flags";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { business: trustDetails } = await publicFarm();
   const links = primaryNav.filter((link) => !link.flag || flags[link.flag]);
-  const social = filledSocialProfiles();
+  const social = filledSocialProfiles(trustDetails);
 
   return (
     <footer className="border-t border-line">
@@ -23,6 +25,10 @@ export function SiteFooter() {
               <p className="type-caption">GSTIN: {trustDetails.gstin}</p>
             ) : null}
             <p className="type-caption mt-4">{site.domain}</p>
+            <p className="mt-4 flex flex-wrap gap-5">
+              <Link href="/hi" lang="hi" className="text-link">हिन्दी</Link>
+              <Link href="/wholesale" className="text-link">Wholesale enquiries</Link>
+            </p>
             {social.length > 0 ? (
               <ul className="mt-4 flex flex-wrap gap-4">
                 {social.map((item) => (

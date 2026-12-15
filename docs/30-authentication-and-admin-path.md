@@ -36,16 +36,16 @@ The gate is `requireAdmin()` in `src/server/auth/require-admin.ts`. It already d
 
 A role that was true in the session and has since been revoked fails on the next call. That was tested without signing out. `unsafeMetadata.role` does not grant admin. Instance-wide “require MFA” stays off so it is not forced on future customers. SMS MFA stays off. TOTP and backup codes stay on. A passkey does not satisfy this gate.
 
-There is no admin UI. `ADMIN_UI_ENABLED` is false, and `/admin` has no page, so it 404s. Do not add the page until the path below is built.
+The [farm dashboard](public-site.md) is available at /admin only after explicit activation. Visitor data is restricted to the administrator pages. With the default settings it returns 404.
 
-## Future admin UI
+## Dashboard rules
 
 When `ADMIN_UI_ENABLED` is turned on, the work is:
 
 1. The flag is the only thing that mounts the routes. While it is false, `notFound()` runs before a query. The proxy is not the authorization boundary. Every page, action, and route handler calls `requireAdmin()` itself.
-2. A mutation also calls the auth object’s `has({ reverification: "strict" })`. In this SDK, `"strict"` is a `ReverificationConfig`. If it fails, return the reverification error and do not write. This call is not wired today, because there is no admin mutation to protect.
+2. A mutation also calls the auth object’s `has({ reverification: "strict" })`. In this SDK, `"strict"` is a `ReverificationConfig`. If it fails, return the reverification error and do not write. The editor uses Clerk reverification before retrying the action.
 3. The mutation and its `audit_log` row commit in one transaction. The note records the action and the target. It does not store a message body, a token, or a secret.
-4. The runtime connection remains `rga_app`. The migrator, the inbox reader, and the privacy login are not placed in the hosting environment. Reading contact messages stays on `npm run messages:read` until an admin reader is built that commits the audit row before showing anything.
+4. The runtime connection remains `rga_app`. The migrator, the inbox reader, and the privacy login are not placed in the hosting environment. The dashboard calls the audited farm_inbox function in a transaction. The operator CLI remains available.
 5. Role changes go through the Clerk Backend API `updateUserMetadata` on `publicMetadata`, then wait for the webhook to move the replica. The form does not write `users.role` by itself.
 6. Revocation is the live `getUser()` check. A stale session claim must keep failing, as it did in the development test. Backend lookup failures stay closed.
 

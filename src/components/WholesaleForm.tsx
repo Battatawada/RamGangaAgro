@@ -6,7 +6,7 @@ import { trackEvent } from "@/components/Analytics";
 import { wholesaleAction } from "@/server/actions";
 import type { ActionResult } from "@/server/actions/result";
 
-export function WholesaleForm() {
+export function WholesaleForm({ minimum, gstRequired }: { minimum: number; gstRequired: boolean }) {
   const nameRef = useRef<HTMLInputElement>(null);
   const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(
     wholesaleAction,
@@ -19,11 +19,10 @@ export function WholesaleForm() {
 
   if (state?.ok) {
     return (
-      <div className="surface p-8">
+      <div role="status" className="surface p-8">
         <p className="type-h3">Enquiry received.</p>
         <p className="mt-4 text-ink-muted">
-          The farm will reply when available. Check your inbox for an automatic
-          confirmation if email is configured.
+          The farm can reply to your email with availability and terms.
         </p>
       </div>
     );
@@ -71,7 +70,7 @@ export function WholesaleForm() {
           id="wholesale-qty"
           name="quantityKg"
           type="number"
-          min={25}
+          min={minimum}
           step={1}
           required
           className="field-input"
@@ -82,8 +81,8 @@ export function WholesaleForm() {
         <input id="wholesale-dest" name="destination" required className="field-input" />
       </FieldBlock>
 
-      <FieldBlock label="GSTIN" error={errors.gstin} id="wholesale-gstin">
-        <input id="wholesale-gstin" name="gstin" required className="field-input" maxLength={15} />
+      <FieldBlock label={gstRequired ? "GSTIN" : "GSTIN (optional)"} error={errors.gstin} id="wholesale-gstin">
+        <input id="wholesale-gstin" name="gstin" required={gstRequired} className="field-input" maxLength={15} />
       </FieldBlock>
 
       <div className="flex items-start gap-3">

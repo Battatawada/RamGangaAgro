@@ -3,20 +3,24 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JournalCard } from "@/components/JournalCard";
 import { JournalEmpty } from "@/components/JournalEmpty";
-import { journalPosts } from "@/content/journal";
+import { publishedPosts } from "@/server/farm-content";
+
 import { metadataFor } from "@/content/seo";
 
-export const metadata: Metadata = metadataFor("/journal");
+export async function generateMetadata(): Promise<Metadata> {
+  const base = metadataFor("/journal");
+  return (await publishedPosts()).length ? { ...base, robots: { index: true, follow: true } } : base;
+}
 
-export default function JournalPage() {
+export default async function JournalPage() {
+  const journalPosts = await publishedPosts();
   return (
     <>
       <Breadcrumbs items={[{ label: "Journal" }]} path="/journal" />
       <div className="container-page section">
         <h1 className="type-h1">The journal.</h1>
         <p className="type-deck prose-measure mt-6 text-ink-muted">
-          Notes from the farm, when there is a season to record. The journal is
-          empty today. The crops and the practice are written on their own pages.
+          Seasonal notes from our fields in Mamoni, Rajasthan.
         </p>
 
         <div className="mt-12">

@@ -142,7 +142,7 @@ export const crops: Crop[] = [
     availability: {
       title: "Availability.",
       paragraphs: [
-        "The farm has not said whether wheat will be sold. No price or pack is listed here.",
+        "For wheat availability, contact the farm or join the harvest waitlist.",
       ],
     },
     laterNote: null,

@@ -41,8 +41,7 @@ export async function submitUnsubscribe(
       await unsubscribeEmail(parsed.data.email);
     }
   } catch {
-    // A storage failure is not reported either, because the wording would
-    // differ between a listed and an unlisted address.
+    return { ok: false, message: messages.unsubscribeFailed };
   }
 
   return { ok: true, message: messages.unsubscribeDone };

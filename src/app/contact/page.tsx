@@ -1,3 +1,4 @@
+import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -10,19 +11,18 @@ import { metadataFor } from "@/content/seo";
 
 export const metadata: Metadata = metadataFor("/contact");
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { business } = await publicFarm();
   return (
     <>
       <Breadcrumbs items={[{ label: "Contact" }]} path="/contact" />
       <div className="container-page section">
         <h1 className="type-h1">Contact</h1>
         <p className="type-deck prose-measure mt-6 text-ink-muted">
-          Write about Raktshali rice, wheat, or wholesale from {farmLocation}. You
-          will receive one automatic confirmation by email when your message is
-          stored.
+          Write about Raktshali rice, wheat, or wholesale from {farmLocation}. Include your question and an email address where the farm can reach you.
         </p>
 
-        <ContactChannels />
+        <ContactChannels phone={business.phone} email={business.email} responseTime={business.responseTime} />
 
         <div className="mt-12 grid items-start gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(220px,0.7fr)] lg:gap-20">
           <ContactForm />

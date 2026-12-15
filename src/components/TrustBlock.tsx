@@ -1,14 +1,20 @@
-import { farmLocation, trustDetails } from "@/content/contact-config";
+import { publicFarm } from "@/server/farm-content";
+import { farmLocation } from "@/content/contact-config";
 
-const rows = [
-  { label: "Place", value: farmLocation },
-  { label: "FSSAI", value: trustDetails.fssai },
-  { label: "GSTIN", value: trustDetails.gstin },
-  { label: "Postal address", value: trustDetails.postalAddress },
-] as const;
+export async function TrustBlock() {
+  const { business: trustDetails } = await publicFarm();
+  const rows = [
+    { label: "Business", value: trustDetails.legalName },
+    { label: "Business type", value: trustDetails.entity },
+    { label: "Place", value: farmLocation },
+    { label: "FSSAI", value: trustDetails.fssai },
+    { label: "GSTIN", value: trustDetails.gstin },
+    { label: "Postal address", value: trustDetails.postalAddress },
+  ] as const;
 
-export function TrustBlock() {
-  const visible = rows.filter((row) => row.label === "Place" || row.value.length > 0);
+  const visible = rows.filter(
+    (row) => row.label === "Place" || row.value?.length > 0,
+  );
   if (visible.length === 0) return null;
 
   return (

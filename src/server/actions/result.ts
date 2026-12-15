@@ -5,6 +5,7 @@ export const messages = {
   newsletterFailed: "That did not go through. Check the fields and try again.",
   newsletterTooMany: "Too many requests from here. Try again later.",
   unsubscribeDone: "If this address was on the list, it has been removed.",
+  unsubscribeFailed: "We could not process this request. Please try again later.",
   unsubscribeTooMany: "This form was submitted too often. Try again later.",
   cartFailed: "The bag could not be updated. Try again.",
   checkoutFailed: "Checkout could not be completed. Check the fields and try again.",

@@ -17,6 +17,11 @@ const publicPaths = [
   "/unsubscribe",
   "/privacy",
   "/terms",
+  "/wholesale",
+  "/hi",
+  "/hi/contact",
+  "/hi/grow/wheat",
+  "/hi/grow/raktshali-rice",
 ];
 
 const dormantPaths = [
@@ -28,6 +33,12 @@ const dormantPaths = [
   "/account/orders/1",
   "/orders/access",
   "/admin",
+  "/admin/settings",
+  "/admin/enquiries",
+  "/admin/subscribers",
+  "/admin/photos",
+  "/admin/journal",
+  "/farm-photo/farm",
   "/harvest/demo",
 ];
 
@@ -39,6 +50,7 @@ describe("public routes", () => {
   it.each(publicPaths)("%s returns 200", async (path) => {
     const response = await get(path);
     expect(response.status).toBe(200);
+    expect(await response.text()).not.toMatch(/TODO:|\{\{[A-Z_]+\}\}|the farm has not published .* policy yet/i);
   });
 
   it("an unknown journal slug returns 404", async () => {

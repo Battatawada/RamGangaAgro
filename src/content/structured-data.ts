@@ -12,7 +12,7 @@ type ListItem = {
  * Name and URL only. Address, hours, ratings, telephone, and price are not
  * confirmed, so they are not included.
  */
-export function publicStructuredData() {
+export function publicStructuredData(profiles = organizationSameAs()) {
   const organizationId = `${site.url}/#organization`;
   const websiteId = `${site.url}/#website`;
 
@@ -31,7 +31,7 @@ export function publicStructuredData() {
         "@id": organizationId,
         name: site.name,
         url: site.url,
-        ...(organizationSameAs().length > 0 ? { sameAs: organizationSameAs() } : {}),
+        ...(profiles.length > 0 ? { sameAs: profiles } : {}),
       },
     ],
   };

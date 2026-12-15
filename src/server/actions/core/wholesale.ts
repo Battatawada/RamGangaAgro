@@ -1,9 +1,10 @@
+import { publicFarm } from "@/server/farm-content";
 import type { z } from "zod";
 import { insertContactMessage } from "@/server/db/repositories";
 import { contactAutoReplyCopy, sendTransactionalEmail } from "@/server/mail";
 import { getRateLimiter } from "@/server/rate-limit";
 import { bucketsFor } from "@/server/rate-limit-policy";
-import { wholesaleSchema } from "@/server/validation";
+import { wholesaleRules, type wholesaleSchema } from "@/server/validation";
 import { fieldErrorsFrom, messages, type ActionResult } from "../result";
 
 function formatWholesaleMessage(data: z.infer<typeof wholesaleSchema>): string {
@@ -23,7 +24,8 @@ export async function submitWholesale(
   input: unknown,
   context: { ip: string },
 ): Promise<ActionResult> {
-  const parsed = wholesaleSchema.safeParse(input);
+  const {policy} = await publicFarm();
+  const parsed = wholesaleRules(Number(policy.minimum), policy.gst === "required").safeParse(input);
   if (!parsed.success) {
     return {
       ok: false,

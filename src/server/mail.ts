@@ -43,6 +43,7 @@ export async function sendTransactionalEmail(input: SendInput): Promise<SendResu
   try {
     const response = await fetch(BREVO_SEND_URL, {
       method: "POST",
+      signal: AbortSignal.timeout(5000),
       headers: {
         accept: "application/json",
         "api-key": apiKey,

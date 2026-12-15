@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { farmLocation } from "@/content/contact-config";
+import { ContactForm } from "@/components/ContactForm";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "संपर्क — राम गंगा एग्रो",
-  description: `${farmLocation} में राम गंगा एग्रो से संपर्क करें।`,
+  description: `मामोनी, बारां में राम गंगा एग्रो से संपर्क करें।`,
   alternates: { canonical: `${site.url}/contact` },
   robots: { index: false, follow: true },
 };
@@ -20,13 +20,13 @@ export default function HindiContactPage() {
       </p>
       <h1 className="type-h1 mt-6">संपर्क</h1>
       <p className="mt-6 text-ink-muted">
-        फॉर्म अभी अंग्रेज़ी पृष्ठ पर है। {"{{HINDI_CONTACT_BODY}}"}
+        रक्तशाली चावल, गेहूँ या प्राकृतिक खेती के बारे में अपना सवाल लिखें।
+        हम आपके ईमेल पते पर जवाब दे सकते हैं।
       </p>
-      <p className="mt-6">
-        <Link href="/contact" className="text-link">
-          Contact form (English)
-        </Link>
-      </p>
+      <div className="mt-8">
+        <ContactForm hindi />
+      </div>
+      <Link className="text-link mt-8 inline-block" href="/hi">मुख्य पृष्ठ</Link>
     </div>
   );
 }

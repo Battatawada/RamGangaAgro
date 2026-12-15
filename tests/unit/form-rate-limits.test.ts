@@ -12,6 +12,12 @@ vi.mock("@/server/db/repositories", () => ({
   unsubscribeEmail: (email: string) => store.unsubscribeEmail(email),
 }));
 
+vi.mock("@/server/mail", () => ({
+  sendTransactionalEmail: async () => ({ sent: false, reason: "not_configured" }),
+  contactAutoReplyCopy: () => ({ subject: "Receipt", text: "Received" }),
+}));
+
+const { submitWholesale } = await import("@/server/actions/core/wholesale");
 const { submitContact } = await import("@/server/actions/core/contact");
 const { submitNewsletter } = await import("@/server/actions/core/newsletter");
 const { submitUnsubscribe } = await import("@/server/actions/core/unsubscribe");
@@ -37,6 +43,19 @@ describe("independent form allowances", () => {
   beforeEach(() => {
     store.reset();
     setRateLimiterForTests(createMemoryLimiter());
+  });
+
+  it("stores a wholesale enquiry only at the form minimum, even without email service", async () => {
+    const context = { ip: "198.51.100.28" };
+    const enquiry = {
+      name: "Reader", email: "reader@example.com", phone: "0000000000",
+      company: "Example", destination: "Baran", product: "wheat",
+      gstin: "08ABCDE1234F1Z1", website: "",
+    };
+    expect((await submitWholesale({ ...enquiry, quantityKg: "24" }, context)).ok).toBe(false);
+    expect((await submitWholesale({ ...enquiry, quantityKg: "25" }, context)).ok).toBe(true);
+    expect(store.contactMessages).toHaveLength(1);
+    expect(store.contactMessages[0].message).toContain("[Wholesale enquiry]");
   });
 
   it("still accepts a newsletter and an unsubscribe after the contact allowance is used", async () => {

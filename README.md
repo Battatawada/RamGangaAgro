@@ -2,7 +2,7 @@
 
 The public website for a working farm at [rgagro.me](https://rgagro.me). Phase 1 is the farm pages, the design system, privacy and terms, contact, the newsletter with consent, the database foundation, Clerk invite-only with a user replica, and the security utilities and tests in `docs/21`.
 
-It does not sell. All five commerce flags stay false.
+Online sales are disabled. All five feature flags default to false. See [public site operations](docs/public-site.md) for the optional farm dashboard and release checks.
 
 ## Stack
 

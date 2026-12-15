@@ -1,7 +1,9 @@
+import { publicFarm } from "@/server/farm-content";
+import { publishedPosts } from "@/server/farm-content";
 import { crops } from "@/content/crops";
-import { farmLocation, publicContact } from "@/content/contact-config";
+import { farmLocation } from "@/content/contact-config";
 import { listDiscoveryPaths } from "@/content/discovery-paths";
-import { journalPosts } from "@/content/journal";
+export const dynamic = "force-dynamic";
 import { publicPageSeo } from "@/content/seo";
 import { site } from "@/content/site";
 
@@ -11,7 +13,7 @@ function pageUrl(path: string): string {
   return path === "/" ? `${site.url}/` : `${site.url}${path}`;
 }
 
-function contactFacts(): string[] {
+function contactFacts(publicContact: Record<string,string>): string[] {
   const lines: string[] = [];
   if (publicContact.email) {
     lines.push(`Public email: ${publicContact.email}`);
@@ -29,6 +31,8 @@ function contactFacts(): string[] {
 
 /** A plain-text summary for answer engines. It repeats only published facts. */
 export async function GET() {
+  const {business} = await publicFarm();
+  const journalPosts = await publishedPosts();
   const paths = await listDiscoveryPaths();
 
   const pageLinks = paths
@@ -62,7 +66,7 @@ export async function GET() {
     "The farm grows Raktshali (Rakthashali) rice and wheat and practices natural farming.",
     "A named crop is in the field, not necessarily for sale. Nothing on this site is offered for sale yet.",
     "Farm size, founding year, and certification claims are not published unless a page states them.",
-    ...contactFacts(),
+    ...contactFacts(business),
     "",
     "## Indexable pages",
     "These URLs match the site sitemap and are intended for search indexing:",
@@ -75,7 +79,7 @@ export async function GET() {
   return new Response(body, {
     headers: {
       "content-type": "text/plain; charset=utf-8",
-      "cache-control": "public, max-age=3600",
+      "cache-control": "no-store",
     },
   });
 }

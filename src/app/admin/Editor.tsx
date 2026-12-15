@@ -1,0 +1,84 @@
+"use client";
+
+import { useReverification } from "@clerk/nextjs";
+import { useState, useTransition, type ReactNode } from "react";
+import { saveAdmin } from "./actions";
+
+export function Editor({
+  operation,
+  id,
+  revision = 0,
+  label,
+  children,
+}: {
+  operation: string;
+  id: string;
+  revision?: number;
+  label: string;
+  children?: ReactNode;
+}) {
+  const save = useReverification(saveAdmin);
+  const [pending, start] = useTransition();
+  const [message, setMessage] = useState("");
+  const remove = operation.startsWith("delete-");
+  return (
+    <form
+      className="grid gap-4"
+      onChange={() => setMessage("")}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (pending) return;
+        const form = event.currentTarget;
+        const data = new FormData(form);
+        const file = data.get("image");
+        if (file instanceof File && file.size > 900000) {
+          setMessage("Choose a photo under 900 KB.");
+          return;
+        }
+        start(async () => {
+          try {
+            const result = await save(data);
+            if (result && "saved" in result) {
+              if (id === "new" || operation === "photo") form.reset();
+              setMessage("Saved.");
+            } else {
+              setMessage(
+                result && "error" in result && typeof result.error === "string"
+                  ? result.error
+                  : "Verify your sign-in and try again.",
+              );
+            }
+          } catch {
+            setMessage(
+              "Save interrupted. Check your sign-in and reload to confirm changes.",
+            );
+          }
+        });
+      }}
+    >
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="operation" value={operation} />
+      <input type="hidden" name="revision" value={revision} />
+      <fieldset disabled={pending} className="grid min-w-0 gap-4">
+        {children}
+      </fieldset>
+      <div className="flex flex-wrap items-center gap-4">
+        {remove && (
+          <label>
+            <input type="checkbox" name="confirm" required /> Confirm permanent
+            removal
+          </label>
+        )}
+        <button
+          disabled={pending}
+          className={
+            remove ? "btn btn-quiet text-raktshali" : "btn btn-primary"
+          }
+        >
+          {pending ? "Saving…" : label}
+        </button>
+        <span role="status">{message}</span>
+      </div>
+    </form>
+  );
+}

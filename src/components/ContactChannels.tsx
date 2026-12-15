@@ -1,10 +1,8 @@
 "use client";
 
-import { publicContact } from "@/content/contact-config";
 import { trackEvent } from "@/components/Analytics";
 
-export function ContactChannels() {
-  const { phone, email, responseTime } = publicContact;
+export function ContactChannels({ phone, email, responseTime }: { phone: string; email: string; responseTime: string }) {
   const showChannels = phone.length > 0 || email.length > 0;
 
   if (!showChannels && !responseTime) return null;

@@ -66,7 +66,7 @@ export type UnsubscribeInput = z.infer<typeof unsubscribeSchema>;
 
 const gstinPattern = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
-export const wholesaleSchema = z
+export const wholesaleRules = (minimum: number, gstRequired: boolean) => z
   .object({
     name: z.string().trim().min(1, "Enter your name.").max(80),
     email: z
@@ -87,18 +87,18 @@ export const wholesaleSchema = z
     quantityKg: z.coerce
       .number()
       .int("Enter whole kilograms.")
-      .min(25, "Minimum enquiry is 25 kg."),
+      .min(minimum, "Minimum enquiry is " + minimum + " kg."),
     destination: z.string().trim().min(2, "Enter a destination.").max(200),
-    gstin: z
-      .string()
-      .trim()
-      .toUpperCase()
-      .regex(gstinPattern, "Enter a valid 15-character GSTIN."),
+    gstin: z.string().trim().toUpperCase().refine(
+      value => (!gstRequired && value === "") || gstinPattern.test(value),
+      "Enter a valid 15-character GSTIN.",
+    ).prefault(""),
     sample: z.literal("on").optional(),
     website: z.string().max(0),
   })
   .strict();
 
+export const wholesaleSchema = wholesaleRules(25, true);
 export type WholesaleInput = z.infer<typeof wholesaleSchema>;
 
 export const checkoutSchema = z

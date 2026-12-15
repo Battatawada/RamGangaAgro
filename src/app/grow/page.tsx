@@ -1,3 +1,4 @@
+import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -8,8 +9,12 @@ import { fileContent } from "@/content/source";
 
 export const metadata: Metadata = metadataFor("/grow");
 
-export default function GrowPage() {
-  const crops = fileContent.listCrops();
+export default async function GrowPage() {
+  const { farm } = await publicFarm();
+  const crops = fileContent.listCrops().map(crop => {
+    const update = crop.slug === "wheat" ? farm.wheatStatus : farm.riceStatus;
+    return update ? { ...crop, status: null, summary: update } : crop;
+  });
   const intro = fileContent.chapterById("grow-now");
 
   return (
