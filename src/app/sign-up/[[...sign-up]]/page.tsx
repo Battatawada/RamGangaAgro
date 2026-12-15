@@ -1,3 +1,4 @@
+import { flags } from "@/server/flags";
 import { SignUp } from "@clerk/nextjs";
 import type { Metadata } from "next";
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 export default function SignUpPage() {
   return (
     <div className="container-page section flex justify-center">
-      <SignUp />
+      <SignUp fallbackRedirectUrl={flags.ADMIN_UI_ENABLED && !flags.ACCOUNTS_ENABLED ? "/operator-setup" : "/"} />
     </div>
   );
 }
