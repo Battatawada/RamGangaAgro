@@ -14,13 +14,14 @@ export const metadata = metadataFor("/");
 export default async function HomePage() {
   const [[latest], { farm, photos }] = await Promise.all([publishedPosts(), publicFarm()]);
   const views = ["farm", "path", "garden", "light"].flatMap(slot => photos.filter(p => p.slot === slot));
+  const hasRicePhoto = photos.some(p => ["rice","grain"].includes(p.slot));
   const crops = fileContent.listCrops().map(crop => {
     const wheat = crop.slug === "wheat";
     const update = wheat ? farm.wheatStatus : farm.riceStatus;
     return {
       ...crop,
-      name: wheat || update ? crop.name : "Raktshali, still in the field.",
-      summary: update || (wheat ? "We grow wheat alongside our rice in Mamoni. Ask us about the next harvest." : crop.summary),
+      name: wheat || update || hasRicePhoto ? crop.name : "Raktshali, still in the field.",
+      summary: update || (!wheat && hasRicePhoto ? "Look closely at the copper, honey and pale green grains in our photographs." : wheat ? "Our family grows wheat for the flour that goes into an everyday roti." : crop.summary),
       status: update ? null : crop.status,
     };
   });
@@ -40,15 +41,13 @@ export default async function HomePage() {
         <CropIndex crops={crops} photos={photos} />
       </section>
       <section className="bg-green-soft">
-        <div className="container-page section grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+        <div className="container-page section family-spread">
           <FarmView photos={photos} slot="calves" portrait />
           <div>
             <h2 className="type-h2">{intro?.title}</h2>
             {intro?.paragraphs.map(text => <p key={text} className="mt-4 text-ink-muted">{text}</p>)}
-            <Link className="text-link mt-5 inline-block" href="/our-farm/story">Meet our family</Link>
-            <h2 className="type-h2 mt-12">Natural farming.</h2>
-            <p className="mt-4 text-ink-muted">Ganga, Yamuna and Santoshi are three of our Gir cows. We make our own preparations for the fields with what our cows give us.</p>
-            <Link className="text-link mt-5 inline-block" href="/our-farm/practices">How we farm</Link>
+            <p className="mt-6"><Link className="text-link" href="/our-farm/practices">Natural farming.</Link></p>
+            <p className="mt-4"><Link className="text-link" href="/our-farm/story">How our parents began</Link></p>
           </div>
         </div>
       </section>

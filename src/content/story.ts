@@ -49,9 +49,9 @@ export const storyChapters: StoryChapter[] = [
     page: "home",
     kind: "opening",
     eyebrow: "The farm",
-    title: "Why we began in 2021",
+    title: "A place in the family",
     paragraphs: [
-      "When we asked our father why he started a farm, he spoke about milawat, the worry that something had been mixed into the food we bought. He wanted to know exactly where our grain came from.",
+      "Ganga, Yamuna and Santoshi share a cowshed in Mamoni. To understand the part our Gir cows play in growing grain, it helps to know what we mean when we call them Gau Mata.",
     ],
     status: "draft",
     href: "/our-farm/story",
@@ -89,10 +89,13 @@ export const storyChapters: StoryChapter[] = [
     id: "farm-story",
     page: "story",
     kind: "opening",
-    title: "Our story",
+    title: "Before the flour, a field",
     paragraphs: [
-      "Our family started farming in Mamoni in 2021.",
-      "Anjana Verma and S.N.S. run Ram Ganga Agro together. They grow Raktshali rice and wheat using natural farming methods.",
+      "A family can pass down a recipe for generations and still have no idea who grew the wheat. In our kitchen, that was the one part of the story we couldn’t tell.",
+      "That gap weighed on our father, S.N.S. He had seen enough of milawat, the adulteration of food, to feel uneasy about what families were taking home from the market. It saddened him that so much care could go into a meal and so much uncertainty into the first ingredient.",
+      "In 2021, our parents gave that concern a very practical answer. Our father set up Ram Ganga Agro in the name of our mother, Anjana Verma. In Mamoni, a village in Rajasthan’s Baran district, the two of them began learning to grow the food they wanted to bring home.",
+      "They started with vermicompost. In time, their search for a better crop led them to Subhash Palekar’s approach to natural farming. Today the two of them make their own preparations for the fields with what their Gir cows provide.",
+      "These days, when we sit down to rice and roti, we can trace the meal a little further back. Past the kitchen, past the market, all the way to our parents’ fields in Mamoni."
     ],
     status: "draft",
     href: "/grow",
@@ -138,7 +141,7 @@ export const storyChapters: StoryChapter[] = [
     eyebrow: "The practice",
     title: "Natural farming.",
     paragraphs: [
-      "A good place to start the story of our wheat is with our cows. In Mamoni, we follow Subhash Palekar’s methods of natural farming.",
+      "A crop has a season. Caring for our Gir herd is a year-round promise. Here in Mamoni, the two shape how our family farms.",
     ],
     status: "draft",
     mediaId: "seeds",
@@ -187,7 +190,7 @@ export const storyChapters: StoryChapter[] = [
     eyebrow: "Ram Ganga Agro",
     title: "Our farm in Mamoni",
     paragraphs: [
-      "Our parents, Anjana Verma and S.N.S., run Ram Ganga Agro in Mamoni, Rajasthan. The family began farming in 2021 with a question we still like to ask over a meal. Who grew the grain?",
+      "Our parents, Anjana Verma and S.N.S., grow rice and wheat here in Baran district. Follow the grain back to the fields and you’ll find another part of our family at work in the cowshed.",
     ],
     status: "draft",
   },
@@ -197,7 +200,7 @@ export const storyChapters: StoryChapter[] = [
     kind: "opening",
     title: "Our story",
     paragraphs: [
-      "The worry about milawat that led our parents to grow their own food.",
+      "How a question about the wheat in a family recipe led Anjana Verma and S.N.S. to the fields of Mamoni.",
     ],
     status: "draft",
     href: "/our-farm/story",

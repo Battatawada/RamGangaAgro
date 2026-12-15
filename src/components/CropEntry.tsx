@@ -38,7 +38,7 @@ export function CropEntry({
         href={href}
         className="group block no-underline"
       >
-        <div className="relative aspect-[8/5] overflow-hidden rounded-xl bg-green-soft">
+        <div className="relative aspect-[8/5] overflow-hidden rounded-sm bg-green-soft">
           <Image unoptimized src={photo ? "/farm-photo/" + photo.slot : "/rg-logo.png"}
             alt={photo?.description ?? "Ram Ganga Agro"} fill
             className={(photo ? "object-cover" : "object-contain p-10") + " transition-transform duration-500 group-hover:scale-[1.035]"} />

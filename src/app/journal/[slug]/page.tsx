@@ -66,8 +66,8 @@ export default async function JournalEntryPage({ params }: Params) {
           }}
         />
       ) : null}
-      {cover && <div className="container-page mt-8 max-w-2xl"><FarmView photos={photos} slot={cover} portrait={cover === "calves"} /></div>}
       <JournalEntry
+        cover={cover && <FarmView photos={photos} slot={cover} portrait={cover === "calves"} priority />}
         title={post.title}
         date={post.date}
         byline={post.byline}

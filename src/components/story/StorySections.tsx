@@ -194,11 +194,13 @@ export function JourneyAhead({
 
 /** A published note. Paragraphs are text, never markup. */
 export function JournalEntry({
+  cover,
   title,
   date,
   byline,
   paragraphs,
 }: {
+  cover?: ReactNode;
   title: string;
   date: string;
   byline: string;
@@ -206,14 +208,20 @@ export function JournalEntry({
 }) {
   return (
     <article data-story="journal-entry" className="container-page section">
-      <h1 className="type-h1">{title}</h1>
-      <p className="type-caption mt-4">
-        <time dateTime={date}>{date}</time>
-        {" · "}
-        {byline}
-      </p>
-      <div className="prose-page mt-8">
-        <Lines paragraphs={paragraphs} />
+      <header className="family-spread">
+        <div>
+          <h1 className="type-h1">{title}</h1>
+          <p className="type-caption mt-4">
+            <time dateTime={date}>{date}</time>
+            {" · "}
+            {byline}
+          </p>
+          <p className="type-deck mt-6">{paragraphs[0]}</p>
+        </div>
+        {cover}
+      </header>
+      <div className="farm-essay">
+        {paragraphs.length > 1 && <Lines paragraphs={paragraphs.slice(1)} />}
       </div>
     </article>
   );

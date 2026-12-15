@@ -85,43 +85,109 @@
     max-width: var(--container-prose);
   }
 
-  .field-hero {
-    position: relative;
-    isolation: isolate;
-    color: white;
-    background: var(--color-green);
+  /* Keep the supplied files intact. Tone each scene at display size. */
+  main img[src^="/farm-photo/"] {
+    filter: contrast(1.09) saturate(1.04);
   }
-
-  .field-hero::before {
+  main img[src="/farm-photo/farm"], main img[src="/farm-photo/rows"] {
+    filter: contrast(1.22) brightness(.96) saturate(1.09);
+  }
+  main img[src="/farm-photo/garden"], main img[src="/farm-photo/light"] {
+    filter: brightness(1.24) contrast(1.07) saturate(1.15);
+  }
+  main img[src="/farm-photo/calves"], main img[src="/farm-photo/cows"], main img[src="/farm-photo/fodder"] {
+    filter: brightness(1.09) contrast(1.05) saturate(1.07);
+    object-position: center 84%;
+  }
+  main img[src="/farm-photo/rice"], main img[src="/farm-photo/grain"] {
+    filter: url("#grain-detail") contrast(1.17) brightness(.96) saturate(.96);
+  }
+  main img[src="/farm-photo/grain"] {
+    filter: url("#grain-detail") brightness(1.09) contrast(1.1);
+  }
+  .field-hero {
+    background: var(--color-green);
+    color: var(--color-paper-raised);
+  }
+  .field-hero :focus-visible { outline-color: white; }
+  .field-spread {
+    display: grid;
+    align-items: center;
+    gap: 1.6rem;
+    padding-block: 2.75rem .75rem;
+  }
+  .field-place {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    font-size: .94rem;
+  }
+  .field-place::before {
+    content: "";
+    width: 2.5rem;
+    height: 2px;
+    background: var(--color-grain);
+  }
+  .field-hero h1 {
+    font: 450 clamp(2.6rem, 12.3vw, 5rem)/1.02 var(--font-display);
+    margin-block: 1.2rem;
+    letter-spacing: -.048em;
+    font-variation-settings: "SOFT" 65;
+  }
+  .field-copy { font-size: clamp(1rem,1.4vw,1.16rem); max-width: 39ch; }
+  .field-window {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1.28;
+    border-radius: 52% 52% 3px 3px / 66% 66% 3px 3px;
+  }
+  .field-window::after {
     content: "";
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(90deg, rgba(11,33,22,.86), rgba(11,33,22,.55) 39%, transparent 83%),
-      linear-gradient(0deg, rgba(8,24,12,.55), transparent 44%);
+    inset: 7px;
+    border: 1px solid rgb(255 255 255 / .6);
+    border-radius: inherit;
   }
-
-  .field-hero > img { z-index: -2; }
-  .field-hero :focus-visible { outline-color: white; }
-  .field-hero .container-page {
-    min-height: clamp(520px, 72svh, 740px);
-    padding-block: clamp(64px, 9svh, 110px);
+  .field-hero .btn {
+    color: var(--color-green);
+    background: var(--color-paper);
+    border-radius: 2rem;
+    padding-inline: 1.35rem;
   }
-
-  .field-hero h1 {
-    font: 520 clamp(3.5rem, 7.1vw, 6.6rem)/1.02 var(--font-display);
-    letter-spacing: -.045em;
-  }
-
-  @media (max-width: 639px) {
-    .field-hero::before {
-      background: linear-gradient(0deg, rgba(9,29,19,.94), rgba(9,29,19,.64) 64%, rgba(9,29,19,.12));
+  .field-hero .btn:hover { background: white; }
+  .field-intro a { font-size: .94rem; }
+  @media(min-width: 768px) {
+    .field-spread {
+      grid-template-columns: 46fr 54fr;
+      column-gap: 4%;
+      padding-block: clamp(2.5rem,5vw,5rem) 1.5rem;
     }
-    .field-hero .container-page {
-      padding-block: 128px 26px;
-      min-height: min(76svh, 640px);
-    }
-    .field-hero h1 { font-size: clamp(2.72rem, 11.6vw, 4rem); }
+    .field-intro { padding-bottom: 2rem; }
+    .field-hero h1 { font-size: clamp(3rem,5.85vw,4.8rem); margin-block: 1.7rem; }
+    .field-window { aspect-ratio: 1.18; }
+  }
+  .family-spread {
+    display: grid;
+    align-items: center;
+    gap: clamp(2rem,6vw,6rem);
+  }
+  @media(min-width: 800px) {
+    .family-spread:has(figure) { grid-template-columns: 1fr 1fr; }
+    .family-spread > figure img { aspect-ratio: 1; }
+  }
+  .farm-essay {
+    max-width: 40rem;
+    margin: clamp(2rem,6vw,5rem) auto 0;
+    font: 400 clamp(1.14rem,1.65vw,1.36rem)/1.7 var(--font-display);
+  }
+  .farm-essay p + p { margin-top: 1.3em; }
+  .farm-essay a { font: 500 1rem var(--font-sans); }
+  .family-spread .type-h1, .family-spread .type-h2 {
+    color: var(--color-green);
+    font-size: clamp(2.35rem, 4.7vw, 4.3rem);
+    letter-spacing: -.04em;
+    line-height: 1.07;
+    text-wrap: balance;
   }
 
   /* Type --------------------------------------------------------------- */
@@ -162,11 +228,10 @@
   }
 
   .type-eyebrow {
-    font-size: 0.75rem;
     line-height: 1.2;
     font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    letter-spacing: .015em;
+    font-size: .94rem;
   }
 
   .type-caption {
@@ -178,8 +243,8 @@
   .type-status {
     font-size: 0.75rem;
     line-height: 1.2;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: .02em;
+    font-weight: 600;
     color: var(--color-raktshali);
   }
 

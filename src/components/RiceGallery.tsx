@@ -33,7 +33,7 @@ export function RiceGallery({ description, secondary = false, hindi = false }: {
       <button type="button" className="relative block w-full cursor-zoom-in"
         aria-label={enlarge + " · " + current.title} onClick={() => dialog.current?.showModal()}>
         <Image src={current.src} alt={current.alt} width={900} height={675} unoptimized
-          sizes="(min-width: 1024px) 46vw, 95vw" className="aspect-[4/3] w-full object-cover rounded-xl" />
+          sizes="(min-width: 1024px) 46vw, 95vw" className="aspect-[4/3] w-full object-cover rounded-sm" />
         <span className="absolute right-3 bottom-3 bg-paper px-3 py-2 text-sm text-green">{enlarge} ↗</span>
       </button>
       {choices}

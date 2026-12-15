@@ -25,7 +25,7 @@ export async function SiteHeader() {
         <div className="flex items-center gap-4">
           <NavLinks links={links} cartCount={cartCount} />
           {flags.ACCOUNTS_ENABLED ? <HeaderAuth /> : null}
-          <Link href="/wholesale" className="btn btn-primary hidden lg:inline-flex">Wholesale enquiries</Link>
+          <Link href="/wholesale" className="btn btn-primary rounded-full hidden lg:inline-flex">Wholesale enquiries</Link>
           <MobileMenu links={links} cartCount={cartCount} />
         </div>
       </div>
