@@ -94,14 +94,6 @@ export default async function RootLayout({
         <ClerkRoot enabled={flags.ACCOUNTS_ENABLED || flags.CHECKOUT_ENABLED}>
           <SkipLink />
           <div id="app-shell">
-            <svg aria-hidden="true" width="0" height="0" className="absolute">
-              <defs>
-                <filter id="grain-detail" colorInterpolationFilters="sRGB">
-                  <feGaussianBlur stdDeviation="1.25" result="soft" />
-                  <feComposite in="SourceGraphic" in2="soft" operator="arithmetic" k2="1.48" k3="-0.48" />
-                </filter>
-              </defs>
-            </svg>
             <SiteHeader />
             <main id="content">{children}</main>
             <SiteFooter />

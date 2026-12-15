@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RiceGallery } from "@/components/RiceGallery";
 import { FieldHero } from "@/components/FieldHero";
+import { PhotoReel } from "@/components/PhotoReel";
 import { Brand } from "@/components/Brand";
 
 it("only offers available farm photos in both rice galleries", () => {
@@ -19,4 +20,15 @@ it("keeps the hero usable without a photo and uses the supplied emblem", () => {
   expect(html).not.toContain("<img");
   expect(html).toContain('href="/wholesale"');
   expect(renderToStaticMarkup(<Brand compact />)).toContain('/rg-logo.png');
+});
+
+it("keeps the whole Gir herd available with controls only for multiple photographs", () => {
+  const views = ["calves", "cows", "fodder"].map(slot => ({ slot, description: slot }));
+  const reel = (count: number) => renderToStaticMarkup(<PhotoReel views={views.slice(0,count)} label="Our Gir herd" />);
+  expect(reel(0)).toBe("");
+  expect(reel(1)).not.toContain("Pause slideshow");
+  const html = reel(3);
+  for (const {slot} of views) expect(html).toContain("/farm-photo/" + slot);
+  expect(html).toContain("Pause slideshow");
+  expect(html).toContain("Next farm photo");
 });

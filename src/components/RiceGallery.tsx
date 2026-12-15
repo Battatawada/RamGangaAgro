@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useReel } from "./PhotoReel";
+import { useRef } from "react";
 
 export function RiceGallery({ description, secondary = false, hindi = false }: {
   description: string;
@@ -12,7 +13,7 @@ export function RiceGallery({ description, secondary = false, hindi = false }: {
     { src: "/farm-photo/rice", title: hindi ? "खेत की असली तस्वीर" : "Farm photograph", alt: hindi ? "रक्तशाली चावल के दाने" : description },
     ...(secondary ? [{ src: "/farm-photo/grain", title: hindi ? "दूसरी तस्वीर" : "Wider view", alt: hindi ? "चावल के दानों की दूसरी तस्वीर" : "A wider view of the rice in natural light" }] : []),
   ];
-  const [index, select] = useState(0);
+  const { index, select, playing, toggle } = useReel(images.length);
   const dialog = useRef<HTMLDialogElement>(null);
   const current = images[index] ?? images[0];
   const enlarge = hindi ? "बड़ा देखें" : "Enlarge";
@@ -31,13 +32,18 @@ export function RiceGallery({ description, secondary = false, hindi = false }: {
   return (
     <figure className="min-w-0">
       <button type="button" className="relative block w-full cursor-zoom-in"
-        aria-label={enlarge + " · " + current.title} onClick={() => dialog.current?.showModal()}>
-        <Image src={current.src} alt={current.alt} width={900} height={675} unoptimized
-          sizes="(min-width: 1024px) 46vw, 95vw" className="aspect-[4/3] w-full object-cover rounded-sm" />
+        aria-label={enlarge + " · " + current.title} onClick={() => { select(index); dialog.current?.showModal(); }}>
+        <span className="relative block aspect-[4/3] overflow-hidden rounded-sm">
+          {images.map((item,i) => <Image key={item.src} src={item.src} alt={item.alt} aria-hidden={index !== i}
+            fill unoptimized loading="eager" className="reel-frame object-cover" />)}
+        </span>
         <span className="absolute right-3 bottom-3 bg-paper px-3 py-2 text-sm text-green">{enlarge} ↗</span>
       </button>
       {choices}
-      <figcaption aria-live="polite" className="type-caption mt-4 text-ink-muted">
+      {secondary && <button type="button" onClick={toggle} className="float-right ml-3 min-h-11 cursor-pointer text-sm underline underline-offset-4">
+        {hindi ? (playing ? "रोकें" : "चलाएँ") : (playing ? "Pause slideshow" : "Play slideshow")}
+      </button>}
+      <figcaption aria-live={playing ? "off" : "polite"} className="type-caption mt-4 text-ink-muted">
         {current.alt}
       </figcaption>
       <dialog ref={dialog} aria-label={current.title} className="m-auto w-[min(94vw,64rem)] bg-paper p-4 text-ink backdrop:bg-black/75">

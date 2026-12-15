@@ -79,14 +79,18 @@ export default async function CropPage({ params }: Params) {
         path={`/grow/${crop.slug}`}
       />
 
-      <div className="container-page grid items-center gap-10 pt-8 pb-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(240px,0.95fr)] lg:gap-16 lg:pb-20">
-        <div className="max-w-[36rem] lg:pb-6">
+      <div className="container-page crop-feature">
+        <div className="crop-lead">
           {!update && crop.status ? <HarvestStatus status={crop.status} /> : null}
           <h1 className="type-h1 mt-3">{crop.name}</h1>
           {update && <p className="mt-5">{update}</p>}
           {wheat && farm.wheat && <p className="mt-4">Variety · {farm.wheat}</p>}
           {season && <p className="mt-4">Harvest · {season}</p>}
           <p className="type-deck mt-5 text-ink-muted">{crop.summary}</p>
+          <div className="mt-7 flex flex-wrap items-center gap-5">
+            <Link className="btn btn-primary" href={"/wholesale?crop=" + crop.slug + "#quote"}>Wholesale enquiry</Link>
+            <Link className="text-link" href="/follow">Harvest updates</Link>
+          </div>
           {crop.season ? (
             <p className="mt-4 text-ink-muted">Season: {crop.season}</p>
           ) : null}
@@ -115,7 +119,7 @@ export default async function CropPage({ params }: Params) {
           </ul>
         ) : null}
 
-        <div className="prose-page">
+        <div className="crop-notes">
           {crop.description ? (
             <section className="mb-16">
               <h2 className="type-h2">{crop.essayTitle}</h2>
@@ -154,7 +158,7 @@ export default async function CropPage({ params }: Params) {
 
           {crop.onThisFarm ? (
             <section className="mb-16">
-              <h2 className="type-h2">On this farm.</h2>
+              <h2 className="type-h2">On this farm</h2>
               <Prose paragraphs={publishableParagraphs(crop.onThisFarm)} />
               <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
                 <Link href="/our-farm/practices" className="text-link">
@@ -230,7 +234,7 @@ export default async function CropPage({ params }: Params) {
 
           {notes.length > 0 ? (
             <section className="mb-16">
-              <h2 className="type-h2">Notes.</h2>
+              <h2 className="type-h2">From the journal</h2>
               <ul className="mt-4 list-none p-0">
                 {notes.map((post) => (
                   <li key={post.slug} className="border-t border-line py-4">
@@ -255,7 +259,7 @@ export default async function CropPage({ params }: Params) {
 
           {siblings.length > 0 ? (
             <section className="mt-16">
-              <h2 className="type-h2">Also grown here.</h2>
+              <h2 className="type-h2">Also grown here</h2>
               <ul className="mt-4 list-none p-0">
                 {siblings.map((sibling) => (
                   <li key={sibling.slug} className="border-t border-line py-4">
@@ -268,7 +272,7 @@ export default async function CropPage({ params }: Params) {
             </section>
           ) : null}
 
-          <p className="mt-12 flex flex-wrap gap-x-6 gap-y-2">
+          <p className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/grow" className="text-link">
               All crops
             </Link>

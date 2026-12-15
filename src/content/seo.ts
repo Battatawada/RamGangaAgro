@@ -33,7 +33,7 @@ export const publicPageSeo = [
   {
     path: "/our-farm/story",
     title: "Our story | Ram Ganga Agro",
-    description: `Why our family began farming in 2021 and how Anjana Verma and S.N.S. run Ram Ganga Agro together in Mamoni, Rajasthan.`,
+    description: `Why our family began farming in 2021 and how our parents run Ram Ganga Agro together in Mamoni, Rajasthan.`,
   },
   {
     path: "/our-farm/the-land",

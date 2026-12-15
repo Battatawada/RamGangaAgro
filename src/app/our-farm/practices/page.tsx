@@ -1,4 +1,4 @@
-import { FarmView } from "@/components/FarmView";
+import { PhotoReel } from "@/components/PhotoReel";
 import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,6 +10,7 @@ export const metadata: Metadata = metadataFor("/our-farm/practices");
 
 export default async function PracticesPage() {
   const { farm, photos } = await publicFarm();
+  const herd = ["calves", "cows", "fodder"].flatMap(slot => photos.filter(p => p.slot === slot));
   const opening = fileContent.chapterById("farm-practices");
 
   return (
@@ -26,10 +27,11 @@ export default async function PracticesPage() {
           <div>
             <h1 className="type-h1">{opening?.title}</h1>
             <p className="type-deck mt-6">{opening?.paragraphs[0]}</p>
-            <p className="mt-5">Ganga, Yamuna and Santoshi are three of the cows we care for, alongside the calves and our Gir bull. In our family, the words <em>Gau Mata</em> carry a simple obligation. The harvest can end, the fields can lie quiet, and the herd will still need our care tomorrow.</p>
+            <h2 className="type-h3 mt-8">Our Gir herd</h2>
+            <p className="mt-3">Ganga, Yamuna and Santoshi are three of the cows we care for, alongside the calves and our Gir bull. In our family, the words <em>Gau Mata</em> carry a simple obligation. The harvest can end, the fields can lie quiet, and the herd will still need our care tomorrow.</p>
             <p className="mt-5">Our cows are family. We don’t sell them or their products.</p>
           </div>
-          <FarmView photos={photos} slot="calves" portrait priority />
+          <PhotoReel views={herd} label="Our Gir herd" />
         </header>
         <div className="farm-essay">
           <h2 className="type-h2 mb-6">How we tend the soil</h2>

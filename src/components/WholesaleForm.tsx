@@ -6,7 +6,7 @@ import { trackEvent } from "@/components/Analytics";
 import { wholesaleAction } from "@/server/actions";
 import type { ActionResult } from "@/server/actions/result";
 
-export function WholesaleForm({ minimum, gstRequired }: { minimum: number; gstRequired: boolean }) {
+export function WholesaleForm({ minimum, gstRequired, product = "" }: { product?: string; minimum: number; gstRequired: boolean }) {
   const nameRef = useRef<HTMLInputElement>(null);
   const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(
     wholesaleAction,
@@ -31,7 +31,8 @@ export function WholesaleForm({ minimum, gstRequired }: { minimum: number; gstRe
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
 
   return (
-    <form action={formAction} className="grid gap-5">
+    <form action={formAction} className="quote-fields grid gap-5">
+      <h3 className="type-h3">Buyer details</h3>
       <FieldBlock label="Your name" error={errors.name} id="wholesale-name">
         <input
           ref={nameRef}
@@ -55,8 +56,9 @@ export function WholesaleForm({ minimum, gstRequired }: { minimum: number; gstRe
         <input id="wholesale-company" name="company" required className="field-input" />
       </FieldBlock>
 
+      <h3 className="type-h3 mt-3">Grain and delivery</h3>
       <FieldBlock label="Product" error={errors.product} id="wholesale-product">
-        <select id="wholesale-product" name="product" required className="field-input" defaultValue="">
+        <select id="wholesale-product" name="product" required className="field-input" defaultValue={product}>
           <option value="" disabled>
             Choose
           </option>

@@ -43,9 +43,9 @@ export function CropEntry({
             alt={photo?.description ?? "Ram Ganga Agro"} fill
             className={(photo ? "object-cover" : "object-contain p-10") + " transition-transform duration-500 group-hover:scale-[1.035]"} />
         </div>
-        <div className="mt-6">
+        <div className="mt-6 border-t border-line pt-5">
           {status ? <HarvestStatus status={status} /> : <p className="type-status">{tone === "wheat" ? "Also grown in Mamoni" : "Our crop"}</p>}
-          <Title className="type-h3 mt-2 transition-colors duration-150 group-hover:text-raktshali">
+          <Title className="type-h2 mt-2 transition-colors duration-150 group-hover:text-raktshali">
             {name}
           </Title>
           <p className="mt-3 max-w-[36ch] text-ink-muted">{summary}</p>
