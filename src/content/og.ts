@@ -4,5 +4,6 @@ import { site } from "@/content/site";
 export function ogImageUrl(path: string): string {
   const url = new URL("/og", site.url);
   url.searchParams.set("path", path.startsWith("/") ? path : `/${path}`);
+  url.searchParams.set("v", "rg");
   return url.href;
 }

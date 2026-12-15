@@ -1,4 +1,6 @@
 "use client";
+import { Brand } from "@/components/Brand";
+
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -79,7 +81,7 @@ export function MobileMenu({
       <button
         ref={buttonRef}
         type="button"
-        className="btn btn-quiet lg:hidden"
+        className="btn btn-quiet px-3 lg:hidden"
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
@@ -99,19 +101,8 @@ export function MobileMenu({
               onKeyDown={onPanelKeyDown}
             >
               <div className="container-page flex h-[72px] items-center justify-between border-b border-line">
-                <span className="flex items-center gap-2.5 font-display text-[15px] tracking-[0.12em]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/illustrations/mark.svg"
-                    alt=""
-                    aria-hidden="true"
-                    width={28}
-                    height={28}
-                    className="h-7 w-7"
-                  />
-                  RAM GANGA AGRO
-                </span>
-                <button type="button" className="btn btn-quiet" onClick={close}>
+                <Brand />
+                <button type="button" className="btn btn-quiet px-3" onClick={close}>
                   Close
                 </button>
               </div>
@@ -129,6 +120,8 @@ export function MobileMenu({
                     </li>
                   ))}
                 </ul>
+                <Link href="/wholesale" className="btn btn-primary mt-8" onClick={close}>Wholesale enquiries</Link>
+                <Link href="/hi" lang="hi" className="text-link ml-5" onClick={close}>हिन्दी</Link>
               </nav>
             </div>,
             document.body,

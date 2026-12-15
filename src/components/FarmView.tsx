@@ -17,7 +17,7 @@ export function FarmView({ photos, slot, portrait = false, priority = false }: {
       <a className="block cursor-zoom-in" href={src}>
         <Image unoptimized src={src} width={1280} height={960} alt={photo.description}
           loading={priority ? "eager" : "lazy"}
-          className={`w-full object-cover ${portrait ? "aspect-[4/5] object-bottom" : "aspect-[4/3]"} ${light}`} />
+          className={`w-full rounded-xl object-cover ${portrait ? "aspect-[4/5] object-bottom" : "aspect-[4/3]"} ${light}`} />
       </a>
       <figcaption className="type-caption mt-3 text-ink-muted">{photo.description}</figcaption>
     </figure>

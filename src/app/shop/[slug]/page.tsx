@@ -1,13 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { IllustrationImage } from "@/components/IllustrationImage";
-import { PhotoSlot } from "@/components/PhotoSlot";
+import { Brand } from "@/components/Brand";
 import { ProductBuyPanel } from "@/components/ProductBuyPanel";
 import { ShopFaqList } from "@/components/ShopFaqList";
 import { trustDetails } from "@/content/contact-config";
 import { packLegal } from "@/content/commerce-legal";
-import { mediaById } from "@/content/media";
-import { crops } from "@/content/crops";
 import { metadataForShopProduct } from "@/content/seo";
 import { getCatalogProduct } from "@/server/catalog";
 import { requireFlag } from "@/server/require-commerce";
@@ -35,21 +32,13 @@ export default async function ShopProductPage({ params }: Props) {
   }
   if (!product) notFound();
 
-  const crop = crops.find(
-    (entry) => entry.productSlug === slug || entry.slug === slug,
-  );
-  const illustration = crop ? mediaById(crop.mediaId) : null;
 
   return (
     <div className="container-page section">
       <p className="type-eyebrow text-green">Pack</p>
       <div className="mt-4 grid gap-12 lg:grid-cols-2 lg:gap-16">
         <div>
-          {illustration ? (
-            <IllustrationImage asset={illustration} className="mx-auto h-auto w-full max-w-md" sizes="(min-width: 1024px) 480px, 90vw" />
-          ) : (
-            <PhotoSlot label="A pack photograph will appear here when the farm supplies one." />
-          )}
+          <Brand compact />
         </div>
         <div>
           <h1 className="type-h1">{product.name}</h1>

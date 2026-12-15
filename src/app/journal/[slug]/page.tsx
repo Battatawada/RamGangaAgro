@@ -1,3 +1,4 @@
+import { journalCovers } from "@/content/journal-covers";
 import { FarmView } from "@/components/FarmView";
 import { publicFarm } from "@/server/farm-content";
 import { publishedPosts } from "@/server/farm-content";
@@ -37,7 +38,7 @@ export default async function JournalEntryPage({ params }: Params) {
   if (!post) notFound();
 
   const { photos } = await publicFarm();
-  const cover = new Map([["ganga-yamuna-and-santoshi", "calves"], ["from-vermicompost-to-natural-farming", "fodder"], ["why-we-started-growing-grain", "garden"], ["between-the-rows-in-mamoni", "path"]]).get(slug);
+  const cover = journalCovers.get(slug);
   const nonce = requestNonce(await headers());
   const relatedCrops = post.cropSlugs
     .map((slug) => fileContent.getCrop(slug))

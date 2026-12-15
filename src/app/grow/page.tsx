@@ -10,7 +10,7 @@ import { fileContent } from "@/content/source";
 export const metadata: Metadata = metadataFor("/grow");
 
 export default async function GrowPage() {
-  const { farm } = await publicFarm();
+  const { farm, photos } = await publicFarm();
   const crops = fileContent.listCrops().map(crop => {
     const update = crop.slug === "wheat" ? farm.wheatStatus : farm.riceStatus;
     return update ? { ...crop, status: null, summary: update } : crop;
@@ -29,7 +29,7 @@ export default async function GrowPage() {
 
         <div className="mt-4">
           {crops.length > 0 ? (
-            <CropIndex crops={crops} titleAs="h2" />
+            <CropIndex crops={crops} photos={photos} titleAs="h2" />
           ) : (
             <p className="mt-12 text-ink-muted">The farm has not published a crop yet.</p>
           )}

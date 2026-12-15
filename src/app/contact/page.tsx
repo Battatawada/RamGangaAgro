@@ -1,10 +1,10 @@
+import { Brand } from "@/components/Brand";
 import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ContactChannels } from "@/components/ContactChannels";
 import { ContactForm } from "@/components/ContactForm";
-import { DecorativeMark } from "@/components/illustrations/DecorativeMark";
 import { TrustBlock } from "@/components/TrustBlock";
 import { farmLocation } from "@/content/contact-config";
 import { metadataFor } from "@/content/seo";
@@ -51,7 +51,7 @@ export default async function ContactPage() {
                 Wholesale
               </Link>
             </p>
-            <DecorativeMark id="seeds" className="mt-8 h-14 w-44" />
+            <Brand compact />
           </aside>
         </div>
       </div>

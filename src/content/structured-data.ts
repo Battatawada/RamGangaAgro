@@ -9,7 +9,7 @@ type ListItem = {
 };
 
 /**
- * Name and URL only. Address, hours, ratings, telephone, and price are not
+ * Name, logo and URL. Address, hours, ratings, telephone, and price are not
  * confirmed, so they are not included.
  */
 export function publicStructuredData(profiles = organizationSameAs()) {
@@ -31,6 +31,7 @@ export function publicStructuredData(profiles = organizationSameAs()) {
         "@id": organizationId,
         name: site.name,
         url: site.url,
+        logo: site.url + "/rg-logo.png",
         ...(profiles.length > 0 ? { sameAs: profiles } : {}),
       },
     ],

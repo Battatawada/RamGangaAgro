@@ -1,3 +1,4 @@
+import { Brand } from "@/components/Brand";
 import { publicFarm } from "@/server/farm-content";
 import Link from "next/link";
 import { farmLocation, filledSocialProfiles } from "@/content/contact-config";
@@ -10,11 +11,11 @@ export async function SiteFooter() {
   const social = filledSocialProfiles(trustDetails);
 
   return (
-    <footer className="border-t border-line">
+    <footer className="border-t border-line bg-green-soft">
       <div className="container-page pt-12 pb-16">
         <div className="grid gap-10 md:grid-cols-[minmax(0,1.2fr)_auto_auto] md:items-start md:gap-16">
-          <div className="max-w-[28ch]">
-            <p className="font-display text-[1.35rem] tracking-[-0.02em]">{site.name}</p>
+          <div className="max-w-[34ch]">
+            <Link href="/" className="inline-flex"><Brand /></Link>
             <p className="mt-3 text-ink-muted">
               Ram Ganga Agro practices natural farming. {farmLocation}.
             </p>
@@ -25,6 +26,8 @@ export async function SiteFooter() {
               <p className="type-caption">GSTIN: {trustDetails.gstin}</p>
             ) : null}
             <p className="type-caption mt-4">{site.domain}</p>
+            {trustDetails.email && <a className="mt-2 block break-all text-link" href={"mailto:" + trustDetails.email}>{trustDetails.email}</a>}
+            {trustDetails.phone && <a className="mt-2 block text-link" href={"tel:" + trustDetails.phone.replace(/[^+0-9]/g,"")}>{trustDetails.phone}</a>}
             <p className="mt-4 flex flex-wrap gap-5">
               <Link href="/hi" lang="hi" className="text-link">हिन्दी</Link>
               <Link href="/wholesale" className="text-link">Wholesale enquiries</Link>

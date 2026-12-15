@@ -1,9 +1,10 @@
+import { journalCovers } from "@/content/journal-covers";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JournalCard } from "@/components/JournalCard";
 import { JournalEmpty } from "@/components/JournalEmpty";
-import { publishedPosts } from "@/server/farm-content";
+import { publishedPosts, publicFarm } from "@/server/farm-content";
 
 import { metadataFor } from "@/content/seo";
 
@@ -13,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function JournalPage() {
-  const journalPosts = await publishedPosts();
+  const [journalPosts, { photos }] = await Promise.all([publishedPosts(), publicFarm()]);
   return (
     <>
       <Breadcrumbs items={[{ label: "Journal" }]} path="/journal" />
@@ -43,7 +44,9 @@ export default async function JournalPage() {
             </JournalEmpty>
           ) : (
             <ul className="grid list-none gap-8 p-0">
-              {journalPosts.map((post) => (
+              {journalPosts.map((post) => {
+                const photo = photos.find(p => p.slot === journalCovers.get(post.slug));
+                return (
                 <li key={post.slug}>
                   <JournalCard
                     title={post.title}
@@ -51,10 +54,11 @@ export default async function JournalPage() {
                     date={post.date}
                     kind={post.kind}
                     excerpt={post.excerpt}
-                    media={null}
+                    media={photo ? { src: "/farm-photo/" + photo.slot, alt: photo.description } : null}
                   />
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </div>

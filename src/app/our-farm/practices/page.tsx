@@ -1,9 +1,9 @@
+import { Brand } from "@/components/Brand";
 import { FarmView } from "@/components/FarmView";
 import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { DecorativeMark } from "@/components/illustrations/DecorativeMark";
 import { metadataFor } from "@/content/seo";
 import { fileContent } from "@/content/source";
 
@@ -36,7 +36,7 @@ export default async function PracticesPage() {
               </p>
             ))}
           </div>
-          <DecorativeMark id="seeds" className="h-20 w-44" />
+          <Brand compact />
         </div>
 
         <section className="mt-12 grid items-center gap-10 border-t border-line pt-10 md:grid-cols-2">

@@ -1,14 +1,9 @@
 import Link from "next/link";
-import { IllustrationImage } from "@/components/IllustrationImage";
+import Image from "next/image";
+import type { Photo } from "@/server/farm-content";
 import { HarvestStatus } from "@/components/HarvestStatus";
-import { cropPanelClass, type CropStatus, type CropTone } from "@/content/crops";
+import { type CropStatus, type CropTone } from "@/content/crops";
 import { flags } from "@/server/flags";
-
-const ruleClass: Record<CropTone, string> = {
-  raktshali: "bg-raktshali",
-  wheat: "bg-grain",
-  farm: "bg-green",
-};
 
 type Props = {
   name: string;
@@ -16,7 +11,7 @@ type Props = {
   href: string;
   status: CropStatus | null;
   tone?: CropTone;
-  media: { src: string; alt: string; width: number; height: number };
+  photo?: Photo;
   pricePaise: number | null;
   purchasable: boolean;
   titleAs?: "h2" | "h3";
@@ -28,7 +23,7 @@ export function CropEntry({
   summary,
   href,
   status,
-  media,
+  photo,
   pricePaise,
   purchasable,
   titleAs = "h3",
@@ -38,32 +33,23 @@ export function CropEntry({
   const Title = titleAs;
 
   return (
-    <article className="border-t border-line pt-8">
+    <article>
       <Link
         href={href}
-        className="group grid items-end gap-8 no-underline sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-12"
+        className="group block no-underline"
       >
-        <div className={`grid place-items-center px-6 py-8 ${cropPanelClass[tone]}`}>
-          <IllustrationImage
-            asset={{
-              id: "crop-entry",
-              kind: "illustration",
-              src: media.src,
-              alt: media.alt,
-              width: media.width,
-              height: media.height,
-            }}
-            className="h-auto w-[180px]"
-            sizes="180px"
-          />
+        <div className="relative aspect-[8/5] overflow-hidden rounded-xl bg-green-soft">
+          <Image unoptimized src={photo ? "/farm-photo/" + photo.slot : "/rg-logo.png"}
+            alt={photo?.description ?? "Ram Ganga Agro"} fill
+            className={(photo ? "object-cover" : "object-contain p-10") + " transition-transform duration-500 group-hover:scale-[1.035]"} />
         </div>
-        <div>
-          <span className={`mb-5 block h-px w-10 ${ruleClass[tone]}`} aria-hidden="true" />
-          {status ? <HarvestStatus status={status} /> : null}
+        <div className="mt-6">
+          {status ? <HarvestStatus status={status} /> : <p className="type-status">{tone === "wheat" ? "Also grown in Mamoni" : "Our crop"}</p>}
           <Title className="type-h3 mt-2 transition-colors duration-150 group-hover:text-raktshali">
             {name}
           </Title>
           <p className="mt-3 max-w-[36ch] text-ink-muted">{summary}</p>
+          <span className="text-link mt-5 inline-block">{tone === "wheat" ? "Read about our wheat" : "See the rice up close"}</span>
           {showPrice ? (
             <p className="mt-3">
               {new Intl.NumberFormat("en-IN", {

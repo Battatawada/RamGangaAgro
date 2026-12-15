@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const shareSize = { width: 1200, height: 630 };
@@ -18,6 +20,7 @@ export function shareImageLines(input?: { title?: string; description?: string }
 
 /** The sharing card. It uses the approved line and no photograph. */
 export function shareImage(input?: { title?: string; description?: string }) {
+  const logo = readFileSync(join(process.cwd(), "public", "rg-logo.png")).toString("base64");
   const { title, description } = shareImageLines(input);
   return new ImageResponse(
     (
@@ -29,22 +32,16 @@ export function shareImage(input?: { title?: string; description?: string }) {
           flexDirection: "column",
           justifyContent: "space-between",
           background: "#F4EFE6",
-          padding: "72px",
+          padding: "56px",
           color: "#1C1915",
         }}
       >
         <div style={{ display: "flex", alignItems: "center" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={"data:image/png;base64," + logo} alt="" width={110} height={110} style={{ marginRight: 24 }} />
           <div
             style={{
-              width: "48px",
-              height: "2px",
-              background: "#6E2A32",
-              marginRight: "18px",
-            }}
-          />
-          <div
-            style={{
-              fontSize: 22,
+              fontSize: 30,
               letterSpacing: "0.18em",
               color: "#1C3328",
             }}
@@ -55,7 +52,7 @@ export function shareImage(input?: { title?: string; description?: string }) {
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
             style={{
-              fontSize: 68,
+              fontSize: 60,
               lineHeight: 1.05,
               letterSpacing: "-0.02em",
               maxWidth: "920px",

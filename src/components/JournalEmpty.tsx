@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DecorativeMark } from "@/components/illustrations/DecorativeMark";
+import { Brand } from "@/components/Brand";
 
 export function JournalEmpty({ children }: { children?: ReactNode }) {
   return (
@@ -8,7 +8,7 @@ export function JournalEmpty({ children }: { children?: ReactNode }) {
       <p className="mt-4 text-ink-muted">
         When there is a season to record, it will be recorded here.
       </p>
-      <DecorativeMark id="seasonal-line" className="mt-8 h-8 w-full max-w-sm" />
+      <Brand compact />
       {children}
     </div>
   );

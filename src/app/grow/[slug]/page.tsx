@@ -5,10 +5,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { IllustrationImage } from "@/components/IllustrationImage";
+import { FarmView } from "@/components/FarmView";
+import { Brand } from "@/components/Brand";
 import { HarvestStatus } from "@/components/HarvestStatus";
 import { MediaFrame } from "@/components/MediaFrame";
-import { cropPanelClass } from "@/content/crops";
 import { mediaById, type MediaAsset } from "@/content/media";
 import { publishableParagraphs } from "@/content/placeholders";
 import { cropDescription, cropTitle, metadataForPath } from "@/content/seo";
@@ -57,11 +57,12 @@ export default async function CropPage({ params }: Params) {
   const crop = fileContent.getCrop(slug);
   if (!crop) notFound();
 
-  const hero = mediaById(crop.heroMediaId);
+
   const notes = (await publishedPosts()).filter(p => p.cropSlugs.includes(crop.slug));
   const { farm, photos } = await publicFarm();
   const rice = slug === "raktshali-rice" && photos.find(p => p.slot === "rice");
   const wheat = crop.slug === "wheat";
+  const view = (wheat ? ["wheat", "rows", "farm"] : ["grain", "farm"]).find(slot => photos.some(p => p.slot === slot));
   const update = wheat ? farm.wheatStatus : farm.riceStatus;
   const season = wheat ? farm.wheatSeason : farm.riceSeason;
   const siblings = fileContent.otherCrops(crop.slug);
@@ -78,7 +79,7 @@ export default async function CropPage({ params }: Params) {
         path={`/grow/${crop.slug}`}
       />
 
-      <div className="container-page grid items-end gap-10 pt-8 pb-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(240px,0.95fr)] lg:gap-16 lg:pb-20">
+      <div className="container-page grid items-center gap-10 pt-8 pb-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(240px,0.95fr)] lg:gap-16 lg:pb-20">
         <div className="max-w-[36rem] lg:pb-6">
           {!update && crop.status ? <HarvestStatus status={crop.status} /> : null}
           <h1 className="type-h1 mt-3">{crop.name}</h1>
@@ -91,20 +92,8 @@ export default async function CropPage({ params }: Params) {
           ) : null}
         </div>
         {rice ? <RiceGallery secondary={photos.some(p => p.slot === "grain")} description={rice.description} /> : (
-        <figure className="m-0">
-          <div className={`flex justify-center px-8 py-10 ${cropPanelClass[crop.tone]}`}>
-            {hero ? (
-              <IllustrationImage
-                asset={hero}
-                className="h-auto w-[min(100%,300px)]"
-                sizes="300px"
-              />
-            ) : null}
-          </div>
-          <figcaption className="type-caption mt-3">
-            {hero?.caption ?? "A drawing, not a photograph."}
-          </figcaption>
-        </figure>)}
+          view ? <FarmView photos={photos} slot={view} priority /> : <Brand compact />
+        )}
       </div>
 
       <div className="container-page pb-16">

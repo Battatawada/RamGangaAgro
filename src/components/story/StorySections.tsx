@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { DecorativeMark } from "@/components/illustrations/DecorativeMark";
+import { Brand } from "@/components/Brand";
 import type { StoryKind } from "@/content/story";
 
 export type StoryProps = {
@@ -96,7 +96,7 @@ export function FromTheLand(props: StoryProps) {
       <Title as={props.titleAs ?? "h1"}>{props.title}</Title>
       <Lines paragraphs={props.paragraphs} gap="field" />
       {props.mediaId ? (
-        <DecorativeMark id={props.mediaId} className="mt-10 h-24 w-full" />
+        <span aria-hidden="true"><Brand compact /></span>
       ) : null}
       <More href={props.href} linkLabel={props.linkLabel} />
     </Frame>
@@ -147,7 +147,7 @@ export function SeasonalNote(props: StoryProps) {
           {props.eyebrow ? <p className="type-eyebrow mb-5 text-green">{props.eyebrow}</p> : null}
           <Title as={props.titleAs ?? "h2"}>{props.title}</Title>
         </div>
-        <DecorativeMark id={props.mediaId ?? "grain"} className="h-10 w-16 shrink-0" />
+        <span aria-hidden="true"><Brand compact /></span>
       </div>
       <Lines paragraphs={props.paragraphs} gap="field" />
     </Frame>

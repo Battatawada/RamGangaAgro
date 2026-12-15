@@ -17,14 +17,14 @@ type Props = {
 export function JournalCard({ title, href, date, kind, excerpt, media }: Props) {
   return (
     <Link href={href} className="group block no-underline">
-      <article className="grid gap-6 border-t border-line pt-8 md:has-[img]:grid-cols-[240px_minmax(0,1fr)] md:items-end">
+      <article className="grid gap-6 border-t border-line pt-8 md:has-[img]:grid-cols-[240px_minmax(0,1fr)] md:items-center">
         {media ? (
-          <div className="relative aspect-[3/2] overflow-hidden bg-paper-raised">
+          <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-paper-raised">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={media.src}
               alt={media.alt}
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
           </div>
         ) : null}

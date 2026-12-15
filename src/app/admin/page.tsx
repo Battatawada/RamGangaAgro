@@ -1,7 +1,7 @@
+import { Brand } from "@/components/Brand";
 import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DecorativeMark } from "@/components/illustrations/DecorativeMark";
 import { privacyServiceFlags } from "@/content/privacy-services";
 import { adminOverview } from "@/server/admin-overview";
 
@@ -28,7 +28,7 @@ export default async function AdminPage() {
     <div className="container-page section">
       <div className="flex items-end justify-between gap-6">
         <h1 className="type-h1">Farm dashboard</h1>
-        <DecorativeMark id="seeds" className="hidden h-20 w-44 sm:block" />
+        <Brand compact />
       </div>
       <div className="mt-12 grid gap-12 lg:grid-cols-[3fr_2fr]">
         <section>
