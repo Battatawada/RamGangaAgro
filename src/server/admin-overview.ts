@@ -1,14 +1,11 @@
 import "server-only";
-import { notFound } from "next/navigation";
+import { adminActor } from "./admin-access";
 import { sql } from "drizzle-orm";
-import { requireAdmin } from "./auth/require-admin";
 import { getDb } from "./db";
 import { subscribers } from "./db/schema";
-import { isEnabled } from "./flags";
 
 export async function adminOverview() {
-  if (!isEnabled("ADMIN_UI_ENABLED")) notFound();
-  if (!(await requireAdmin()).ok) notFound();
+  await adminActor();
 
   // A missing optional view must not hide waitlist activity or look like zero.
   const [waitlist, enquiries] = await Promise.allSettled([

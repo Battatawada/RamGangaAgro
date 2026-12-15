@@ -33,7 +33,7 @@ export const publicPageSeo = [
   {
     path: "/our-farm/story",
     title: "Our story | Ram Ganga Agro",
-    description: `Meet Ram Ganga Agro through the rice and wheat we grow at ${farmLocation}.`,
+    description: `Why our family began farming in 2021 and how Anjana Verma and S.N.S. run Ram Ganga Agro together in Mamoni, Rajasthan.`,
   },
   {
     path: "/our-farm/the-land",
@@ -43,7 +43,7 @@ export const publicPageSeo = [
   {
     path: "/our-farm/practices",
     title: "Natural farming practices | Ram Ganga Agro",
-    description: `Ram Ganga Agro practices natural farming at ${farmLocation}. Ask about either crop.`,
+    description: `How our family uses Subhash Palekar’s natural farming methods and by-products from our cows in Mamoni, Rajasthan.`,
   },
   {
     path: "/grow",
@@ -53,7 +53,7 @@ export const publicPageSeo = [
   {
     path: "/journal",
     title: "Farm journal | Ram Ganga Agro",
-    description: `Season notes from Ram Ganga Agro at ${farmLocation}. Posts appear when there is a harvest to record.`,
+    description: `Family stories and notes on growing Raktshali rice and wheat at ${farmLocation}.`,
   },
   {
     path: "/contact",

@@ -29,16 +29,6 @@ export default async function PracticesPage() {
           <div>
             <p className="type-eyebrow mb-5 text-green">{opening?.eyebrow}</p>
             <h1 className="type-h1">{opening?.title ?? "Natural farming."}</h1>
-            {farm.motivation && (
-              <p className="mt-5 whitespace-pre-line">
-                <strong>Why we farm naturally</strong> {farm.motivation}
-              </p>
-            )}
-            {farm.methods && (
-              <p className="mt-5 whitespace-pre-line">
-                <strong>How we grow</strong> {farm.methods}
-              </p>
-            )}
             {opening?.paragraphs.map((paragraph) => (
               <p key={paragraph} className="type-deck mt-6 text-ink-muted">
                 {paragraph}
@@ -49,6 +39,20 @@ export default async function PracticesPage() {
         </div>
 
         <div className="mt-16 max-w-[40rem] lg:mt-20">
+          {[
+            ["Our first steps with vermicompost", farm.motivation],
+            ["From the cows to the field", farm.methods],
+          ].map(
+            ([title, body]) =>
+              body && (
+                <section key={title} className="border-t border-line py-8">
+                  <h2 className="type-h3">{title}</h2>
+                  <p className="mt-3 whitespace-pre-line leading-relaxed text-ink-muted">
+                    {body}
+                  </p>
+                </section>
+              ),
+          )}
           {sections.map((section) => (
             <section key={section.id} className="border-t border-line py-8">
               <h2 className="type-h3">{section.title}</h2>

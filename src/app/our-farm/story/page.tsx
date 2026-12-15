@@ -25,23 +25,25 @@ export default async function StoryPage() {
       <div className="container-page section">
         <div className="max-w-[40rem]">
           <h1 className="type-h1">{opening?.title ?? "Our story"}</h1>
-          {farm.founded && (
-            <p className="mt-5 whitespace-pre-line">
-              <strong>Established</strong> {farm.founded}
+          {(farm.founded || farm.founders) && (
+            <p className="mt-6 border-l-2 border-grain pl-4 text-green">
+              {[farm.founded && "Farming since " + farm.founded, farm.founders]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
           )}
-          {farm.founders && (
-            <p className="mt-5 whitespace-pre-line">
-              <strong>Founders</strong> {farm.founders}
-            </p>
-          )}
-          {farm.story && (
-            <p className="mt-5 whitespace-pre-line">
-              <strong>Farm history</strong> {farm.story}
-            </p>
-          )}
-          {opening?.paragraphs.map((paragraph) => (
-            <p key={paragraph} className="type-deck mt-6 text-ink-muted">
+          {(farm.story
+            ? farm.story.split(/\n\s*\n/)
+            : opening?.paragraphs
+          )?.map((paragraph, index) => (
+            <p
+              key={index}
+              className={
+                index === 0
+                  ? "type-deck mt-8"
+                  : "mt-6 leading-relaxed text-ink-muted"
+              }
+            >
               {paragraph}
             </p>
           ))}
@@ -75,7 +77,7 @@ export default async function StoryPage() {
               {
                 href: "/our-farm/practices",
                 label: "Natural farming",
-                text: "Ram Ganga Agro practices natural farming.",
+                text: "How our cows are part of growing grain.",
               },
               {
                 href: "/grow",

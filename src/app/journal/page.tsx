@@ -20,7 +20,7 @@ export default async function JournalPage() {
       <div className="container-page section">
         <h1 className="type-h1">The journal.</h1>
         <p className="type-deck prose-measure mt-6 text-ink-muted">
-          Seasonal notes from our fields in Mamoni, Rajasthan.
+          Family stories and field notes from Mamoni, Rajasthan.
         </p>
 
         <div className="mt-12">

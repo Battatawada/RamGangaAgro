@@ -1,6 +1,5 @@
 import { ClerkProvider, SignOutButton, UserProfile } from "@clerk/nextjs";
 import { auth, clerkClient } from "@clerk/nextjs/server";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { flags } from "@/server/flags";
 
@@ -26,19 +25,23 @@ export default async function OperatorSetup() {
       <h1 className="type-h1">Secure your farm dashboard</h1>
       <p className="prose-measure my-6">
         Open Security and add an authenticator app under two-step verification.
-        Save your backup codes privately, then sign out and sign back in with
-        your authenticator code.
+        Scan the QR code with the app, then enter its six-digit code here to
+        finish setup. Save your backup codes privately, then sign out and sign
+        back in with your authenticator code.
       </p>
       <div className="mb-8 flex flex-wrap items-center gap-6">
         <SignOutButton redirectUrl="/sign-in">
-          <button className="btn btn-primary">Sign out and sign in again</button>
+          <button className="btn btn-primary">
+            Sign out and sign in again
+          </button>
         </SignOutButton>
-        <Link className="text-link" href="/admin" prefetch={false}>Open dashboard</Link>
       </div>
       <UserProfile routing="hash" />
     </div>
   );
-  return flags.ACCOUNTS_ENABLED || flags.CHECKOUT_ENABLED ? setup : (
+  return flags.ACCOUNTS_ENABLED || flags.CHECKOUT_ENABLED ? (
+    setup
+  ) : (
     <ClerkProvider dynamic>{setup}</ClerkProvider>
   );
 }

@@ -119,10 +119,10 @@ export default async function HomePage() {
             Raktshali rice and wheat grown at Mamoni, Baran district, Rajasthan.
           </h1>
           <p className="type-deck mt-5 max-w-[36ch] text-ink-muted">
-            Ram Ganga Agro practices natural farming.
+            Our family has farmed in Mamoni since 2021. We follow Subhash Palekar’s natural farming methods.
             {harvestOpen
               ? " Packs appear in the harvest when the farm confirms price and stock."
-              : " Nothing on this site is for sale yet — enquire or join the first-harvest waitlist below."}
+              : " Join the waitlist for a note at harvest time."}
           </p>
         </div>
         <div className="hero-plate">
@@ -225,7 +225,7 @@ export default async function HomePage() {
           </div>
           <div id="follow">
             <p className="type-eyebrow mb-5 text-green">Harvest notes</p>
-            <h2 className="type-h2">Follow the journey.</h2>
+            <h2 className="type-h2">Hear from us at harvest.</h2>
             <p className="mt-5 max-w-[36ch] text-ink-muted">
               One email when the next harvest of Raktshali rice or wheat is
               ready. You can remove your address any time.

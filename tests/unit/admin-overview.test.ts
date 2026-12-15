@@ -10,6 +10,9 @@ vi.mock("@/server/flags", () => ({ isEnabled: mocks.flag }));
 vi.mock("@/server/auth/require-admin", () => ({ requireAdmin: mocks.admin }));
 vi.mock("@/server/db", () => ({ getDb: mocks.db }));
 vi.mock("next/navigation", () => ({
+  redirect: (path: string) => {
+    throw new Error(path);
+  },
   notFound: () => {
     throw new Error("404");
   },
@@ -32,6 +35,13 @@ describe("farm dashboard", () => {
     mocks.flag.mockReturnValue(true);
     mocks.admin.mockResolvedValue({ ok: false, reason: "not_admin" });
     await expect(adminOverview()).rejects.toThrow("404");
+    expect(mocks.db).not.toHaveBeenCalled();
+  });
+
+  it("guides a signed-in user without a second factor to setup before any query", async () => {
+    mocks.flag.mockReturnValue(true);
+    mocks.admin.mockResolvedValue({ ok: false, reason: "no_second_factor" });
+    await expect(adminOverview()).rejects.toThrow("/operator-setup");
     expect(mocks.db).not.toHaveBeenCalled();
   });
 

@@ -1,0 +1,207 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import AdminArea from "@/app/admin/[area]/page";
+import Dashboard from "@/app/admin/page";
+import { randomUUID } from "node:crypto";
+import { expect, it, vi } from "vitest";
+import { sql } from "drizzle-orm";
+import sharp from "sharp";
+import { assertDevelopmentDatabase } from "../../scripts/development-branch";
+import { loadEnvFile } from "../../scripts/load-env-file";
+import { saveAdmin } from "@/app/admin/actions";
+import { publicFarm, publishedPosts } from "@/server/farm-content";
+import { sections, defaults } from "@/server/farm-fields";
+import { adminOverview } from "@/server/admin-overview";
+import { GET } from "@/app/farm-photo/[slot]/route";
+import { listDiscoveryPaths } from "@/content/discovery-paths";
+
+const harness = vi.hoisted(() => ({ db: vi.fn(), actor: "dashboard-test" }));
+vi.mock("@/server/db", () => ({ getDb: harness.db }));
+vi.mock("@/server/flags", () => ({
+  isEnabled: (flag: string) => flag === "ADMIN_UI_ENABLED",
+}));
+vi.mock("@clerk/nextjs/server", () => ({
+  auth: async () => ({
+    userId: harness.actor,
+    factorVerificationAge: [0, 0],
+    has: () => true,
+  }),
+  clerkClient: async () => ({
+    users: {
+      getUser: async () => ({
+        publicMetadata: { role: "admin" },
+        twoFactorEnabled: true,
+      }),
+    },
+  }),
+}));
+vi.mock("@clerk/nextjs", () => ({
+  useReverification: (action: unknown) => action,
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
+it("runs dashboard workflows against development and rolls back all changes", async () => {
+  const url = loadEnvFile(".env.local").DATABASE_URL!;
+  assertDevelopmentDatabase(url, "rga_app");
+  vi.stubEnv("DATABASE_URL", url);
+  vi.stubEnv("SITE_CONTENT_ENABLED", "true");
+  const { getDb, closeDbForTests } =
+    await vi.importActual<typeof import("@/server/db")>("@/server/db");
+  const rollback = new Error("rollback successful test");
+  const tag = "check-" + randomUUID();
+  harness.actor = tag;
+  async function save(
+    operation: string,
+    id: string,
+    fields: Record<string, string> = {},
+    file?: File,
+  ) {
+    const form = new FormData();
+    for (const [key, value] of Object.entries({ operation, id, ...fields }))
+      form.set(key, value);
+    if (file) form.set("image", file);
+    const result = await saveAdmin(form);
+    if (!("saved" in result)) throw Error(operation + " " + id + " failed");
+  }
+  try {
+    await getDb().transaction(async (tx) => {
+      harness.db.mockReturnValue(tx);
+      for (const section of [
+        "business",
+        "farm",
+        "policy",
+        "operators",
+      ] as const) {
+        const [old] = await tx.execute<{ revision: number }>(
+          sql`select revision from farm_settings where section=${section}`,
+        );
+        const fields: Record<string, string> = {};
+        for (const name of Object.keys(sections[section]))
+          fields[name] = defaults[section][name] ?? "";
+        if (section === "operators") fields.adminName = "private-" + tag;
+        if (section === "farm") fields.story = tag;
+        if (section === "business") fields.email = "farm@example.org";
+        if (section === "policy") fields.minimum = "42";
+        await save("settings", section, {
+          ...fields,
+          revision: String(old?.revision ?? 0),
+        });
+      }
+      const result = await publicFarm();
+      expect(result.farm.story).toBe(tag);
+      expect(result.business.email).toBe("farm@example.org");
+      expect(result.policy.minimum).toBe("42");
+      expect(JSON.stringify(result).includes("private-" + tag)).toBe(false);
+      const before = await adminOverview();
+      const email = tag + "@example.org";
+      await tx.execute(
+        sql`insert into contact_messages(name,email,message) values('Farm test',${email},'Test message'),('Farm test',${email},'[Wholesale enquiry]')`,
+      );
+      const inbox = await tx.execute<{ id: string }>(
+        sql`select id from farm_inbox(${harness.actor},0) where email=${email}`,
+      );
+      expect(inbox.length).toBe(2);
+      for (const item of inbox) {
+        for (const [index, status] of [
+          "in_progress",
+          "replied",
+          "archived",
+          "new",
+        ].entries())
+          await save("enquiry", item.id, {
+            status,
+            note: tag,
+            revision: String(index + 1),
+          });
+      }
+      const [sub] = await tx.execute<{ id: string }>(
+        sql`insert into subscribers(email,consent_at,source,token_hash) values(${email},now(),'homepage',${tag}) returning id`,
+      );
+      const renderArea = async (area: string) => {
+        const page = await AdminArea({
+          params: Promise.resolve({ area }),
+          searchParams: Promise.resolve({}),
+        });
+        const html = renderToStaticMarkup(page);
+        expect(html.includes("Unable to load records")).toBe(false);
+        return html;
+      };
+      expect(
+        renderToStaticMarkup(await Dashboard()).includes("Farm dashboard"),
+      ).toBe(true);
+      expect((await renderArea("settings")).includes("private-" + tag)).toBe(
+        true,
+      );
+      expect((await renderArea("enquiries")).includes(email)).toBe(true);
+      expect((await renderArea("subscribers")).includes(email)).toBe(true);
+      const after = await adminOverview();
+      expect(after.waitlist?.total).toBe(before.waitlist!.total + 1);
+      expect(after.enquiries?.total).toBe(before.enquiries!.total + 2);
+      await save("unsubscribe", sub.id, { confirm: "on" });
+      await save("delete-subscriber", sub.id, { confirm: "on" });
+      expect((await adminOverview()).waitlist?.total).toBe(
+        before.waitlist!.total,
+      );
+      const post = {
+        title: "Test",
+        slug: tag,
+        body: "One\n\nTwo",
+        excerpt: "Summary",
+        published_on: "2026-12-15",
+        crop: "wheat",
+        byline: "Test",
+        state: "draft",
+      };
+      await save("post", "new", post);
+      const [row] = await tx.execute<{ id: string }>(
+        sql`select id from farm_posts where slug=${tag}`,
+      );
+      expect((await renderArea("journal")).includes(tag)).toBe(true);
+      expect(await publishedPosts(tag)).toHaveLength(0);
+      await save("post", row.id, {
+        ...post,
+        revision: "1",
+        state: "published",
+      });
+      expect((await publishedPosts(tag))[0].body).toEqual(["One", "Two"]);
+      expect(await listDiscoveryPaths()).toContain("/journal/" + tag);
+      await save("post", row.id, { ...post, revision: "2" });
+      expect(await listDiscoveryPaths()).not.toContain("/journal/" + tag);
+      await save("delete-post", row.id, { revision: "3", confirm: "on" });
+      const photo = () =>
+        GET(new Request("http://localhost/farm-photo/farm"), {
+          params: Promise.resolve({ slot: "farm" }),
+        });
+      for (const background of ["green", "blue"]) {
+        const bytes = await sharp({
+          create: { width: 12, height: 8, channels: 3, background },
+        })
+          .png()
+          .toBuffer();
+        await save(
+          "photo",
+          "farm",
+          { description: tag },
+          new File([new Uint8Array(bytes)], "test.png", { type: "image/png" }),
+        );
+        expect((await renderArea("photos")).includes(tag)).toBe(true);
+        const response = await photo();
+        expect(response.status).toBe(200);
+        expect(
+          (await sharp(await response.arrayBuffer()).metadata()).format,
+        ).toBe("webp");
+      }
+      await save("delete-photo", "farm", { confirm: "on" });
+      expect((await photo()).status).toBe(404);
+      const [audit] = await tx.execute<{ count: number }>(
+        sql`select count(*)::int as count from audit_log where actor_clerk_user_id=${harness.actor} and action like 'admin.%'`,
+      );
+      expect(audit.count).toBe(21);
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
+  } finally {
+    await closeDbForTests();
+    vi.unstubAllEnvs();
+  }
+}, 90000);

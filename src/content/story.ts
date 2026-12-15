@@ -49,13 +49,13 @@ export const storyChapters: StoryChapter[] = [
     page: "home",
     kind: "opening",
     eyebrow: "The farm",
-    title: "Every grain has a beginning.",
+    title: "Why we began in 2021",
     paragraphs: [
-      "Our fields are in Mamoni, a village in Shahbad tehsil, in the Baran district of Rajasthan. We grow Raktshali rice and wheat here.",
+      "When we asked our father why he started a farm, he spoke about milawat, the worry that something had been mixed into the food we bought. He wanted to know exactly where our grain came from.",
     ],
     status: "draft",
-    href: "/our-farm",
-    linkLabel: "Discover our story",
+    href: "/our-farm/story",
+    linkLabel: "Read our family’s story",
   },
   {
     id: "home-natural",
@@ -64,7 +64,7 @@ export const storyChapters: StoryChapter[] = [
     eyebrow: "The approach",
     title: "Natural farming.",
     paragraphs: [
-      "We practise natural farming in Mamoni. If you have a question about how we grow either crop, you can write directly to the farm.",
+      "Our cows are part of how we grow rice and wheat. Following Subhash Palekar’s methods, we use by-products from our cows to make preparations for the fields.",
     ],
     status: "draft",
     mediaId: "seeds",
@@ -91,8 +91,8 @@ export const storyChapters: StoryChapter[] = [
     kind: "opening",
     title: "Our story",
     paragraphs: [
-      "Our farm takes its place in the village of Mamoni, in the Shahbad tehsil of Baran, Rajasthan.",
-      "We grow two grains you can explore here. One is Raktshali rice, sometimes written as Rakthashali or Raktashali. The other is wheat. We practise natural farming.",
+      "Our family started farming in Mamoni in 2021.",
+      "Anjana Verma and S.N.S. run Ram Ganga Agro together. They grow Raktshali rice and wheat using natural farming methods.",
     ],
     status: "draft",
     href: "/grow",
@@ -116,7 +116,7 @@ export const storyChapters: StoryChapter[] = [
     kind: "from-the-land",
     title: "Mamoni, Rajasthan",
     paragraphs: [
-      "Ram Ganga Agro is in Mamoni village, Shahbad tehsil, Baran district. Our rice and wheat are grown here.",
+      "Our fields are in Mamoni, a village in Shahbad tehsil in the Baran district of Rajasthan. This is where our family began growing grain in 2021.",
     ],
     status: "draft",
     mediaId: "contours",
@@ -138,7 +138,7 @@ export const storyChapters: StoryChapter[] = [
     eyebrow: "The practice",
     title: "Natural farming.",
     paragraphs: [
-      "At Ram Ganga Agro we practise natural farming in Mamoni, Rajasthan. We grow Raktshali rice and wheat.",
+      "A good place to start the story of our wheat is with our cows. In Mamoni, we follow Subhash Palekar’s methods of natural farming.",
     ],
     status: "draft",
     mediaId: "seeds",
@@ -187,7 +187,7 @@ export const storyChapters: StoryChapter[] = [
     eyebrow: "Ram Ganga Agro",
     title: "Our farm in Mamoni",
     paragraphs: [
-      "Ram Ganga Agro is a working farm in Shahbad tehsil, Baran district, Rajasthan. We practise natural farming and grow Raktshali rice and wheat.",
+      "Our parents, Anjana Verma and S.N.S., run Ram Ganga Agro in Mamoni, Rajasthan. The family began farming in 2021 with a question we still like to ask over a meal. Who grew the grain?",
     ],
     status: "draft",
   },
@@ -197,7 +197,7 @@ export const storyChapters: StoryChapter[] = [
     kind: "opening",
     title: "Our story",
     paragraphs: [
-      "Get to know the farm through the two grains we grow.",
+      "The worry about milawat that led our parents to grow their own food.",
     ],
     status: "draft",
     href: "/our-farm/story",
@@ -223,7 +223,7 @@ export const storyChapters: StoryChapter[] = [
     kind: "crop-chapter",
     title: "Natural farming",
     paragraphs: [
-      "Ask us about the work that goes into growing rice or wheat in Mamoni.",
+      "How our family moved from vermicompost to Subhash Palekar’s methods, and where the cows come in.",
     ],
     status: "draft",
     href: "/our-farm/practices",
