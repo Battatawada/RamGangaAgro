@@ -1,3 +1,4 @@
+import { RiceGallery } from "@/components/RiceGallery";
 import { publicFarm } from "@/server/farm-content";
 import { publishedPosts } from "@/server/farm-content";
 import type { Metadata } from "next";
@@ -58,7 +59,8 @@ export default async function CropPage({ params }: Params) {
 
   const hero = mediaById(crop.heroMediaId);
   const notes = (await publishedPosts()).filter(p => p.cropSlugs.includes(crop.slug));
-  const { farm } = await publicFarm();
+  const { farm, photos } = await publicFarm();
+  const rice = slug === "raktshali-rice" && photos.find(p => p.slot === "rice");
   const wheat = crop.slug === "wheat";
   const update = wheat ? farm.wheatStatus : farm.riceStatus;
   const season = wheat ? farm.wheatSeason : farm.riceSeason;
@@ -88,6 +90,7 @@ export default async function CropPage({ params }: Params) {
             <p className="mt-4 text-ink-muted">Season: {crop.season}</p>
           ) : null}
         </div>
+        {rice ? <RiceGallery description={rice.description} /> : (
         <figure className="m-0">
           <div className={`flex justify-center px-8 py-10 ${cropPanelClass[crop.tone]}`}>
             {hero ? (
@@ -101,7 +104,7 @@ export default async function CropPage({ params }: Params) {
           <figcaption className="type-caption mt-3">
             {hero?.caption ?? "A drawing, not a photograph."}
           </figcaption>
-        </figure>
+        </figure>)}
       </div>
 
       <div className="container-page pb-16">

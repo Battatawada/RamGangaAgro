@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { publicFarm } from "@/server/farm-content";
 import { publishedPosts } from "@/server/farm-content";
 import Link from "next/link";
@@ -19,7 +20,7 @@ import { isEnabled } from "@/server/flags";
 
 export const metadata = metadataFor("/");
 
-function CropSpread({ crop, update }: { crop: Crop; update?: string }) {
+function CropSpread({ crop, update, ricePhoto }: { crop: Crop; update?: string; ricePhoto?: string }) {
   const drawing = mediaById(crop.mediaId);
   const image = drawing ? (
     <IllustrationImage
@@ -32,7 +33,7 @@ function CropSpread({ crop, update }: { crop: Crop; update?: string }) {
   if (crop.tone === "raktshali") {
     return (
       <section className="bg-raktshali-soft">
-        <div className="container-page grid items-center gap-10 py-16 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-16 lg:py-24">
+        <div className="container-page grid items-center gap-10 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(280px,40%)] lg:gap-16 lg:py-24">
           <div className="max-w-[36rem]">
             <hr className="mb-6 h-px w-12 border-0 bg-raktshali" />
             {!update && crop.status ? <HarvestStatus status={crop.status} /> : null}
@@ -46,7 +47,13 @@ function CropSpread({ crop, update }: { crop: Crop; update?: string }) {
               </Link>
             </p>
           </div>
-          {image}
+          {ricePhoto ? (
+            <Link href="/grow/raktshali-rice" className="block">
+              <Image src="/farm-photo/rice" alt={ricePhoto} unoptimized width={640} height={480}
+                className="aspect-[4/3] w-full object-cover" />
+              <span className="type-caption mt-3 block underline underline-offset-4">See the grain up close ↗</span>
+            </Link>
+          ) : image}
         </div>
       </section>
     );
@@ -99,7 +106,8 @@ export default async function HomePage() {
   });
 
   const [latest] = await publishedPosts();
-  const {farm} = await publicFarm();
+  const { farm, photos } = await publicFarm();
+  const ricePhoto = photos.find(p => p.slot === "rice")?.description;
   const crops = fileContent.listCrops();
   const intro = fileContent.chapterById("home-intro");
   const natural = fileContent.chapterById("home-natural");
@@ -201,7 +209,7 @@ export default async function HomePage() {
       </section>
 
       {crops.map((crop) => (
-        <CropSpread key={crop.slug} crop={crop} update={crop.tone === "wheat" ? farm.wheatStatus : farm.riceStatus} />
+        <CropSpread key={crop.slug} crop={crop} ricePhoto={ricePhoto} update={crop.tone === "wheat" ? farm.wheatStatus : farm.riceStatus} />
       ))}
 
       <section className="container-page section">

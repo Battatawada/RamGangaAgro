@@ -2,6 +2,7 @@
 
 import { useReverification } from "@clerk/nextjs";
 import { useState, useTransition, type ReactNode } from "react";
+import { preparePhoto } from "./prepare-photo";
 import { saveAdmin } from "./actions";
 
 export function Editor({
@@ -31,11 +32,15 @@ export function Editor({
         const form = event.currentTarget;
         const data = new FormData(form);
         const file = data.get("image");
-        if (file instanceof File && file.size > 900000) {
-          setMessage("Choose a photo under 900 KB.");
-          return;
-        }
         start(async () => {
+          if (file instanceof File && file.size > 900000) {
+            try {
+              data.set("image", await preparePhoto(file));
+            } catch {
+              setMessage("Choose a smaller JPEG, PNG or WebP photo up to 25 MB.");
+              return;
+            }
+          }
           try {
             const result = await save(data);
             if (result && "saved" in result) {

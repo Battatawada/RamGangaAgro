@@ -9,7 +9,7 @@ import { assertDevelopmentDatabase } from "../../scripts/development-branch";
 import { loadEnvFile } from "../../scripts/load-env-file";
 import { saveAdmin } from "@/app/admin/actions";
 import { publicFarm, publishedPosts } from "@/server/farm-content";
-import { sections, defaults } from "@/server/farm-fields";
+import { sections, defaults, slots } from "@/server/farm-fields";
 import { adminOverview } from "@/server/admin-overview";
 import { GET } from "@/app/farm-photo/[slot]/route";
 import { listDiscoveryPaths } from "@/content/discovery-paths";
@@ -85,6 +85,16 @@ it("runs dashboard workflows against development and rolls back all changes", as
           ...fields,
           revision: String(old?.revision ?? 0),
         });
+        const key = { business: "responseTime", policy: "terms", farm: "methods", operators: "team" }[section];
+        await save("settings", section, {
+          ...fields,
+          [key]: tag,
+          revision: String((old?.revision ?? 0) + 1),
+        });
+        const [row] = await tx.execute<{ matches: boolean }>(
+          sql`select fields ->> ${key}::text = ${tag} as matches from farm_settings where section=${section}`,
+        );
+        expect(row.matches).toBe(true);
       }
       const result = await publicFarm();
       expect(result.farm.story).toBe(tag);
@@ -106,12 +116,17 @@ it("runs dashboard workflows against development and rolls back all changes", as
           "replied",
           "archived",
           "new",
-        ].entries())
+        ].entries()) {
           await save("enquiry", item.id, {
             status,
             note: tag,
             revision: String(index + 1),
           });
+          const [progress] = await tx.execute<{ matches: boolean }>(
+            sql`select status=${status} and note=${tag} as matches from enquiry_progress where message_id=${item.id}`,
+          );
+          expect(progress.matches).toBe(true);
+        }
       }
       const [sub] = await tx.execute<{ id: string }>(
         sql`insert into subscribers(email,consent_at,source,token_hash) values(${email},now(),'homepage',${tag}) returning id`,
@@ -137,7 +152,9 @@ it("runs dashboard workflows against development and rolls back all changes", as
       expect(after.waitlist?.total).toBe(before.waitlist!.total + 1);
       expect(after.enquiries?.total).toBe(before.enquiries!.total + 2);
       await save("unsubscribe", sub.id, { confirm: "on" });
+      expect((await renderArea("subscribers")).includes("Delete record")).toBe(true);
       await save("delete-subscriber", sub.id, { confirm: "on" });
+      expect((await renderArea("subscribers")).includes(email)).toBe(false);
       expect((await adminOverview()).waitlist?.total).toBe(
         before.waitlist!.total,
       );
@@ -160,42 +177,47 @@ it("runs dashboard workflows against development and rolls back all changes", as
       await save("post", row.id, {
         ...post,
         revision: "1",
+        title: "Edited " + tag,
         state: "published",
       });
+      expect((await publishedPosts(tag))[0].title).toBe("Edited " + tag);
       expect((await publishedPosts(tag))[0].body).toEqual(["One", "Two"]);
       expect(await listDiscoveryPaths()).toContain("/journal/" + tag);
       await save("post", row.id, { ...post, revision: "2" });
       expect(await listDiscoveryPaths()).not.toContain("/journal/" + tag);
       await save("delete-post", row.id, { revision: "3", confirm: "on" });
-      const photo = () =>
-        GET(new Request("http://localhost/farm-photo/farm"), {
-          params: Promise.resolve({ slot: "farm" }),
-        });
-      for (const background of ["green", "blue"]) {
-        const bytes = await sharp({
-          create: { width: 12, height: 8, channels: 3, background },
-        })
-          .png()
-          .toBuffer();
-        await save(
-          "photo",
-          "farm",
-          { description: tag },
-          new File([new Uint8Array(bytes)], "test.png", { type: "image/png" }),
-        );
-        expect((await renderArea("photos")).includes(tag)).toBe(true);
-        const response = await photo();
-        expect(response.status).toBe(200);
-        expect(
-          (await sharp(await response.arrayBuffer()).metadata()).format,
-        ).toBe("webp");
+      expect((await renderArea("journal")).includes(tag)).toBe(false);
+      for (const slot of Object.keys(slots)) {
+        const photo = () =>
+          GET(new Request("http://localhost/farm-photo/" + slot), {
+            params: Promise.resolve({ slot }),
+          });
+        for (const background of ["green", "blue"]) {
+          const bytes = await sharp({
+            create: { width: 12, height: 8, channels: 3, background },
+          })
+            .png()
+            .toBuffer();
+          await save(
+            "photo",
+            slot,
+            { description: tag + background },
+            new File([new Uint8Array(bytes)], "test.png", { type: "image/png" }),
+          );
+          expect((await renderArea("photos")).includes(tag + background)).toBe(true);
+          const response = await photo();
+          expect(response.status).toBe(200);
+          expect(
+            (await sharp(await response.arrayBuffer()).metadata()).format,
+          ).toBe("webp");
+        }
+        await save("delete-photo", slot, { confirm: "on" });
+        expect((await photo()).status).toBe(404);
       }
-      await save("delete-photo", "farm", { confirm: "on" });
-      expect((await photo()).status).toBe(404);
       const [audit] = await tx.execute<{ count: number }>(
         sql`select count(*)::int as count from audit_log where actor_clerk_user_id=${harness.actor} and action like 'admin.%'`,
       );
-      expect(audit.count).toBe(21);
+      expect(audit.count).toBe(22 + 3 * Object.keys(slots).length);
       throw rollback;
     });
   } catch (error) {
@@ -204,4 +226,4 @@ it("runs dashboard workflows against development and rolls back all changes", as
     await closeDbForTests();
     vi.unstubAllEnvs();
   }
-}, 90000);
+}, 150000);

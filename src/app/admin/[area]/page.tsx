@@ -271,7 +271,7 @@ async function loadArea(area: string, actor: string, offset: number) {
     return (
       <>
         <p className="mb-6">
-          Photos appear on Our Farm. Choose JPEG, PNG or WebP under 900 KB.
+          Photos appear on Our Farm. The rice photo also appears on the homepage and rice pages. Choose a JPEG, PNG or WebP up to 25 MB. Large photos are resized automatically.
           Saving replaces the current photo.
         </p>
         <div className="grid items-start gap-8 md:grid-cols-2">
