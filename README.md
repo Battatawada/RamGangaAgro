@@ -38,6 +38,20 @@ Clerk keys and a database are required for sign-in and for the forms that write.
 | `npm run scan:client` | Fail if a secret-shaped string is in the client bundle |
 | `npm run audit:policy` | Fail on high/critical advisories not allowlisted |
 
+## Hindi journal verification
+
+Use `npm run test:forms -- tests/integration/dashboard.test.ts` for the dashboard flow on the development database. That test rolls back.
+
+The production check below **briefly publishes a marked test article**. Run only with approval for a live test. It requires the pooled production app role in `.env.production.local`, the local model and the deployed site. It runs the same mutations and translator from the operator machine and verifies the public English and Hindi pages over HTTPS. It does not exercise browser sign-in or Vercel's background scheduling.
+
+```powershell
+npm.cmd run prepare:hindi
+$env:NODE_ENV = "production"
+node --env-file=.env.production.local --conditions=react-server --import tsx scripts/check-hindi-journal.ts --publish-test-post rgagro.me
+```
+
+The script limits approval to its fixed translation, records QA audit events and removes the post in a finally block. If the process is forcibly stopped, use the exact random slug it printed to locate and remove only that test post in the dashboard.
+
 ## Docs
 
 Start at `docs/README.md`. The Phase 1 plan is `docs/22-phase-1-implementation-plan.md`. The runbook is `docs/runbook.md`.

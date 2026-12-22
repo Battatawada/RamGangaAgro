@@ -21,9 +21,22 @@ const glossary = new Map([
   ["wheat", "गेहूँ"], ["natural farming", "प्राकृतिक खेती"], ["subhash palekar", "सुभाष पालेकर"],
 ]);
 
+// Short crop sentences lack context for the model, especially "grow" and paddy.
+const crops = new Map([
+  ["rice", "धान"], ["paddy", "धान"], ["raktshali rice", "रक्तशाली धान"],
+  ["raktshali", "रक्तशाली धान"], ["wheat", "गेहूँ"],
+]);
+
+function farmSentence(text: string) {
+  const match = /^we grow (.+?)([.]?)$/.exec(text.toLowerCase());
+  if (!match) return;
+  const names = match[1].split(" and ").map(name => crops.get(name));
+  if (names.every(Boolean)) return "हम " + names.join(" और ") + " उगाते हैं" + (match[2] ? "।" : "");
+}
+
 async function sentence(text: string) {
   if (!/[a-z]/i.test(text)) return text;
-  const known = glossary.get(text.toLowerCase());
+  const known = glossary.get(text.toLowerCase()) ?? farmSentence(text);
   if (known) return known;
   model ??= loadModel().catch(error => { model = undefined; throw error; });
   const translate = await model;

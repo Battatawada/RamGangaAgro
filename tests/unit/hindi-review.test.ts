@@ -1,3 +1,4 @@
+import { translateHindi } from "@/server/translate-hindi";
 import { expect, it } from "vitest";
 import { prepareReview, revise, translationSource, type Review } from "@/server/hindi-review";
 
@@ -43,4 +44,22 @@ it("blocks stale, partial and unconfirmed approvals and never publishes a saved 
   expect(() => revise(next, form, "approve")).toThrow(/Confirm/);
   form.set("confirmHindi", "on");
   expect(revise(next, form, "approve").approved).toEqual({ story: "हमारी कहानी", methods: "खेती" });
+});
+
+it("retains corrections on retry without approving them", () => {
+  const failed = { ...live, phase: "failed" as const };
+  const form = new FormData();
+  form.set("version", failed.version);
+  form.set("hi-story", "हमारे खेत");
+  form.set("hi-methods", "");
+  const next = revise(failed, form, "retry");
+  expect(next.phase).toBe("pending");
+  expect(next.draft).toEqual({ story: "हमारे खेत", methods: "" });
+  expect(next.approved).toEqual(live.approved);
+});
+
+it("distinguishes growing paddy from rice as a food and keeps paragraph breaks", async () => {
+  expect(await translateHindi("We grow rice.\n\nWe grow Raktshali rice and wheat."))
+    .toBe("हम धान उगाते हैं।\n\nहम रक्तशाली धान और गेहूँ उगाते हैं।");
+  expect(await translateHindi("Raktshali rice")).toBe("रक्तशाली चावल");
 });

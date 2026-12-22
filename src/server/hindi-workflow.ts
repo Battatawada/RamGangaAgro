@@ -51,15 +51,16 @@ export async function finishHindi(job: Job, translate: (value: string) => Promis
   const { review } = job;
   const draft = { ...review.draft };
   let phase: Review["phase"] = "review";
-  try {
-    for (const [key, value] of Object.entries(review.source)) {
-      if (draft[key]) continue;
+  for (const [key, value] of Object.entries(review.source)) {
+    if (draft[key]) continue;
+    try {
       const translated = (await translate(value)).trim();
       if (!translated || translated.length > 160000) throw new Error("No translation");
       draft[key] = translated;
+    } catch {
+      // Keep translating the other fields. A retry only fills missing text.
+      phase = "failed";
     }
-  } catch {
-    phase = "failed";
   }
   // A newer source edit, manual draft or approval wins over late results.
   const next = { ...review, draft, phase, version: crypto.randomUUID() };

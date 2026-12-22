@@ -17,7 +17,7 @@ import { adminOverview } from "@/server/admin-overview";
 import { GET } from "@/app/farm-photo/[slot]/route";
 import { listDiscoveryPaths } from "@/content/discovery-paths";
 
-const harness = vi.hoisted(() => ({ db: vi.fn(), tasks: [] as Array<() => Promise<void>>, actor: "dashboard-test" }));
+const harness = vi.hoisted(() => ({ db: vi.fn(), tasks: [] as Array<() => Promise<void>>, failBody: false, actor: "dashboard-test" }));
 vi.mock("@/server/db", () => ({ getDb: harness.db }));
 vi.mock("@/server/flags", () => ({
   isEnabled: (flag: string) => flag === "ADMIN_UI_ENABLED",
@@ -48,7 +48,10 @@ vi.mock("next/server", async importOriginal => ({
   ...await importOriginal<typeof import("next/server")>(),
   after: (task: () => Promise<void>) => harness.tasks.push(task),
 }));
-vi.mock("@/server/translate-hindi", () => ({ translateHindi: async (text: string) => "हिन्दी " + text }));
+vi.mock("@/server/translate-hindi", () => ({ translateHindi: async (text: string) => {
+  if (harness.failBody && text === "One\n\nTwo") throw new Error("Test failure");
+  return "हिन्दी " + text;
+} }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 it("runs dashboard workflows against development and rolls back all changes", async () => {
@@ -213,8 +216,18 @@ it("runs dashboard workflows against development and rolls back all changes", as
       const readReview = async () => (await tx.execute<{hindi: Review}>(
         sql`select hindi from farm_posts where id=${row.id}`
       ))[0].hindi;
+      harness.failBody = true;
       await harness.tasks.pop()!();
+      harness.failBody = false;
       await harness.tasks.pop()!(); // late completion for revision 1 must lose
+      const failed = await readReview();
+      expect(failed.phase).toBe("failed");
+      expect(failed.draft.body).toBeUndefined();
+      expect(failed.draft.excerpt).toBe("हिन्दी Summary");
+      expect(await reviewPage("post-" + row.id)).toContain("Retry empty fields");
+      await save("hindi", row.id, { kind: "post", intent: "retry", version: failed.version, "hi-excerpt": "कहानी" });
+      await harness.tasks.pop()!();
+      expect((await readReview()).draft).toMatchObject({ body: "हिन्दी One\n\nTwo", excerpt: "कहानी" });
       expect((await readReview()).draft.title).toBe("हिन्दी Edited " + tag);
       expect(await reviewPage("post-" + row.id)).toContain("Approve and publish Hindi");
       expect(await publishedPosts(tag, true)).toHaveLength(0);
@@ -223,6 +236,7 @@ it("runs dashboard workflows against development and rolls back all changes", as
       expect(await publishedPosts(tag, true)).toHaveLength(0);
       await save("hindi", row.id, { ...fields, intent: "approve", version: (await readReview()).version, confirmHindi: "on" });
       expect((await publishedPosts(tag, true))[0]).toMatchObject({ title: "हमारा खेत", body: ["एक","दो"] });
+      expect(await reviewPage("post-" + row.id)).toContain('href="/hi/journal/' + tag + '"');
       expect(await listDiscoveryPaths()).toContain("/journal/" + tag);
       await save("post", row.id, { ...post, revision: "2" });
       expect(await publishedPosts(tag, true)).toHaveLength(0);
@@ -261,10 +275,12 @@ it("runs dashboard workflows against development and rolls back all changes", as
         await save("delete-photo", slot, { confirm: "on" });
         expect((await photo()).status).toBe(404);
       }
-      const [audit] = await tx.execute<{ count: number }>(
-        sql`select count(*)::int as count from audit_log where actor_clerk_user_id=${harness.actor} and action like 'admin.%'`,
+      const [audit] = await tx.execute<{ count: number; retries: number }>(
+        sql`select count(*)::int as count, count(*) filter (where action='admin.hindi.retry')::int as retries
+          from audit_log where actor_clerk_user_id=${harness.actor} and action like 'admin.%'`,
       );
-      expect(audit.count).toBe(25 + 3 * Object.keys(slots).length);
+      expect(audit.retries).toBe(1);
+      expect(audit.count).toBe(26 + 3 * Object.keys(slots).length);
       throw rollback;
     });
   } catch (error) {

@@ -26,7 +26,7 @@ export function Editor({
   const remove = operation.startsWith("delete-");
   return (
     <form
-      className="grid gap-4"
+      className="grid min-w-0 gap-4"
       onChange={() => { setMessage(""); setReview(""); }}
       onSubmit={(event) => {
         event.preventDefault();
@@ -48,7 +48,8 @@ export function Editor({
             if (result && "saved" in result) {
               if (id === "new" || operation === "photo") form.reset();
               setReview(operation !== "hindi" && result.target ? result.target : "");
-              setMessage(result.hindi === "pending" ? "Saved. Preparing a private Hindi draft…"
+              setMessage(result.hindi === "approved" ? "Hindi translation approved."
+                : result.hindi === "pending" ? "Saved. Preparing a private Hindi draft…"
                 : result.hindi === "review" ? "Saved. Hindi is awaiting review."
                 : "Saved.");
             } else {

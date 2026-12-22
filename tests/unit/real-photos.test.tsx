@@ -44,3 +44,13 @@ it("shows only herd photos with a selector for each available view", () => {
   }
   expect(renderToStaticMarkup(<HerdGallery photos={photos.slice(0,2)} />)).not.toContain("aria-pressed");
 });
+
+it("provides the same slideshow position and controls on the Hindi home page", () => {
+  const views = ["farm", "garden"].map(slot => ({ slot, description: slot }));
+  const html = renderToStaticMarkup(<PhotoReel views={views} hero hindi label="मामोनी के खेत" />);
+  expect(html).toContain("01 / 02");
+  expect(html).toContain("तस्वीरें रोकें");
+  expect(html).toContain("अगली तस्वीर");
+  expect(html).toContain("पिछली तस्वीर");
+  expect(html).toContain("reel-track");
+});

@@ -55,7 +55,15 @@ export function revise(review: Review, form: FormData, intent: string): Review {
   if (review.version !== form.get("version"))
     throw new ReviewError("This translation changed. Reload before reviewing it.");
   if (intent === "retry" && (review.phase === "pending" || review.phase === "failed")) {
-    return { ...review, phase: "pending", version: randomUUID() };
+    const draft = { ...review.draft };
+    // Retry can also submit corrections made alongside the missing fields.
+    for (const key of Object.keys(review.source)) {
+      const value = form.get("hi-" + key);
+      if (typeof value !== "string") continue;
+      if (value.length > 160000) throw new ReviewError("Shorten the Hindi text before retrying.");
+      draft[key] = value.trim();
+    }
+    return { ...review, draft, phase: "pending", version: randomUUID() };
   }
   const publish = intent === "approve";
   if (!publish && intent !== "draft") throw new ReviewError("Choose a review action.");
