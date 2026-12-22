@@ -32,7 +32,7 @@ export function contentEnabled() {
   );
 }
 
-export const publicFarm = cache(async () => {
+export const publicFarm = cache(async (hindi = false) => {
   const result = {
     business: { ...defaults.business },
     farm: { ...defaults.farm },
@@ -43,11 +43,15 @@ export const publicFarm = cache(async () => {
   if (!contentEnabled()) return result;
   const db = getDb();
   const [settings, photos] = await Promise.all([
-    db.execute<SettingsRow>(sql`select section, fields, revision,
+    db.execute<SettingsRow>(sql`select section,
+      ${hindi ? sql`(case section
+        when 'farm' then case when fields->>'founded' ~ '^[0-9]{4}$' then jsonb_build_object('founded',fields->>'founded') else '{}'::jsonb end
+        when 'policy' then fields - array['terms','privacy','retention']
+        else fields - array['legalName','entity','postalAddress','responseTime'] end) || coalesce(hindi->'approved','{}'::jsonb)` : sql`fields`} as fields, revision,
       to_char(updated_at at time zone 'Asia/Kolkata','DD FMMonth YYYY') as modified
       from farm_settings where section in ('business','farm','policy')`),
     db.execute<Photo>(
-      sql`select slot, description from farm_photos order by slot`,
+      sql`select slot, ${hindi ? sql`coalesce(hindi->'approved'->>'description','मामोनी के खेत की तस्वीर')` : sql`description`} as description from farm_photos order by slot`,
     ),
   ]);
   for (const row of settings) {
@@ -60,12 +64,16 @@ export const publicFarm = cache(async () => {
 });
 
 export const publishedPosts = cache(
-  async (slug?: string): Promise<JournalPost[]> => {
+  async (slug?: string, hindi = false): Promise<JournalPost[]> => {
     if (!contentEnabled()) return [];
+    const copy = hindi
+      ? sql`hindi->'approved'->>'title' as title, hindi->'approved'->>'excerpt' as excerpt,
+        ${slug ? sql`hindi->'approved'->>'body'` : sql`''`} as body, hindi->'approved'->>'byline' as byline`
+      : sql`title, excerpt, ${slug ? sql`body` : sql`''`} as body, byline`;
     const rows = await getDb()
-      .execute<PostRow>(sql`select slug, title, excerpt, ${slug ? sql`body` : sql`'' as body`}, byline, crop,
+      .execute<PostRow>(sql`select slug, ${copy}, crop,
     to_char(published_on, 'YYYY-MM-DD') as published_on from farm_posts
-    where published ${slug ? sql`and slug = ${slug}` : sql``} order by published_on desc, slug`);
+    where published ${hindi ? sql`and hindi->'approved'->>'title' is not null` : sql``} ${slug ? sql`and slug = ${slug}` : sql``} order by published_on desc, slug`);
     return rows.map((row) => ({
       slug: row.slug,
       title: row.title,

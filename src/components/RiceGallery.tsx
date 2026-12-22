@@ -4,14 +4,15 @@ import Image from "next/image";
 import { useReel } from "./PhotoReel";
 import { useRef } from "react";
 
-export function RiceGallery({ description, secondary = false, hindi = false }: {
+export function RiceGallery({ description, secondaryDescription, secondary = false, hindi = false }: {
   description: string;
+  secondaryDescription?: string;
   secondary?: boolean;
   hindi?: boolean;
 }) {
   const images = [
     { src: "/farm-photo/rice", title: hindi ? "खेत की असली तस्वीर" : "Farm photograph", alt: description },
-    ...(secondary ? [{ src: "/farm-photo/grain", title: hindi ? "दूर से देखें" : "Wider view", alt: hindi ? "रोशनी में थोड़ी दूर से दिखते रक्तशाली चावल के दाने।" : "A wider view of the rice in natural light" }] : []),
+    ...(secondary ? [{ src: "/farm-photo/grain", title: hindi ? "दूर से देखें" : "Wider view", alt: secondaryDescription ?? (hindi ? "रोशनी में थोड़ी दूर से दिखते रक्तशाली चावल के दाने।" : "A wider view of the rice in natural light") }] : []),
   ];
   const { index, select, playing, toggle } = useReel(images.length);
   const dialog = useRef<HTMLDialogElement>(null);

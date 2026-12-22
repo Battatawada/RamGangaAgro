@@ -14,6 +14,18 @@ import {
  */
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["@huggingface/transformers", "onnxruntime-node"],
+  outputFileTracingIncludes: {
+    "/admin/**": [".translation-model/**/*", "node_modules/onnxruntime-node/bin/napi-v6/linux/x64/*"],
+  },
+  outputFileTracingExcludes: {
+    "/*": [
+      "node_modules/onnxruntime-node/bin/napi-v6/{win32,darwin}/**/*",
+      "node_modules/onnxruntime-node/bin/napi-v6/linux/arm64/**/*",
+      "node_modules/onnxruntime-node/bin/napi-v6/linux/x64/libonnxruntime_providers_*.so",
+      "node_modules/onnxruntime-web/dist/*.wasm",
+    ],
+  },
   reactStrictMode: true,
   agentRules: false,
   images: {

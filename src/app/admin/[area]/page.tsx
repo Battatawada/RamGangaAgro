@@ -152,6 +152,7 @@ function Post({ post }: { post?: PostRow }) {
           operation="post"
           label="Save post"
         >
+          <p className="text-sm text-ink-muted">Publication here controls English. Saving new text prepares a private Hindi draft. Review and approve Hindi separately.</p>
           <label>
             Title
             <input

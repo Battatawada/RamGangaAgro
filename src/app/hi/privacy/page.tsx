@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { privacyServiceFlags } from "@/content/privacy-services";
 import { Policy } from "../Policy";
-import { hindiMeta } from "../shared";
+import { hindiMeta, hindiFarm } from "../shared";
 
 export const metadata = hindiMeta("/privacy");
 
-export default function Privacy() {
+export default async function Privacy() {
+  const { policy } = await hindiFarm();
   const { simpleAnalytics, googleAnalytics, transactionalEmail } = privacyServiceFlags();
   return <Policy path="/privacy">
     <p>यहाँ हम बताते हैं कि राम गंगा एग्रो rgagro.me पर कौन सी जानकारी लेता है, उसे क्यों रखता है और आप उसे हटाने के लिए कैसे कह सकते हैं।</p>
@@ -27,7 +28,7 @@ export default function Privacy() {
     <h2 className="type-h2">कौन जानकारी देख सकता है</h2>
     <p>वेबसाइट वर्सेल पर चलती है और पूछताछ व सूची की जानकारी निऑन के डेटाबेस में रहती है। केवल अधिकृत संचालक ही पूछताछ पढ़ सकते हैं। उनके साइन इन के लिए क्लर्क कुकी रख सकता है। सार्वजनिक फ़ॉर्म के लिए खाते की ज़रूरत नहीं है।{transactionalEmail && " ईमेल भेजने के लिए ब्रेवो जानकारी का इस्तेमाल करता है।"}{simpleAnalytics && " सिंपल एनालिटिक्स पन्नों के आँकड़े सँभालता है।"}{googleAnalytics && " आपकी अनुमति पर गूगल एनालिटिक्स आँकड़े सँभालता है।"}</p>
     <h2 className="type-h2">जानकारी कितने समय तक रहती है</h2>
-    <p>पूछताछ तब तक रहती है जब तक हम उसे मिटाते नहीं हैं। सूची से हटने पर आपका पता निष्क्रिय हो जाता है और हटने का समय दर्ज होता है। इससे आपकी पूछताछ या सदस्यता का रिकॉर्ड नहीं मिटता। उसे अलग से मिटाने का अनुरोध कर सकते हैं।</p>
+    <p className="whitespace-pre-line">{policy.retention || "पूछताछ तब तक रहती है जब तक हम उसे मिटाते नहीं हैं। सूची से हटने पर आपका पता निष्क्रिय हो जाता है और हटने का समय दर्ज होता है। इससे आपकी पूछताछ या सदस्यता का रिकॉर्ड नहीं मिटता। उसे अलग से मिटाने का अनुरोध कर सकते हैं।"}</p>
     <h2 className="type-h2">आपके विकल्प</h2>
     <p>फ़सल के ईमेल रोकने के लिए <Link href="/hi/unsubscribe">सूची से हटें</Link>। अपनी जानकारी जानने, सुधारने या मिटाने के लिए <Link href="/hi/contact">संपर्क फ़ॉर्म</Link> में वही ईमेल पता लिखें जो आपने पहले दिया था।</p>
     <h2 className="type-h2">बदलाव</h2>

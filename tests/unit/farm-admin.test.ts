@@ -90,7 +90,7 @@ describe("farm administration", () => {
   it("fails a save when the audit write fails and omits private data from the audit", async () => {
     const values = vi.fn().mockRejectedValue(new Error("audit denied"));
     mocks.transaction.mockImplementation((fn) =>
-      fn({ execute: async () => [{}], insert: () => ({ values }) }),
+      fn({ execute: async () => [{ source: { phone: "+91 0000000000" }, hindi: null }], insert: () => ({ values }) }),
     );
     const form = settings();
     form.set("phone", "+91 0000000000");

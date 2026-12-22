@@ -1,3 +1,5 @@
+import HindiReview from "@/app/admin/hindi/page";
+import type { Review } from "@/server/hindi-review";
 import ShopPreview from "@/app/admin/preview/page";
 import { renderToStaticMarkup } from "react-dom/server";
 import AdminArea from "@/app/admin/[area]/page";
@@ -15,7 +17,7 @@ import { adminOverview } from "@/server/admin-overview";
 import { GET } from "@/app/farm-photo/[slot]/route";
 import { listDiscoveryPaths } from "@/content/discovery-paths";
 
-const harness = vi.hoisted(() => ({ db: vi.fn(), actor: "dashboard-test" }));
+const harness = vi.hoisted(() => ({ db: vi.fn(), tasks: [] as Array<() => Promise<void>>, actor: "dashboard-test" }));
 vi.mock("@/server/db", () => ({ getDb: harness.db }));
 vi.mock("@/server/flags", () => ({
   isEnabled: (flag: string) => flag === "ADMIN_UI_ENABLED",
@@ -38,6 +40,15 @@ vi.mock("@clerk/nextjs/server", () => ({
 vi.mock("@clerk/nextjs", () => ({
   useReverification: (action: unknown) => action,
 }));
+vi.mock("next/navigation", async importOriginal => ({
+  ...await importOriginal<typeof import("next/navigation")>(),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+vi.mock("next/server", async importOriginal => ({
+  ...await importOriginal<typeof import("next/server")>(),
+  after: (task: () => Promise<void>) => harness.tasks.push(task),
+}));
+vi.mock("@/server/translate-hindi", () => ({ translateHindi: async (text: string) => "हिन्दी " + text }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 it("runs dashboard workflows against development and rolls back all changes", async () => {
@@ -179,6 +190,12 @@ it("runs dashboard workflows against development and rolls back all changes", as
         byline: "Test",
         state: "draft",
       };
+      const reviewPage = async (item?: string) =>
+        renderToStaticMarkup(await HindiReview({ searchParams: Promise.resolve({ item }) }));
+      expect(await reviewPage()).not.toContain("private-" + tag);
+      expect(harness.tasks).toHaveLength(4);
+      for (const task of harness.tasks.splice(0)) await task();
+      expect((await publicFarm(true)).farm.story).not.toBe("हिन्दी " + tag);
       await save("post", "new", post);
       const [row] = await tx.execute<{ id: string }>(
         sql`select id from farm_posts where slug=${tag}`,
@@ -193,8 +210,23 @@ it("runs dashboard workflows against development and rolls back all changes", as
       });
       expect((await publishedPosts(tag))[0].title).toBe("Edited " + tag);
       expect((await publishedPosts(tag))[0].body).toEqual(["One", "Two"]);
+      const readReview = async () => (await tx.execute<{hindi: Review}>(
+        sql`select hindi from farm_posts where id=${row.id}`
+      ))[0].hindi;
+      await harness.tasks.pop()!();
+      await harness.tasks.pop()!(); // late completion for revision 1 must lose
+      expect((await readReview()).draft.title).toBe("हिन्दी Edited " + tag);
+      expect(await reviewPage("post-" + row.id)).toContain("Approve and publish Hindi");
+      expect(await publishedPosts(tag, true)).toHaveLength(0);
+      const fields = { kind: "post", "hi-title": "हमारा खेत", "hi-body": "एक\n\nदो", "hi-excerpt": "कहानी", "hi-byline": "हम" };
+      await save("hindi", row.id, { ...fields, intent: "draft", version: (await readReview()).version });
+      expect(await publishedPosts(tag, true)).toHaveLength(0);
+      await save("hindi", row.id, { ...fields, intent: "approve", version: (await readReview()).version, confirmHindi: "on" });
+      expect((await publishedPosts(tag, true))[0]).toMatchObject({ title: "हमारा खेत", body: ["एक","दो"] });
       expect(await listDiscoveryPaths()).toContain("/journal/" + tag);
       await save("post", row.id, { ...post, revision: "2" });
+      expect(await publishedPosts(tag, true)).toHaveLength(0);
+      expect((await readReview()).approved?.title).toBe("हमारा खेत");
       expect(await listDiscoveryPaths()).not.toContain("/journal/" + tag);
       await save("delete-post", row.id, { revision: "3", confirm: "on" });
       expect((await renderArea("journal")).includes(tag)).toBe(false);
@@ -222,13 +254,17 @@ it("runs dashboard workflows against development and rolls back all changes", as
             (await sharp(await response.arrayBuffer()).metadata()).format,
           ).toBe("webp");
         }
+        if (slot === "rice") {
+          await harness.tasks.pop()!();
+          expect(await reviewPage("photo-rice")).toContain("Approve and publish Hindi");
+        }
         await save("delete-photo", slot, { confirm: "on" });
         expect((await photo()).status).toBe(404);
       }
       const [audit] = await tx.execute<{ count: number }>(
         sql`select count(*)::int as count from audit_log where actor_clerk_user_id=${harness.actor} and action like 'admin.%'`,
       );
-      expect(audit.count).toBe(23 + 3 * Object.keys(slots).length);
+      expect(audit.count).toBe(25 + 3 * Object.keys(slots).length);
       throw rollback;
     });
   } catch (error) {
@@ -237,4 +273,4 @@ it("runs dashboard workflows against development and rolls back all changes", as
     await closeDbForTests();
     vi.unstubAllEnvs();
   }
-}, 210000);
+}, 480000);

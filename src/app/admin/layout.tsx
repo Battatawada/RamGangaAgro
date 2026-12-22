@@ -4,6 +4,7 @@ import { flags } from "@/server/flags";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+export const maxDuration = 300;
 export const metadata = {
   title: "Farm dashboard",
   robots: { index: false, follow: false },
@@ -21,6 +22,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             enquiries: "Enquiries",
             subscribers: "Waitlist",
             journal: "Journal",
+            hindi: "Hindi review",
             preview: "Shop preview",
           }).map(([path, label]) => (
             <Link

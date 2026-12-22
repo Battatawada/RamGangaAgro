@@ -3,7 +3,8 @@ import { hindiFarm, Trail } from "./shared";
 import { hindiPages } from "@/content/language";
 
 export async function Policy({ path, children }: { path: "/privacy" | "/terms"; children: ReactNode }) {
-  const { business, policyDate } = await hindiFarm();
+  const { business, policyDate, policy } = await hindiFarm();
+  const custom = path === "/terms" ? policy.terms : policy.privacy;
   const date = new Date((policyDate || "15 December 2026")+" UTC");
   return <>
     <Trail path={path} />
@@ -13,7 +14,7 @@ export async function Policy({ path, children }: { path: "/privacy" | "/terms"; 
       {business.legalName && <p>{business.legalName} {business.entity}</p>}
       {business.postalAddress && <p>{business.postalAddress}</p>}
       {business.privacyEmail && <p>गोपनीयता और शिकायतें · <a className="text-link" href={"mailto:"+business.privacyEmail}>{business.privacyEmail}</a></p>}
-      <div className="prose-page mt-8 space-y-5 [&_h2]:mt-10 [&_a]:underline">{children}</div>
+      <div className="prose-page mt-8 space-y-5 [&_h2]:mt-10 [&_a]:underline">{custom ? <p className="whitespace-pre-line">{custom}</p> : children}</div>
     </div>
   </>;
 }

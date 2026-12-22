@@ -5,7 +5,7 @@ import { hindiFarm, hindiMeta, Trail } from "../../shared";
 export const metadata = hindiMeta("/our-farm/practices");
 
 export default async function Practices() {
-  const { photos } = await hindiFarm();
+  const { photos, farm } = await hindiFarm();
   return <>
     <Trail path="/our-farm/practices" />
     <article className="container-page section">
@@ -21,8 +21,7 @@ export default async function Practices() {
       </div>
       <div className="farm-essay space-y-5">
         <h2 className="type-h2">मिट्टी की देखभाल</h2>
-        <p>जैविक खेती के शुरुआती दिनों में हमने केंचुआ खाद से मिट्टी की देखभाल सीखी। अगली फ़सल के लिए हम सोचने लगे कि खेत में पहले से जो है, उससे हम यहाँ मामोनी में ही कितना कुछ तैयार कर सकते हैं।</p>
-        <p>सुभाष पालेकर की प्राकृतिक खेती से हमें रास्ता मिला। धान और गेहूँ के लिए जो खाद और घोल हम बनाते हैं, उनका आधार हमारी गिर गायों का गोबर और गोमूत्र है। हम उन्हें ख़ुद बनाते हैं, इसलिए जानते हैं कि उनमें क्या डाला है।</p>
+        {[farm.motivation, farm.methods].map((text,i) => text && <p className="whitespace-pre-line" key={i}>{text}</p>)}
         <Link href="/hi/grow" className="text-link">हमारी फ़सलें देखें</Link>
       </div>
     </article>

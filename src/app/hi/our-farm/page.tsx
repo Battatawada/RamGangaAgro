@@ -15,7 +15,7 @@ const sections = [
 ];
 
 export default async function Farm() {
-  const { photos, views } = await hindiFarm();
+  const { photos, views, farm } = await hindiFarm();
   return <>
     <Trail path="/our-farm" />
     <div className="container-page section">
@@ -24,6 +24,7 @@ export default async function Farm() {
           <p className="type-eyebrow">राम गंगा एग्रो</p>
           <h1 className="type-h1 mt-4">मामोनी में हमारा खेत</h1>
           <p className="type-deck mt-5">बारां ज़िले में हम धान और गेहूँ उगाते हैं। अनाज के पीछे-पीछे खेत तक आएँगे तो गोशाला में हमारे परिवार के कुछ और सदस्यों से भी मुलाक़ात होगी।</p>
+          {farm.others && <p className="mt-4 whitespace-pre-line">अन्य फ़सलें · {farm.others}</p>}
         </div>
         <PhotoReel hindi label="मामोनी के खेत" views={views("farm","path","light","garden")} />
       </div>

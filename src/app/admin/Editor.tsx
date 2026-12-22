@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useReverification } from "@clerk/nextjs";
 import { useState, useTransition, type ReactNode } from "react";
 import { preparePhoto } from "./prepare-photo";
@@ -21,16 +22,17 @@ export function Editor({
   const save = useReverification(saveAdmin);
   const [pending, start] = useTransition();
   const [message, setMessage] = useState("");
+  const [review, setReview] = useState("");
   const remove = operation.startsWith("delete-");
   return (
     <form
       className="grid gap-4"
-      onChange={() => setMessage("")}
+      onChange={() => { setMessage(""); setReview(""); }}
       onSubmit={(event) => {
         event.preventDefault();
         if (pending) return;
         const form = event.currentTarget;
-        const data = new FormData(form);
+        const data = new FormData(form, (event.nativeEvent as SubmitEvent).submitter);
         const file = data.get("image");
         start(async () => {
           if (file instanceof File && file.size > 900000) {
@@ -45,7 +47,10 @@ export function Editor({
             const result = await save(data);
             if (result && "saved" in result) {
               if (id === "new" || operation === "photo") form.reset();
-              setMessage("Saved.");
+              setReview(operation !== "hindi" && result.target ? result.target : "");
+              setMessage(result.hindi === "pending" ? "Saved. Preparing a private Hindi draft…"
+                : result.hindi === "review" ? "Saved. Hindi is awaiting review."
+                : "Saved.");
             } else {
               setMessage(
                 result && "error" in result && typeof result.error === "string"
@@ -74,15 +79,16 @@ export function Editor({
             removal
           </label>
         )}
-        <button
+        {operation !== "hindi" && <button
           disabled={pending}
           className={
             remove ? "btn btn-quiet text-raktshali" : "btn btn-primary"
           }
         >
           {pending ? "Saving…" : label}
-        </button>
-        <span role="status">{message}</span>
+        </button>}
+        <span role="status">{pending && operation === "hindi" ? "Saving…" : message}</span>
+        {review && <Link className="text-link" prefetch={false} href={"/admin/hindi?item="+review}>Review Hindi</Link>}
       </div>
     </form>
   );

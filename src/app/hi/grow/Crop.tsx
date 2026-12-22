@@ -6,7 +6,9 @@ import { hindiPosts } from "../journal/posts";
 
 export async function Crop({ wheat = false }: { wheat?: boolean }) {
   const slug = wheat ? "wheat" : "raktshali-rice";
-  const { photos, views } = await hindiFarm();
+  const { photos, views, farm } = await hindiFarm();
+  const update = wheat ? farm.wheatStatus : farm.riceStatus;
+  const season = wheat ? farm.wheatSeason : farm.riceSeason;
   const [photo] = wheat ? views("wheat","rows","farm") : views("rice","grain");
   const [article] = await hindiPosts(wheat ? "from-vermicompost-to-natural-farming" : "why-we-started-growing-grain");
   return <>
@@ -15,13 +17,16 @@ export async function Crop({ wheat = false }: { wheat?: boolean }) {
       <div className="crop-lead">
         {!wheat && <p className="type-status">खेत में उग रही फ़सल</p>}
         <h1 className="type-h1 mt-3">{wheat ? "गेहूँ" : "रक्तशाली चावल"}</h1>
+        {update && <p className="mt-5">{update}</p>}
+        {wheat && farm.wheat && <p className="mt-4">किस्म · {farm.wheat}</p>}
+        {season && <p className="mt-4">कटाई · {season}</p>}
         <p className="type-deck mt-5 text-ink-muted">{wheat ? "हम राम गंगा एग्रो में गेहूँ उगाते हैं।" : "हमारे खेत का रक्तशाली चावल अभी बिक्री के लिए उपलब्ध नहीं है।"}</p>
         <div className="mt-7 flex flex-wrap items-center gap-5">
           <Link className="btn btn-primary" href={"/hi/wholesale?crop="+slug+"#quote"}>थोक पूछताछ</Link>
           <Link className="text-link" href="/hi/follow">फ़सल की ख़बर</Link>
         </div>
       </div>
-      {photo?.slot === "rice" ? <RiceGallery hindi description={photo.description} secondary={!!views("grain").length} /> :
+      {photo?.slot === "rice" ? <RiceGallery hindi description={photo.description} secondaryDescription={views("grain")[0]?.description} secondary={!!views("grain").length} /> :
         photo && <FarmView photos={photos} slot={photo.slot} priority />}
     </div>
     <div className="container-page pb-16">

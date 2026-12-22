@@ -3,23 +3,9 @@ import Link from "next/link";
 import { hindiPages } from "@/content/language";
 import { publicFarm } from "@/server/farm-content";
 
-const captions = new Map([
-  ["farm", "मामोनी के खेत में हरे अंकुरों की कतारें।"],
-  ["rows", "नन्हे पौधों के बीच से गुज़रती सिंचाई की नलियाँ।"],
-  ["garden", "पेड़ों के बीच ढलता सूरज और बगीचे के किनारे नारंगी फूल।"],
-  ["light", "खेत के उस पार पेड़ों पर पड़ती धूप।"],
-  ["path", "बेलों की दो कतारों के बीच हरी पट्टी।"],
-  ["cows", "मामोनी की गोशाला में साथ चारा खाती गिर गायें।"],
-  ["calves", "चारे पर सुस्ताते हुए दो नन्हे साथी।"],
-  ["fodder", "गोशाला की नाँद में कटा हुआ हरा चारा।"],
-  ["rice", "रक्तशाली चावल के ताँबई, हल्के भूरे और हल्के हरे दाने।"],
-  ["grain", "थोड़ी दूर से दिखते रक्तशाली चावल के दाने।"],
-  ["wheat", "मामोनी का गेहूँ।"],
-]);
-
 export async function hindiFarm() {
-  const data = await publicFarm();
-  const photos = data.photos.map(photo => ({ ...photo, description: captions.get(photo.slot) ?? "मामोनी के खेत की तस्वीर" }));
+  const data = await publicFarm(true);
+  const { photos } = data;
   const views = (...slots: string[]) => slots.flatMap(slot => photos.filter(p => p.slot === slot));
   return { ...data, photos, views };
 }
@@ -53,6 +39,7 @@ export function More({ paths }: { paths: string[] }) {
 
 export function Reach({ business }: { business: Awaited<ReturnType<typeof publicFarm>>["business"] }) {
   return <div className="my-5 grid justify-items-start gap-2">
+    {business.responseTime && <p>जवाब मिलने का समय · {business.responseTime}</p>}
     {business.phone && <a className="text-link" href={"tel:" + business.phone.replace(/[^+0-9]/g,"")}>{business.phone}</a>}
     {business.email && <a className="text-link break-all" href={"mailto:" + business.email}>{business.email}</a>}
   </div>;

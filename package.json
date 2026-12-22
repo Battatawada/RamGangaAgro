@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/check-production-flags.mjs && node scripts/check-indexable-placeholders.mjs && next build",
+    "prepare:hindi": "node scripts/prepare-hindi.mjs",
+    "build": "node scripts/check-production-flags.mjs && node scripts/check-indexable-placeholders.mjs && npm run prepare:hindi && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -28,6 +29,7 @@
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.25",
+    "@huggingface/transformers": "4.3.2",
     "@sentry/nextjs": "^11.19.0",
     "@upstash/redis": "^1.41.0",
     "drizzle-orm": "^0.45.4",
@@ -58,6 +60,7 @@
     "vitest": "^5.1.0"
   },
   "allowScripts": {
+    "onnxruntime-node@1.30.0": false,
     "esbuild@0.18.20": true,
     "esbuild@0.25.12": true,
     "esbuild@0.28.2": true

@@ -1,5 +1,8 @@
 "use server";
 
+import { after } from "next/server";
+import { queueHindi, finishHindi, type Job } from "@/server/hindi-workflow";
+import { ReviewError } from "@/server/hindi-review";
 import { auth, reverificationError } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { sql } from "drizzle-orm";
@@ -154,18 +157,21 @@ export async function saveAdmin(form: FormData) {
   if (session.userId !== actor || !session.has({ reverification: "strict" }))
     return reverificationError("strict");
   const action = String(form.get("operation"));
+  let job: Job | undefined;
   try {
-    await getDb().transaction(async (tx) => {
-      const targetId = await mutate(tx, form, action);
+    job = await getDb().transaction(async (tx) => {
+      const targetId = action === "hindi" ? String(form.get("id")) : await mutate(tx, form, action);
+      const change = await queueHindi(tx, action, targetId, form);
       await tx.insert(auditLog).values({
-        action: "admin." + action,
+        action: action === "hindi" ? "admin.hindi." + form.get("intent") : "admin." + action,
         actorClerkUserId: actor,
-        targetType: action,
+        targetType: action === "hindi" ? String(form.get("kind")) : action,
         targetId,
       });
+      return change;
     });
   } catch (error) {
-    if (error instanceof InputError) return { error: error.message };
+    if (error instanceof InputError || error instanceof ReviewError) return { error: error.message };
     return {
       error:
         action === "post"
@@ -173,6 +179,15 @@ export async function saveAdmin(form: FormData) {
           : "Could not save. Check the fields and database setup, then try again.",
     };
   }
+  if (job?.review.phase === "pending") {
+    const task = job;
+    after(async () => {
+      await finishHindi(task, async text => {
+        const { translateHindi } = await import("@/server/translate-hindi");
+        return translateHindi(text);
+      });
+    });
+  }
   revalidatePath("/", "layout");
-  return { saved: true };
+  return { saved: true, hindi: job?.review.phase, target: job ? job.kind + "-" + job.id : undefined };
 }

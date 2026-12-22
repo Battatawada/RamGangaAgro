@@ -328,6 +328,7 @@ export const media = pgTable(
 );
 
 export const farmSettings = pgTable("farm_settings", {
+  hindi: jsonb("hindi"),
   section: text("section").primaryKey(),
   fields: jsonb("fields").notNull(),
   revision: integer("revision").notNull().default(1),
@@ -335,6 +336,7 @@ export const farmSettings = pgTable("farm_settings", {
 });
 
 export const farmPosts = pgTable("farm_posts", {
+  hindi: jsonb("hindi"),
   id: uuid("id").primaryKey().defaultRandom(),
   slug: text("slug").notNull().unique(),
   title: text("title").notNull(),
@@ -358,6 +360,7 @@ export const enquiryProgress = pgTable("enquiry_progress", {
 
 const bytea = customType<{data: Buffer}>({dataType: () => "bytea"});
 export const farmPhotos = pgTable("farm_photos", {
+  hindi: jsonb("hindi"),
   slot: text("slot").primaryKey(),
   description: text("description").notNull(),
   image: bytea("image").notNull(),
