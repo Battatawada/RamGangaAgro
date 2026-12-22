@@ -1,67 +1,61 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/Button";
-import { site } from "@/content/site";
-import { isEnabled } from "@/server/flags";
+import { PhotoReel } from "@/components/PhotoReel";
+import { HerdGallery } from "@/components/HerdGallery";
+import { NewsletterForm } from "@/components/NewsletterForm";
+import { HindiCrops } from "./grow/Crops";
+import { hindiPosts } from "./journal/posts";
+import { hindiFarm, hindiMeta, More } from "./shared";
 
-export const metadata: Metadata = {
-  title: "राम गंगा एग्रो — मामोनी, बारां",
-  description: `राजस्थान के बारां ज़िले के मामोनी गाँव में राम गंगा एग्रो रक्तशाली चावल और गेहूँ उगाता है।`,
-  alternates: { canonical: site.url },
-  robots: { index: false, follow: true },
-};
+export const metadata = hindiMeta("/");
 
-export default function HindiHomePage() {
-  return (
-    <div className="container-page section max-w-[40rem]">
-      <p className="type-caption text-ink-muted">
-        <Link href="/" className="text-link">
-          English
-        </Link>
-      </p>
-      <p className="type-eyebrow mt-6 text-green tracking-[0.14em]">
-        राम गंगा एग्रो · मामोनी, बारां
-      </p>
-      <h1 className="type-h1 mt-4">मामोनी, बारां में रक्तशाली चावल और गेहूँ।</h1>
-      <p className="mt-6 text-ink-muted">
-        हम राजस्थान के बारां ज़िले की शाहबाद तहसील के मामोनी गाँव में प्राकृतिक खेती करते हैं।
-        आप यहाँ फ़सलों के बारे में पूछ सकते हैं। ऑनलाइन बिक्री बंद है।
-      </p>
-      <section className="mt-10 border-t border-line pt-8">
-        <h2 className="type-h2">हमारे खेत की कहानी</h2>
-        <p className="mt-5 leading-relaxed">
-          बाज़ार से अनाज लाते समय हमें मिलावट की चिंता रहती थी। हम जानना चाहते थे कि
-          हमारी थाली में आने वाला अनाज कहाँ और कैसे उगा है।
-        </p>
-        <p className="mt-5 leading-relaxed">
-          सन् 2021 में हमने मामोनी में खेती शुरू की। आज हम यहाँ रक्तशाली चावल और गेहूँ उगाते हैं।
-        </p>
-        <p className="mt-5 leading-relaxed">
-          हमने जैविक खेती और केंचुआ खाद से शुरुआत की। बेहतर फ़सल की तलाश में हमने सुभाष
-          पालेकर की प्राकृतिक खेती की विधियाँ अपनाईं। हमारी गायों से मिलने वाले उपोत्पादों से
-          हम खेत के लिए सामग्री तैयार करते हैं।
-        </p>
-        <p className="mt-5 leading-relaxed">
-          गंगा, यमुना और संतोषी हमारी गिर गायों में से तीन हैं। हमारे यहाँ एक गिर बैल भी है।
-          हम गौ माता कहते हैं तो उसका मतलब है कि वे हमारे परिवार का हिस्सा हैं।
-          हम अपनी गायें या उनसे मिलने वाली चीज़ें नहीं बेचते। खेत में जो घोल और खाद इस्तेमाल
-          करते हैं, उन्हें अपनी ही गायों से मिलने वाली सामग्री से बनाते हैं।
-        </p>
-      </section>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button href="/hi/grow/raktshali-rice">रक्तशाली चावल</Button>
-        <Button href="/hi/grow/wheat" variant="quiet">
-          गेहूँ
-        </Button>
-        <Button href="/hi/contact" variant="quiet">
-          संपर्क
-        </Button>
-        {isEnabled("STOREFRONT_ENABLED") ? (
-          <Link href="/shop" className="btn btn-quiet min-h-11">
-            The harvest (English shop)
-          </Link>
-        ) : null}
+export default async function Home() {
+  const [{ views, photos }, [latest]] = await Promise.all([hindiFarm(), hindiPosts()]);
+  return <>
+    <section aria-label="मामोनी में राम गंगा एग्रो" className="field-hero">
+      <div className="container-page field-spread">
+        <div className="field-intro">
+          <p className="field-place">ज़िला बारां, राजस्थान</p>
+          <h1>मामोनी के<br />हमारे खेतों से</h1>
+          <p className="field-copy">साल 2021 में हमने अपनी थाली का अनाज ख़ुद उगाने की ठानी। आज हम यहाँ राजस्थान में रक्तशाली धान और गेहूँ उगाते हैं।</p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href="/hi/grow/raktshali-rice" className="btn">हमारा चावल देखें</Link>
+            <Link href="/hi/our-farm/story" className="inline-flex min-h-11 items-center underline underline-offset-6">हमारी कहानी</Link>
+          </div>
+          <Link href="/hi/wholesale" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm lg:hidden">थोक पूछताछ ↗</Link>
+        </div>
+        <PhotoReel hindi views={views("farm","path","garden","light")} hero label="मामोनी के खेत" />
       </div>
-    </div>
-  );
+    </section>
+    <section className="container-page section">
+      <div className="flex flex-wrap items-end justify-between gap-5">
+        <div><h2 className="type-h2">हम क्या उगाते हैं</h2>
+          <p className="mt-3 text-ink-muted">मामोनी, ज़िला बारां के हमारे खेतों का रक्तशाली चावल और गेहूँ।</p></div>
+        <Link className="text-link" href="/hi/wholesale">थोक में ख़रीदने के लिए पूछें</Link>
+      </div>
+      <HindiCrops home />
+    </section>
+    <section className="bg-green-soft">
+      <div className="container-page section family-spread">
+        <HerdGallery hindi photos={photos} />
+        <div>
+          <h2 className="type-h2">हमारे परिवार का हिस्सा</h2>
+          <p className="mt-4">मामोनी में हम धान और गेहूँ उगाते हैं। मिट्टी में हम क्या डालते हैं, ये दिखाने के लिए हम आपको अपनी गोशाला में ले चलते हैं।</p>
+          <More paths={["/our-farm/practices","/our-farm/story"]} />
+        </div>
+      </div>
+    </section>
+    <section className="container-page section grid items-start gap-16 lg:grid-cols-2">
+      <div>
+        <p className="type-eyebrow mb-5 text-green">खेत से</p>
+        {latest ? <article><h2 className="type-h2"><Link href={"/hi/journal/"+latest.slug}>{latest.title}</Link></h2><p className="mt-4">{latest.excerpt}</p></article> : <p>अभी कोई लेख प्रकाशित नहीं हुआ है।</p>}
+        <Link href="/hi/journal" className="text-link mt-6 inline-block">खेत की डायरी पढ़ें</Link>
+      </div>
+      <div id="follow">
+        <p className="type-eyebrow mb-5 text-green">फ़सल की ख़बर</p>
+        <h2 className="type-h2">कटाई के बाद हम आपको लिखेंगे</h2>
+        <p className="my-5">रक्तशाली चावल या गेहूँ की अगली फ़सल तैयार होने पर एक ईमेल। आप कभी भी अपना पता हटा सकते हैं।</p>
+        <NewsletterForm hindi source="homepage" />
+      </div>
+    </section>
+  </>;
 }

@@ -27,7 +27,7 @@ export default async function PracticesPage() {
             <h1 className="type-h1">{opening?.title}</h1>
             <p className="type-deck mt-6">{opening?.paragraphs[0]}</p>
             <h2 className="type-h3 mt-8">Our Gir herd</h2>
-            <p className="mt-3">Ganga, Yamuna and Santoshi are three of the cows we care for, alongside the calves and our Gir bull. When we say <em>Gau Mata</em>, we make a commitment to care for them every day. The harvest can end, the fields can lie quiet, and the herd will still need our care tomorrow.</p>
+            <p className="mt-3">We care for six Gir cows, two heifer calves, one bull calf and an adult Gir bull. When we say <em>Gau Mata</em>, we’re thinking of ordinary days, too. Even when the last sack of grain has left the field, there’s fodder to bring in and a young calf to check on.</p>
             <p className="mt-5">Our cows are family. We don’t sell them or their products.</p>
           </div>
           <HerdGallery photos={photos} />

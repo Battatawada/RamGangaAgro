@@ -14,9 +14,11 @@ function cartLabel(count: number, base: string): string {
 }
 
 export function MobileMenu({
+  hindi = false,
   links,
   cartCount = 0,
 }: {
+  hindi?: boolean;
   links: NavLink[];
   cartCount?: number;
 }) {
@@ -86,7 +88,7 @@ export function MobileMenu({
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        Menu
+        {hindi ? "मेनू" : "Menu"}
       </button>
 
       {/* The panel only exists after a click, so document is available. */}
@@ -96,17 +98,17 @@ export function MobileMenu({
               ref={panelRef}
               role="dialog"
               aria-modal="true"
-              aria-label="Menu"
+              aria-label={hindi ? "मेनू" : "Menu"}
               className="fixed inset-0 z-50 overflow-y-auto bg-paper"
               onKeyDown={onPanelKeyDown}
             >
               <div className="container-page flex h-[72px] items-center justify-between border-b border-line">
-                <Brand />
+                <Brand hindi={hindi} />
                 <button type="button" className="btn btn-quiet px-3" onClick={close}>
-                  Close
+                  {hindi ? "बंद करें" : "Close"}
                 </button>
               </div>
-              <nav aria-label="Primary" className="container-page py-10">
+              <nav aria-label={hindi ? "मुख्य मेनू" : "Primary"} className="container-page py-10">
                 <ul className="flex flex-col gap-6">
                   {links.map((link) => (
                     <li key={link.href}>
@@ -120,8 +122,7 @@ export function MobileMenu({
                     </li>
                   ))}
                 </ul>
-                <Link href="/wholesale" className="btn btn-primary mt-8" onClick={close}>Wholesale enquiries</Link>
-                <Link href="/hi" lang="hi" className="text-link ml-5" onClick={close}>हिन्दी</Link>
+                <Link href={hindi ? "/hi/wholesale" : "/wholesale"} className="btn btn-primary mt-8" onClick={close}>{hindi ? "थोक पूछताछ" : "Wholesale enquiries"}</Link>
               </nav>
             </div>,
             document.body,

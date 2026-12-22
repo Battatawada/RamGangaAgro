@@ -6,6 +6,7 @@ import { type CropStatus, type CropTone } from "@/content/crops";
 import { flags } from "@/server/flags";
 
 type Props = {
+  hindi?: boolean;
   name: string;
   summary: string;
   href: string;
@@ -19,6 +20,7 @@ type Props = {
 
 /** A crop, linked to its page. It is not a product tile. */
 export function CropEntry({
+  hindi = false,
   name,
   summary,
   href,
@@ -40,16 +42,16 @@ export function CropEntry({
       >
         <div className="relative aspect-[8/5] overflow-hidden rounded-sm bg-green-soft">
           <Image unoptimized src={photo ? "/farm-photo/" + photo.slot : "/rg-logo.png"}
-            alt={photo?.description ?? "Ram Ganga Agro"} fill
+            alt={photo?.description ?? (hindi ? "राम गंगा एग्रो" : "Ram Ganga Agro")} fill
             className={(photo ? "object-cover" : "object-contain p-10") + " transition-transform duration-500 group-hover:scale-[1.035]"} />
         </div>
         <div className="mt-6 border-t border-line pt-5">
-          {status ? <HarvestStatus status={status} /> : <p className="type-status">{tone === "wheat" ? "Also grown in Mamoni" : "Our crop"}</p>}
+          {status ? <HarvestStatus status={status} /> : <p className="type-status">{hindi ? (tone === "wheat" ? "मामोनी की दूसरी फ़सल" : "खेत में उग रही फ़सल") : tone === "wheat" ? "Also grown in Mamoni" : "Our crop"}</p>}
           <Title className="type-h2 mt-2 transition-colors duration-150 group-hover:text-raktshali">
             {name}
           </Title>
           <p className="mt-3 max-w-[36ch] text-ink-muted">{summary}</p>
-          <span className="text-link mt-5 inline-block">{tone === "wheat" ? "Read about our wheat" : "See the rice up close"}</span>
+          <span className="text-link mt-5 inline-block">{hindi ? (tone === "wheat" ? "गेहूँ के बारे में पढ़ें" : "चावल पास से देखें") : tone === "wheat" ? "Read about our wheat" : "See the rice up close"}</span>
           {showPrice ? (
             <p className="mt-3">
               {new Intl.NumberFormat("en-IN", {

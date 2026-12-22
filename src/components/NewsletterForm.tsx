@@ -1,5 +1,7 @@
 "use client";
 
+import { hindiValidation } from "./hindi-validation";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef } from "react";
@@ -8,10 +10,12 @@ import { newsletterAction } from "@/server/actions";
 import type { ActionResult } from "@/server/actions/result";
 
 export function NewsletterForm({
+  hindi = false,
   source,
-  redirectTo = "/follow",
-  submitLabel = "Join the harvest waitlist",
+  redirectTo = hindi ? "/hi/follow" : "/follow",
+  submitLabel = hindi ? "सूची में शामिल हों" : "Join the harvest waitlist",
 }: {
+  hindi?: boolean;
   source: string;
   redirectTo?: string;
   submitLabel?: string;
@@ -39,12 +43,12 @@ export function NewsletterForm({
   const consentError = state && !state.ok ? state.fieldErrors?.consent : undefined;
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <form {...(hindi ? hindiValidation : {})} action={formAction} className="grid gap-4">
       <input type="hidden" name="source" value={source} />
 
       <div>
         <label className="field-label" htmlFor={`newsletter-email-${source}`}>
-          Email
+          {hindi ? "ईमेल" : "Email"}
         </label>
         <input
           ref={emailRef}
@@ -59,7 +63,7 @@ export function NewsletterForm({
         />
         {emailError ? (
           <p className="field-error" id={`newsletter-email-error-${source}`}>
-            {emailError}
+            {hindi ? "सही ईमेल पता लिखें।" : emailError}
           </p>
         ) : null}
       </div>
@@ -81,13 +85,12 @@ export function NewsletterForm({
           className="text-sm text-ink-muted"
           htmlFor={`newsletter-consent-${source}`}
         >
-          Email me once when the next harvest of Raktshali rice or wheat is
-          available. I can unsubscribe any time.
+          {hindi ? "रक्तशाली चावल या गेहूँ की अगली फ़सल उपलब्ध होने पर मुझे एक बार ईमेल भेजें। सूची से कभी भी हटने का विकल्प है।" : "Email me once when the next harvest of Raktshali rice or wheat is available. I can unsubscribe any time."}
         </label>
       </div>
       {consentError ? (
         <p className="field-error" id={`newsletter-consent-error-${source}`}>
-          {consentError}
+          {hindi ? "कृपया सहमति दें।" : consentError}
         </p>
       ) : null}
 
@@ -96,17 +99,17 @@ export function NewsletterForm({
 
       <div>
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? "Sending…" : submitLabel}
+          {pending ? (hindi ? "भेज रहे हैं…" : "Sending…") : submitLabel}
         </button>
       </div>
 
       <p aria-live="polite" className="field-error empty:hidden">
-        {state && !state.ok ? state.message : ""}
+        {state && !state.ok && (hindi ? "अनुरोध नहीं भेजा गया। जानकारी जाँचें और कुछ समय बाद फिर कोशिश करें।" : state.message)}
       </p>
 
       <p className="text-sm text-ink-muted">
-        <Link href="/privacy" className="text-link">
-          How the farm handles your address
+        <Link href={hindi ? "/hi/privacy" : "/privacy"} className="text-link">
+          {hindi ? "हम आपके ईमेल पते का इस्तेमाल कैसे करते हैं" : "How the farm handles your address"}
         </Link>
       </p>
     </form>

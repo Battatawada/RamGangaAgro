@@ -24,7 +24,9 @@ export default clerkMiddleware((_auth, request) => {
     );
   }
 
-  const response = NextResponse.next();
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-rga-language", /^\/hi(?:\/|$)/.test(request.nextUrl.pathname) ? "hi" : "en");
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
   if (decision === "noindex") {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }

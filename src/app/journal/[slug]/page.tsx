@@ -1,3 +1,4 @@
+import { permanentRedirect } from "next/navigation";
 import { journalCovers } from "@/content/journal-covers";
 import { HerdGallery } from "@/components/HerdGallery";
 import { FarmView } from "@/components/FarmView";
@@ -35,6 +36,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function JournalEntryPage({ params }: Params) {
   const { slug } = await params;
+  if (slug === "ganga-yamuna-and-santoshi") permanentRedirect("/journal/gir-herd");
   const post = (await publishedPosts(slug))[0];
   if (!post) notFound();
 

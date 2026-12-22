@@ -76,11 +76,13 @@ export default async function RootLayout({
   await connection();
   const { business } = await publicFarm();
   const structuredData = jsonLd(publicStructuredData(filledSocialProfiles(business).map(p => p.href)));
-  const nonce = requestNonce(await headers());
+  const requestHeaders = await headers();
+  const hindi = requestHeaders.get("x-rga-language") === "hi";
+  const nonce = requestNonce(requestHeaders);
 
   return (
     <html
-      lang="en"
+      lang={hindi ? "hi" : "en"}
       className={`${fraunces.variable} ${notoSans.variable} ${notoSerifDevanagari.variable}`}
     >
       <body>
@@ -92,13 +94,13 @@ export default async function RootLayout({
           />
         ) : null}
         <ClerkRoot enabled={flags.ACCOUNTS_ENABLED || flags.CHECKOUT_ENABLED}>
-          <SkipLink />
+          <SkipLink hindi={hindi} />
           <div id="app-shell">
-            <SiteHeader />
+            <SiteHeader hindi={hindi} />
             <main id="content">{children}</main>
-            <SiteFooter />
+            <SiteFooter hindi={hindi} />
           </div>
-          <Analytics nonce={nonce} />
+          <Analytics hindi={hindi} nonce={nonce} />
         </ClerkRoot>
       </body>
     </html>

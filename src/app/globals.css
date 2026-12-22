@@ -483,3 +483,22 @@
     scroll-behavior: auto !important;
   }
 }
+
+html:lang(hi) body, html:lang(hi) .font-display, html:lang(hi) .field-intro h1 {
+  font-family: var(--font-devanagari);
+}
+html:lang(hi) :is(h1, h2, h3, .type-h1, .type-h2, .type-h3, .field-intro h1) {
+  letter-spacing: 0;
+  line-height: 1.38;
+}
+html:lang(hi) :is(p, label, .field-copy, .type-eyebrow, .field-place, .type-status) {
+  letter-spacing: 0;
+  line-height: 1.8;
+}
+html:lang(hi) :is(.btn, .field-input) {
+  line-height: 1.6;
+}
+@media (max-width: 400px) {
+  header.sticky .font-display { max-width: 7rem; }
+  header.sticky button { padding-inline: 0.4rem; }
+}

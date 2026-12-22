@@ -51,7 +51,7 @@ export const storyChapters: StoryChapter[] = [
     eyebrow: "The farm",
     title: "A place in the family",
     paragraphs: [
-      "Ganga, Yamuna and Santoshi share a cowshed in Mamoni. To understand the part our Gir cows play in growing grain, it helps to know what we mean when we call them Gau Mata.",
+      "We grow rice and wheat in Mamoni. To show you what we put into the soil, we’d like to take you inside our cowshed.",
     ],
     status: "draft",
     href: "/our-farm/story",

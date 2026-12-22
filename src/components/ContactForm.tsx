@@ -1,5 +1,7 @@
 "use client";
 
+import { hindiValidation } from "./hindi-validation";
+
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { trackEvent } from "@/components/Analytics";
@@ -45,7 +47,7 @@ export function ContactForm({ hindi = false }: { hindi?: boolean }) {
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
 
   return (
-    <form action={formAction} className="grid max-w-[40rem] gap-5">
+    <form {...(hindi ? hindiValidation : {})} action={formAction} className="grid max-w-[40rem] gap-5">
       <div>
         <label className="field-label" htmlFor="contact-name">
           {hindi ? "नाम" : "Name"}
@@ -133,8 +135,8 @@ export function ContactForm({ hindi = false }: { hindi?: boolean }) {
       </p>
 
       <p className="text-sm text-ink-muted">
-        <Link href="/privacy" className="text-link">
-          {hindi ? "गोपनीयता नीति (अंग्रेज़ी में)" : "What the farm does with this note"}
+        <Link href={hindi ? "/hi/privacy" : "/privacy"} className="text-link">
+          {hindi ? "गोपनीयता नीति" : "What the farm does with this note"}
         </Link>
       </p>
     </form>

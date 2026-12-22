@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -6,7 +7,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default function NotFound() {
+export default async function NotFound() {
+  if ((await headers()).get("x-rga-language") === "hi") {
+    return <div className="container-page section">
+      <h1 className="type-h1">यह पन्ना नहीं मिला।</h1>
+      <p className="my-6">पता पुराना हो सकता है या पन्ना अभी नहीं लिखा गया है।</p>
+      <div className="flex flex-wrap gap-6">
+        <Link href="/hi" className="text-link">मुख्य पृष्ठ</Link>
+        <Link href="/hi/our-farm" className="text-link">हमारा खेत</Link>
+        <Link href="/hi/grow" className="text-link">फ़सलें</Link>
+      </div>
+    </div>;
+  }
   return (
     <div className="container-page section">
       <h1 className="type-h1">That page is not here.</h1>

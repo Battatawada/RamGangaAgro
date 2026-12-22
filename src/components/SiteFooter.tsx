@@ -1,3 +1,5 @@
+import { hindiNav } from "@/content/language";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { Brand } from "@/components/Brand";
 import { publicFarm } from "@/server/farm-content";
 import Link from "next/link";
@@ -5,9 +7,9 @@ import { farmLocation, filledSocialProfiles } from "@/content/contact-config";
 import { footerLegalNav, primaryNav, site } from "@/content/site";
 import { flags } from "@/server/flags";
 
-export async function SiteFooter() {
+export async function SiteFooter({ hindi = false }: { hindi?: boolean }) {
   const { business: trustDetails } = await publicFarm();
-  const links = primaryNav.filter((link) => !link.flag || flags[link.flag]);
+  const links = hindi ? hindiNav(primaryNav) : primaryNav.filter((link) => !link.flag || flags[link.flag]);
   const social = filledSocialProfiles(trustDetails);
 
   return (
@@ -15,9 +17,9 @@ export async function SiteFooter() {
       <div className="container-page pt-12 pb-16">
         <div className="grid gap-10 md:grid-cols-[minmax(0,1.2fr)_auto_auto] md:items-start md:gap-16">
           <div className="max-w-[34ch]">
-            <Link href="/" className="inline-flex"><Brand /></Link>
+            <Link href={hindi ? "/hi" : "/"} className="inline-flex"><Brand hindi={hindi} /></Link>
             <p className="mt-3 text-ink-muted">
-              Ram Ganga Agro practices natural farming. {farmLocation}.
+              {hindi ? "हम राजस्थान के बारां ज़िले की शाहबाद तहसील के मामोनी गाँव में प्राकृतिक खेती करते हैं।" : <>Ram Ganga Agro practices natural farming. {farmLocation}.</>}
             </p>
             {trustDetails.fssai ? (
               <p className="type-caption mt-3">FSSAI: {trustDetails.fssai}</p>
@@ -29,8 +31,8 @@ export async function SiteFooter() {
             {trustDetails.email && <a className="mt-2 block break-all text-link" href={"mailto:" + trustDetails.email}>{trustDetails.email}</a>}
             {trustDetails.phone && <a className="mt-2 block text-link" href={"tel:" + trustDetails.phone.replace(/[^+0-9]/g,"")}>{trustDetails.phone}</a>}
             <p className="mt-4 flex flex-wrap gap-5">
-              <Link href="/hi" lang="hi" className="text-link">हिन्दी</Link>
-              <Link href="/wholesale" className="text-link">Wholesale enquiries</Link>
+              <LanguageSwitch />
+              <Link href={hindi ? "/hi/wholesale" : "/wholesale"} className="text-link">{hindi ? "थोक पूछताछ" : "Wholesale enquiries"}</Link>
             </p>
             {social.length > 0 ? (
               <ul className="mt-4 flex flex-wrap gap-4">
@@ -49,7 +51,7 @@ export async function SiteFooter() {
               </ul>
             ) : null}
           </div>
-          <nav aria-label="Footer">
+          <nav aria-label={hindi ? "अन्य पन्ने" : "Footer"}>
             <ul className="flex flex-col gap-1">
               {links.map((link) => (
                 <li key={link.href}>
@@ -63,9 +65,9 @@ export async function SiteFooter() {
               ))}
             </ul>
           </nav>
-          <nav aria-label="Legal">
+          <nav aria-label={hindi ? "नीतियाँ" : "Legal"}>
             <ul className="flex flex-col gap-1">
-              {footerLegalNav.map((link) => (
+              {(hindi ? hindiNav(footerLegalNav) : footerLegalNav).map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}

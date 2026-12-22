@@ -1,32 +1,31 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
-import { site } from "@/content/site";
+import { hindiFarm, hindiMeta, More, Reach, Trail } from "../shared";
 
-export const metadata: Metadata = {
-  title: "संपर्क — राम गंगा एग्रो",
-  description: `मामोनी, बारां में राम गंगा एग्रो से संपर्क करें।`,
-  alternates: { canonical: `${site.url}/contact` },
-  robots: { index: false, follow: true },
-};
+export const metadata = hindiMeta("/contact");
 
-export default function HindiContactPage() {
-  return (
-    <div className="container-page section max-w-[40rem]">
-      <p className="type-caption text-ink-muted">
-        <Link href="/contact" className="text-link">
-          English contact form
-        </Link>
-      </p>
-      <h1 className="type-h1 mt-6">संपर्क</h1>
-      <p className="mt-6 text-ink-muted">
-        रक्तशाली चावल, गेहूँ या प्राकृतिक खेती के बारे में अपना सवाल लिखें।
-        हम आपके ईमेल पते पर जवाब दे सकते हैं।
-      </p>
-      <div className="mt-8">
-        <ContactForm hindi />
+export default async function Contact() {
+  const { business } = await hindiFarm();
+  return <>
+    <Trail path="/contact" />
+    <div className="container-page section">
+      <h1 className="type-h1">हमसे संपर्क करें</h1>
+      <div className="mt-6 grid gap-12 lg:grid-cols-2">
+        <div>
+          <p>रक्तशाली चावल, गेहूँ या थोक ख़रीद के बारे में हमें लिखें। अपने सवाल के साथ वह ईमेल पता दें जहाँ हम जवाब भेज सकें।</p>
+          <Reach business={business} />
+          <ContactForm hindi />
+        </div>
+        <aside className="space-y-5">
+          <h2 className="type-h3">इसके बाद क्या होगा?</h2>
+          <p>हम आपका संदेश पढ़कर जहाँ संभव हो ईमेल से जवाब देंगे।</p>
+          <h2 className="type-h3">फ़सल की ख़बर</h2>
+          <p>सिर्फ़ कटाई के समय ईमेल चाहिए? <Link className="text-link" href="/hi/follow">सूची में शामिल हों।</Link></p>
+          <h2 className="type-h3">पता</h2>
+          <p>मामोनी, तहसील शाहबाद, ज़िला बारां, राजस्थान</p>
+          <More paths={["/follow","/grow","/wholesale"]} />
+        </aside>
       </div>
-      <Link className="text-link mt-8 inline-block" href="/hi">मुख्य पृष्ठ</Link>
     </div>
-  );
+  </>;
 }

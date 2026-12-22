@@ -1,11 +1,12 @@
 import Image from "next/image";
 
-export function Brand({ compact = false }: { compact?: boolean }) {
+export function Brand({ compact = false, hindi = false }: { hindi?: boolean; compact?: boolean }) {
+  const name = hindi ? "राम गंगा एग्रो" : "Ram Ganga Agro";
   return (
     <span className="inline-flex shrink-0 items-center gap-2.5 sm:gap-3">
-      <Image src="/rg-logo.png" unoptimized width={64} height={64} alt={compact ? "Ram Ganga Agro" : ""}
+      <Image src="/rg-logo.png" unoptimized width={64} height={64} alt={compact ? name : ""}
         className={compact ? "size-20" : "size-12 sm:size-16"} />
-      {!compact && <span className="font-display text-[clamp(1.04rem,2vw,1.48rem)] leading-tight font-semibold tracking-tight text-green">Ram Ganga Agro</span>}
+      {!compact && <span className="font-display text-[clamp(1.04rem,2vw,1.48rem)] leading-tight font-semibold tracking-tight text-green">{name}</span>}
     </span>
   );
 }

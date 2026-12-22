@@ -1,20 +1,22 @@
 "use client";
 
+import { hindiValidation } from "./hindi-validation";
+
 import { useActionState } from "react";
 import { unsubscribeAction } from "@/server/actions";
 import type { ActionResult } from "@/server/actions/result";
 
-export function UnsubscribeForm() {
+export function UnsubscribeForm({ hindi = false }: { hindi?: boolean }) {
   const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(
     unsubscribeAction,
     null,
   );
 
   return (
-    <form action={formAction} className="grid max-w-[28rem] gap-4">
+    <form {...(hindi ? hindiValidation : {})} action={formAction} className="grid max-w-[28rem] gap-4">
       <div>
         <label className="field-label" htmlFor="unsubscribe-email">
-          Email
+          {hindi ? "ईमेल" : "Email"}
         </label>
         <input
           id="unsubscribe-email"
@@ -29,13 +31,13 @@ export function UnsubscribeForm() {
 
       <div>
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? "Sending…" : "Remove this address"}
+          {hindi ? (pending ? "भेज रहे हैं…" : "यह पता हटाएँ") : pending ? "Sending…" : "Remove this address"}
         </button>
       </div>
 
       {/* The same sentence for every address, listed or not. */}
       <p aria-live="polite" className="empty:hidden">
-        {state ? state.message : ""}
+        {state && (hindi ? state.ok ? "यदि यह पता सूची में था, तो उसे हटा दिया गया है।" : "अनुरोध पूरा नहीं हुआ। कुछ समय बाद फिर कोशिश करें।" : state.message)}
       </p>
     </form>
   );

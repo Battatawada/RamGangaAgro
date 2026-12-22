@@ -9,17 +9,19 @@ function cartLabel(count: number, base: string): string {
 }
 
 export function NavLinks({
+  hindi = false,
   links,
   cartCount = 0,
 }: {
+  hindi?: boolean;
   links: NavLink[];
   cartCount?: number;
 }) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Primary" className="hidden lg:block">
-      <ul className="flex items-center gap-7 text-[15px]">
+    <nav aria-label={hindi ? "मुख्य मेनू" : "Primary"} className="hidden lg:block">
+      <ul className="flex items-center gap-4 xl:gap-7 text-[15px]">
         {links.map((link) => {
           const current =
             pathname === link.href || pathname.startsWith(`${link.href}/`);

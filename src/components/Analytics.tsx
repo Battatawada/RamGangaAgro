@@ -50,7 +50,7 @@ export function trackEvent(name: string, params?: Record<string, string>) {
   window.gtag("event", name, params);
 }
 
-export function Analytics({ nonce }: { nonce?: string }) {
+export function Analytics({ nonce, hindi = false }: { nonce?: string; hindi?: boolean }) {
   const [consent, setConsent] = useState<Consent>(null);
 
   useEffect(() => {
@@ -109,14 +109,13 @@ export function Analytics({ nonce }: { nonce?: string }) {
         <div
           className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-paper p-4 shadow-lg"
           role="dialog"
-          aria-label="Cookie choices"
+          aria-label={hindi ? "कुकी के विकल्प" : "Cookie choices"}
         >
           <div className="container-page flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-prose text-sm text-ink-muted">
-              We use optional analytics cookies to understand site traffic. See
-              the{" "}
-              <a href="/privacy" className="text-link">
-                privacy page
+              {hindi ? "वेबसाइट का इस्तेमाल समझने के लिए हम वैकल्पिक कुकी रखते हैं। " : "We use optional analytics cookies to understand site traffic. See the "}
+              <a href={hindi ? "/hi/privacy" : "/privacy"} className="text-link">
+                {hindi ? "गोपनीयता नीति देखें" : "privacy page"}
               </a>
               .
             </p>
@@ -126,14 +125,14 @@ export function Analytics({ nonce }: { nonce?: string }) {
                 className="btn btn-primary"
                 onClick={() => applyConsent("granted")}
               >
-                Accept analytics
+                {hindi ? "अनुमति दें" : "Accept analytics"}
               </button>
               <button
                 type="button"
                 className="btn btn-quiet"
                 onClick={() => applyConsent("denied")}
               >
-                Decline
+                {hindi ? "मना करें" : "Decline"}
               </button>
             </div>
           </div>

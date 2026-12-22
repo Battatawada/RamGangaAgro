@@ -10,8 +10,8 @@ export function RiceGallery({ description, secondary = false, hindi = false }: {
   hindi?: boolean;
 }) {
   const images = [
-    { src: "/farm-photo/rice", title: hindi ? "खेत की असली तस्वीर" : "Farm photograph", alt: hindi ? "रक्तशाली चावल के दाने" : description },
-    ...(secondary ? [{ src: "/farm-photo/grain", title: hindi ? "दूसरी तस्वीर" : "Wider view", alt: hindi ? "चावल के दानों की दूसरी तस्वीर" : "A wider view of the rice in natural light" }] : []),
+    { src: "/farm-photo/rice", title: hindi ? "खेत की असली तस्वीर" : "Farm photograph", alt: description },
+    ...(secondary ? [{ src: "/farm-photo/grain", title: hindi ? "दूर से देखें" : "Wider view", alt: hindi ? "रोशनी में थोड़ी दूर से दिखते रक्तशाली चावल के दाने।" : "A wider view of the rice in natural light" }] : []),
   ];
   const { index, select, playing, toggle } = useReel(images.length);
   const dialog = useRef<HTMLDialogElement>(null);

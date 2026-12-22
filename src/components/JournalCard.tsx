@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { JournalKind } from "@/content/journal";
 
 type Props = {
+  hindi?: boolean;
   title: string;
   href: string;
   date: string;
@@ -14,7 +15,7 @@ type Props = {
  * Used only when a real post exists. There is no "coming soon" variant: the
  * empty state is a separate block.
  */
-export function JournalCard({ title, href, date, kind, excerpt, media }: Props) {
+export function JournalCard({ hindi = false, title, href, date, kind, excerpt, media }: Props) {
   return (
     <Link href={href} className="group block no-underline">
       <article className="grid gap-6 border-t border-line pt-8 md:has-[img]:grid-cols-[240px_minmax(0,1fr)] md:items-center">
@@ -30,7 +31,7 @@ export function JournalCard({ title, href, date, kind, excerpt, media }: Props) 
         ) : null}
         <div>
           <p className="type-eyebrow text-green">
-            {kind === "film" ? "Film" : "Note"}
+            {hindi ? (kind === "film" ? "फ़िल्म" : "डायरी") : kind === "film" ? "Film" : "Note"}
           </p>
           <h3 className="type-h3 mt-2 transition-colors duration-150 group-hover:text-raktshali">
             {title}
