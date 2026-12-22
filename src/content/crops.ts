@@ -118,8 +118,8 @@ export const crops: Crop[] = [
     pricePaise: null,
     productSlug: null,
     description: [
-      "Who made the roti? In our family that was always an easy question. Who grew the wheat was harder to answer.",
-      "Now we can tell that story from our own fields. It includes the vermicompost our parents started with, the move to natural farming and the Gir cows we care for in Mamoni.",
+      "We always knew who made the roti. For years, we couldn’t have told you who grew the wheat.",
+      "Now we grow it ourselves in Mamoni. We began with vermicompost and later turned to natural farming, making our own preparations for the fields with what our Gir cows give us.",
     ],
     essayTitle: "The wheat behind a roti",
     facts: null,

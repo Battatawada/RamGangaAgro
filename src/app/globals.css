@@ -154,7 +154,7 @@
   }
   @media(min-width: 800px) {
     .family-spread:has(figure) { grid-template-columns: 1fr 1fr; }
-    .family-spread > figure img { aspect-ratio: 1; }
+    .family-spread > figure:not(.photo-reel) img { aspect-ratio: 1; }
   }
   .farm-essay {
     max-width: 40rem;
@@ -190,6 +190,7 @@
     background: var(--color-paper);
   }
   .family-spread .reel-window { aspect-ratio: 1; }
+  .family-spread .herd-gallery .reel-window { aspect-ratio: 4/3; background: var(--color-green); }
   .reel-controls { display: flex; gap: 6px; }
   .reel-controls button {
     display: grid;

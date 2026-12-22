@@ -33,21 +33,32 @@ export function useReel(count: number) {
   return { index: index < count ? index : 0, playing, select, toggle: () => setPaused(playing) };
 }
 
-export function PhotoReel({ views, label, hero = false }: { views: Photo[]; label: string; hero?: boolean }) {
+export function PhotoReel({ views, label, hero = false, thumbnails = false }: { views: Photo[]; label: string; hero?: boolean; thumbnails?: boolean }) {
   const { index, playing, select, toggle } = useReel(views.length);
   if (!views.length) return null;
   return (
-    <figure aria-label={label} className="photo-reel min-w-0">
+    <figure aria-label={label} className={thumbnails ? "photo-reel min-w-0 herd-gallery" : "photo-reel min-w-0"}>
       <div className={hero ? "field-window" : "reel-window"}>
         {views.map((photo, i) => (
           <a key={photo.slot} href={"/farm-photo/" + photo.slot} aria-hidden={i !== index}
             tabIndex={i === index ? 0 : -1} className="reel-frame" onFocus={() => select(i)}>
             <Image src={"/farm-photo/" + photo.slot} alt={photo.description} unoptimized fill
               loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "low"}
-              className="object-cover" />
+              className={thumbnails ? "object-contain" : "object-cover"} />
           </a>
         ))}
       </div>
+      {thumbnails && views.length > 1 && (
+        <div role="group" aria-label="Choose a herd photograph" className="mt-3 flex gap-3">
+          {views.map((photo, i) => (
+            <button key={photo.slot} type="button" onClick={() => select(i)}
+              aria-label={photo.description} aria-pressed={index === i}
+              className="relative aspect-[4/3] min-h-11 flex-1 cursor-pointer rounded-sm bg-paper-raised aria-pressed:ring-2 aria-pressed:ring-green aria-pressed:ring-offset-2">
+              <Image src={"/farm-photo/" + photo.slot} alt="" unoptimized fill className="object-contain" />
+            </button>
+          ))}
+        </div>
+      )}
       <figcaption className="flex flex-wrap items-center justify-between gap-3 py-4">
         <span aria-live={playing ? "off" : "polite"} className="min-w-32 flex-1 text-sm leading-snug">{views[index].description}</span>
         {views.length > 1 && <div className="reel-controls">

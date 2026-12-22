@@ -33,7 +33,7 @@ export const publicPageSeo = [
   {
     path: "/our-farm/story",
     title: "Our story | Ram Ganga Agro",
-    description: `Why our family began farming in 2021 and how our parents run Ram Ganga Agro together in Mamoni, Rajasthan.`,
+    description: `Why we began farming in 2021 and how we grow rice and wheat in Mamoni, Rajasthan.`,
   },
   {
     path: "/our-farm/the-land",
@@ -43,7 +43,7 @@ export const publicPageSeo = [
   {
     path: "/our-farm/practices",
     title: "Natural farming practices | Ram Ganga Agro",
-    description: `How our family uses Subhash Palekar’s natural farming methods and by-products from our cows in Mamoni, Rajasthan.`,
+    description: `How we use Subhash Palekar’s natural farming methods and by-products from our cows in Mamoni, Rajasthan.`,
   },
   {
     path: "/grow",

@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RiceGallery } from "@/components/RiceGallery";
 import { FieldHero } from "@/components/FieldHero";
+import { HerdGallery } from "@/components/HerdGallery";
 import { PhotoReel } from "@/components/PhotoReel";
 import { Brand } from "@/components/Brand";
 
@@ -31,4 +32,15 @@ it("keeps the whole Gir herd available with controls only for multiple photograp
   for (const {slot} of views) expect(html).toContain("/farm-photo/" + slot);
   expect(html).toContain("Pause slideshow");
   expect(html).toContain("Next farm photo");
+});
+
+it("shows only herd photos with a selector for each available view", () => {
+  const photos = ["rice", "fodder", "calves", "cows"].map(slot => ({ slot, description: slot }));
+  const html = renderToStaticMarkup(<HerdGallery photos={photos} />);
+  expect(html).not.toContain("/farm-photo/rice");
+  expect(html.match(/aria-pressed=/g)).toHaveLength(3);
+  for (const slot of ["calves", "cows", "fodder"]) {
+    expect(html).toContain('href="/farm-photo/' + slot + '"');
+  }
+  expect(renderToStaticMarkup(<HerdGallery photos={photos.slice(0,2)} />)).not.toContain("aria-pressed");
 });

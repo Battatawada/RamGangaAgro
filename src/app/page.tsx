@@ -1,5 +1,5 @@
 import { FieldHero } from "@/components/FieldHero";
-import { FarmView } from "@/components/FarmView";
+import { HerdGallery } from "@/components/HerdGallery";
 import { CropIndex } from "@/components/CropIndex";
 import { publicFarm, publishedPosts } from "@/server/farm-content";
 import Link from "next/link";
@@ -21,7 +21,7 @@ export default async function HomePage() {
     return {
       ...crop,
       name: wheat || update || hasRicePhoto ? crop.name : "Raktshali, still in the field.",
-      summary: update || (!wheat && hasRicePhoto ? "Look closely at the copper, honey and pale green grains in our photographs." : wheat ? "Our family grows wheat for the flour that goes into an everyday roti." : crop.summary),
+      summary: update || (!wheat && hasRicePhoto ? "Look closely at the copper, honey and pale green grains in our photographs." : wheat ? "We grow wheat for the flour that goes into an everyday roti." : crop.summary),
       status: update ? null : crop.status,
     };
   });
@@ -42,12 +42,12 @@ export default async function HomePage() {
       </section>
       <section className="bg-green-soft">
         <div className="container-page section family-spread">
-          <FarmView photos={photos} slot="calves" portrait />
+          <HerdGallery photos={photos} />
           <div>
             <h2 className="type-h2">{intro?.title}</h2>
             {intro?.paragraphs.map(text => <p key={text} className="mt-4 text-ink-muted">{text}</p>)}
             <p className="mt-6"><Link className="text-link" href="/our-farm/practices">Natural farming.</Link></p>
-            <p className="mt-4"><Link className="text-link" href="/our-farm/story">How our parents began</Link></p>
+            <p className="mt-4"><Link className="text-link" href="/our-farm/story">How we began</Link></p>
           </div>
         </div>
       </section>

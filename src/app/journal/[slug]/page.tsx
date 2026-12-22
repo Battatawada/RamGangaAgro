@@ -1,4 +1,5 @@
 import { journalCovers } from "@/content/journal-covers";
+import { HerdGallery } from "@/components/HerdGallery";
 import { FarmView } from "@/components/FarmView";
 import { publicFarm } from "@/server/farm-content";
 import { publishedPosts } from "@/server/farm-content";
@@ -67,7 +68,7 @@ export default async function JournalEntryPage({ params }: Params) {
         />
       ) : null}
       <JournalEntry
-        cover={cover && <FarmView photos={photos} slot={cover} portrait={cover === "calves"} priority />}
+        cover={cover === "calves" ? <HerdGallery photos={photos} /> : cover && <FarmView photos={photos} slot={cover} priority />}
         title={post.title}
         date={post.date}
         byline={post.byline}

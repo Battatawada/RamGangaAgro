@@ -55,7 +55,7 @@ export const storyChapters: StoryChapter[] = [
     ],
     status: "draft",
     href: "/our-farm/story",
-    linkLabel: "Read our family’s story",
+    linkLabel: "Read our story",
   },
   {
     id: "home-natural",
@@ -91,11 +91,11 @@ export const storyChapters: StoryChapter[] = [
     kind: "opening",
     title: "Before the flour, a field",
     paragraphs: [
-      "A family can pass down a recipe for generations and still have no idea who grew the wheat. In our kitchen, that was the one part of the story we couldn’t tell.",
-      "That gap weighed on our father. He had seen enough of milawat, the adulteration of food, to feel uneasy about what families were taking home from the market. It saddened him that so much care could go into a meal and so much uncertainty into the first ingredient.",
-      "In 2021, our parents gave that concern a very practical answer. Our father set up Ram Ganga Agro in the name of our mother, Anjana Verma. In Mamoni, a village in Rajasthan’s Baran district, the two of them began learning to grow the food they wanted to bring home.",
-      "They started with vermicompost. In time, their search for a better crop led them to Subhash Palekar’s approach to natural farming. Today the two of them make their own preparations for the fields with what their Gir cows provide.",
-      "These days, when we sit down to rice and roti, we can trace the meal a little further back. Past the kitchen, past the market, all the way to our parents’ fields in Mamoni."
+      "We can pass a recipe down for generations and still have no idea who grew the wheat. In our kitchen, that was the one part of the story we couldn’t tell.",
+      "What troubled us most at the market was milawat, the adulteration of food. We took such care over every meal, yet we knew so little about the grain we brought home.",
+      "In 2021, we decided to grow it ourselves. We began farming in Mamoni, a village in Rajasthan’s Baran district.",
+      "We started with vermicompost. As we looked for ways to grow a better crop, we turned to Subhash Palekar’s approach to natural farming. Today we make our own preparations for the fields using what our Gir cows give us.",
+      "These days, when we sit down to rice and roti, we can trace the meal all the way back to our own fields in Mamoni."
     ],
     status: "draft",
     href: "/grow",
@@ -119,7 +119,7 @@ export const storyChapters: StoryChapter[] = [
     kind: "from-the-land",
     title: "Mamoni, Rajasthan",
     paragraphs: [
-      "Our fields are in Mamoni, a village in Shahbad tehsil in the Baran district of Rajasthan. This is where our family began growing grain in 2021.",
+      "Our fields are in Mamoni, a village in Shahbad tehsil in the Baran district of Rajasthan. This is where we began growing grain in 2021.",
     ],
     status: "draft",
     mediaId: "contours",
@@ -141,7 +141,7 @@ export const storyChapters: StoryChapter[] = [
     eyebrow: "The practice",
     title: "Natural farming.",
     paragraphs: [
-      "A crop has a season. Caring for our Gir herd is a year-round promise. Here in Mamoni, the two shape how our family farms.",
+      "A crop has a season. Caring for our Gir herd is a year-round promise. Here in Mamoni, the two shape how we farm.",
     ],
     status: "draft",
     mediaId: "seeds",
@@ -190,7 +190,7 @@ export const storyChapters: StoryChapter[] = [
     eyebrow: "Ram Ganga Agro",
     title: "Our farm in Mamoni",
     paragraphs: [
-      "Our parents grow rice and wheat here in Baran district. Follow the grain back to the fields and you’ll find another part of our family at work in the cowshed.",
+      "We grow rice and wheat here in Baran district. Follow the grain back to the fields and you’ll find another part of our family at work in the cowshed.",
     ],
     status: "draft",
   },
@@ -200,7 +200,7 @@ export const storyChapters: StoryChapter[] = [
     kind: "opening",
     title: "Our story",
     paragraphs: [
-      "How a question about the wheat in a family recipe led our parents to the fields of Mamoni.",
+      "How a question about the wheat in a family recipe led us to the fields of Mamoni.",
     ],
     status: "draft",
     href: "/our-farm/story",
@@ -226,7 +226,7 @@ export const storyChapters: StoryChapter[] = [
     kind: "crop-chapter",
     title: "Natural farming",
     paragraphs: [
-      "How our family moved from vermicompost to Subhash Palekar’s methods, and where the cows come in.",
+      "How we moved from vermicompost to Subhash Palekar’s methods, and where the cows come in.",
     ],
     status: "draft",
     href: "/our-farm/practices",
