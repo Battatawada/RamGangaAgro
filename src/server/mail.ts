@@ -58,7 +58,11 @@ export async function sendTransactionalEmail(
     });
 
     if (!response.ok) {
-      console.error("Transactional email refused.", { status: response.status });
+      // Never log a raw provider response. It can contain recipient information.
+      const message = response.status === 401 ? await response.text() : "";
+      const reason = /\bip\b/i.test(message) ? "network restriction"
+        : response.status === 401 ? "credentials" : "provider";
+      console.error("Transactional email refused.", { status: response.status, reason });
       return { sent: false, reason: "provider_error" };
     }
 
