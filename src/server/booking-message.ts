@@ -59,10 +59,18 @@ export function bookingMessage(r: Receipt & { language: string }, team: boolean,
   }
   if (!team && r.tracking && ["dispatched", "delivered"].includes(r.status))
     details.push((hi ? "पार्सल की जानकारी " : "Tracking ") + r.tracking);
-  const location = hi ? "मामोनी, शाहबाद, बारां, राजस्थान 325217" : "Mamoni, Shahbad, Baran, Rajasthan 325217";
-  const heading = team ? "Farm team · Household booking" : hi ? "आपकी बुकिंग" : "Your farm booking";
   const subject = (test ? "[TEST] " : "") + (team ? "Farm team · " : "") + title + " · " + r.reference + " · " + brand;
   const banner = test ? "TEST ONLY · No parcel or payment. Please ignore." : "";
+  const heading = team ? "Farm team · Household booking" : hi ? "आपकी बुकिंग" : "Your farm booking";
+  return brandedMessage({ hi,subject,banner,heading,title,intro,details,hint,label,link });
+}
+
+export function brandedMessage({ hi,subject,banner,heading,title,intro,details,hint,label,link }: {
+  hi: boolean; subject: string; banner: string; heading: string; title: string; intro: string;
+  details: string[]; hint: string; label: string; link: string;
+}) {
+  const brand = hi ? "राम गंगा नैचुरल्स" : "Ram Ganga Naturals";
+  const location = hi ? "मामोनी, शाहबाद, बारां, राजस्थान 325217" : "Mamoni, Shahbad, Baran, Rajasthan 325217";
   const text = [banner, heading, title, intro, details.join("\n"), hint, label, link, brand, "+91 96022 86531", email, site, location].filter(Boolean).join("\n\n");
   const html = `<!doctype html><html lang="${hi ? "hi" : "en"}"><body style="margin:0;background:#f6f3eb;color:#1b392d;font:16px/1.6 Arial,sans-serif">
     <div style="max-width:550px;margin:20px auto;background:white;border-top:6px solid #204637;padding:26px">

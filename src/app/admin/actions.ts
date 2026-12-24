@@ -10,6 +10,8 @@ import { getDb } from "@/server/db";
 import { auditLog } from "@/server/db/schema";
 import { InputError, mutate } from "@/server/admin-mutations";
 import { flushBookingMail } from "@/server/booking-mail";
+import { administerTest, TestError } from "@/server/payments/test-orders";
+import { flushTestMail } from "@/server/payments/test-mail";
 
 export async function saveAdmin(form: FormData) {
   const actor = await adminActor();
@@ -19,8 +21,16 @@ export async function saveAdmin(form: FormData) {
   const action = String(form.get("operation"));
   let job: Job | undefined;
   let mailTarget: { id: string; revision: number } | undefined;
+  let paymentMail: string | undefined;
   try {
     job = await getDb().transaction(async (tx) => {
+      if (["payment-test","delete-payment-test","retry-test-mail"].includes(action)) {
+        const targetId = await administerTest(tx,form,action);
+        await tx.insert(auditLog).values({action:"admin."+action,actorClerkUserId:actor,
+          targetType:"payment-test",targetId});
+        if (action==="retry-test-mail" || (action==="payment-test" && form.get("recipient"))) paymentMail=targetId;
+        return;
+      }
       const targetId = action === "hindi" ? String(form.get("id")) : await mutate(tx, form, action, target => { mailTarget = target; });
       const change = await queueHindi(tx, action, targetId, form);
       await tx.insert(auditLog).values({
@@ -32,7 +42,7 @@ export async function saveAdmin(form: FormData) {
       return change;
     });
   } catch (error) {
-    if (error instanceof InputError || error instanceof ReviewError) return { error: error.message };
+    if (error instanceof InputError || error instanceof ReviewError || error instanceof TestError) return { error: error.message };
     return {
       error:
         action === "post"
@@ -49,7 +59,8 @@ export async function saveAdmin(form: FormData) {
       });
     });
   }
-  const mail = mailTarget ? await flushBookingMail(mailTarget) : undefined;
+  const mail = paymentMail ? { complete:await flushTestMail(paymentMail).catch(()=>false) }
+    : mailTarget ? await flushBookingMail(mailTarget) : undefined;
   revalidatePath("/", "layout");
   return { saved: true, mail: mail?.complete, hindi: job?.review.phase, target: job ? job.kind + "-" + job.id : undefined };
 }

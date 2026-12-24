@@ -20,6 +20,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             settings: "Site details",
             photos: "Photos",
             bookings: "Bookings",
+            payments: "Payment tests",
             enquiries: "Enquiries",
             subscribers: "Waitlist",
             journal: "Journal",

@@ -19,6 +19,6 @@ export function hindiNav(links: NavLink[]) {
 export function alternatePage(pathname: string) {
   const hindi = /^\/hi(?:\/|$)/.test(pathname);
   const path = hindi ? pathname.slice(3) || "/" : pathname;
-  if (path !== "/account" && !hindiPages.has(path) && !/^\/journal\/[^/]+$/.test(path)) return null;
+  if (path !== "/account" && !hindiPages.has(path) && !/^\/(journal|payment-test)\/[^/]+$/.test(path)) return null;
   return hindi ? path : path === "/" ? "/hi" : "/hi" + path;
 }

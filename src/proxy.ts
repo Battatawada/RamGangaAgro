@@ -25,6 +25,7 @@ export default clerkMiddleware((_auth, request) => {
   }
 
   const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-rga-test-link", /^\/(?:hi\/)?payment-test\//.test(request.nextUrl.pathname) ? "1" : "0");
   requestHeaders.set("x-rga-language", /^\/hi(?:\/|$)/.test(request.nextUrl.pathname) ? "hi" : "en");
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   if (decision === "noindex") {

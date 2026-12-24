@@ -100,7 +100,7 @@ export default async function RootLayout({
             <main id="content">{children}</main>
             <SiteFooter hindi={hindi} />
           </div>
-          <Analytics hindi={hindi} nonce={nonce} />
+          {requestHeaders.get("x-rga-test-link") !== "1" && <Analytics hindi={hindi} nonce={nonce} />}
         </ClerkRoot>
       </body>
     </html>

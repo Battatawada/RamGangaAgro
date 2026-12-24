@@ -7,7 +7,7 @@ import { bookingMessage, bookingSender } from "./booking-message";
 import { sendTransactionalEmail } from "./mail";
 import type { Receipt } from "@/content/bookings";
 
-async function submit(to: string, message: ReturnType<typeof bookingMessage>) {
+export async function submit(to: string, message: ReturnType<typeof bookingMessage>) {
   const pass = process.env.BOOKING_SMTP_KEY?.trim();
   const user = process.env.BOOKING_SMTP_LOGIN?.trim();
   if (!pass && !user) {

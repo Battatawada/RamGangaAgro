@@ -179,6 +179,7 @@ export default async function Bookings({
   return (
     <div className="container-page section">
       <h1 className="type-h1">Harvest bookings</h1>
+      <Link href="/admin/payments" className="text-link mt-3 inline-block">Test a payment with a sample booking →</Link>
       <p className="my-5 max-w-3xl">
         Both sizes share one stock balance. Set a price and choose either India Post estimates
         or a flat delivery charge. Leaving both delivery options empty closes that size.

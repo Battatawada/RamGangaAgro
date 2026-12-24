@@ -1,0 +1,116 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
+import type { TestState } from "@/content/payment-test";
+import { paymentStep } from "./actions";
+
+export function TestControls({
+  id,
+  attempt,
+  mode,
+  state,
+  hi,
+  resume,
+}: {
+  id: string;
+  attempt: number;
+  mode: "phonepe" | "simulator";
+  state: TestState;
+  hi: boolean;
+  resume: boolean;
+}) {
+  const [busy, start] = useTransition();
+  const [error, setError] = useState(false);
+  const router = useRouter();
+  const t = (en: string, hindi: string) => (hi ? hindi : en);
+  const simulated = mode === "simulator";
+  function run(intent: Parameters<typeof paymentStep>[2]) {
+    if (busy) return;
+    start(async () => {
+      try {
+        const result = await paymentStep(id, attempt, intent);
+        setError(!!result.error);
+        if (result.url) {
+          window.location.assign(result.url);
+          return;
+        }
+      } catch {
+        setError(true);
+      }
+      router.refresh();
+    });
+  }
+  useEffect(() => {
+    if (state !== "pending" || mode !== "phonepe") return;
+    let active = true;
+    const timers = [1500, 6000, 16000, 35000, 65000].map((delay) =>
+      setTimeout(async () => {
+        try {
+          const result = await paymentStep(id, attempt, "check");
+          if (active) setError(!!result.error);
+        } catch {
+          if (active) setError(true);
+        }
+        if (active) router.refresh();
+      }, delay),
+    );
+    return () => {
+      active = false;
+      timers.forEach(clearTimeout);
+    };
+  }, [id, attempt, state, mode, router]);
+  if (state === "completed") return null;
+  return (
+    <fieldset disabled={busy} className="mt-5 grid gap-3">
+      {state === "pending" ? (
+        <>
+          {simulated ? (
+            <>
+              <button className="btn btn-primary" onClick={() => run("completed")}>
+                {t("Simulate success", "सफल भुगतान का अभ्यास")}
+              </button>
+              <button className="btn btn-quiet" onClick={() => run("failed")}>
+                {t("Simulate failure", "असफल भुगतान का अभ्यास")}
+              </button>
+            </>
+          ) : (
+            resume && (
+              <button className="btn btn-primary" onClick={() => run("resume")}>
+                {t("Resume PhonePe test", "PhonePe परीक्षण जारी रखें")}
+              </button>
+            )
+          )}
+          <button className="text-link min-h-11" onClick={() => run("check")}>
+            {t("Check status", "स्थिति जाँचें")}
+          </button>
+        </>
+      ) : attempt < 3 ? (
+        <button className="btn btn-primary" onClick={() => run("begin")}>
+          {attempt
+            ? t("Retry test", "फिर से कोशिश करें")
+            : simulated
+              ? t("Start simulation", "अभ्यास शुरू करें")
+              : t("Open PhonePe test checkout", "PhonePe परीक्षण खोलें")}
+        </button>
+      ) : (
+        <p>
+          {t(
+            "Test limit reached. Create a new test from the dashboard.",
+            "तीन कोशिशें हो चुकी हैं। डैशबोर्ड से नया परीक्षण शुरू करें।",
+          )}
+        </p>
+      )}
+      <span role="status">
+        {busy
+          ? t("Checking…", "कृपया रुकें…")
+          : error
+            ? t(
+                "Couldn’t verify this attempt. Refresh and check its status before retrying.",
+                "पुष्टि नहीं हो सकी। दोबारा कोशिश से पहले पन्ना रीफ़्रेश कर स्थिति जाँचें।",
+              )
+            : ""}
+      </span>
+    </fieldset>
+  );
+}
