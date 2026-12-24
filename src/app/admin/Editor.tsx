@@ -49,7 +49,7 @@ export function Editor({
               if (id === "new" || operation === "photo") form.reset();
               setReview(operation !== "hindi" && result.target ? result.target : "");
               setMessage(result.hindi === "approved" ? "Hindi translation approved."
-                : result.hindi === "pending" ? "Saved. Preparing a private Hindi draft…"
+                : result.hindi === "pending" ? (operation === "hindi" ? "" : "Saved. Hindi translation requested.")
                 : result.hindi === "review" ? "Saved. Hindi is awaiting review."
                 : "Saved.");
             } else {
