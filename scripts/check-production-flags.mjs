@@ -38,9 +38,11 @@ async function main() {
     process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production";
 
   const violations = [];
-  const guardedFlags = FLAGS.filter(
-    (name) => name !== "ADMIN_UI_ENABLED" || process.env.ALLOW_PRODUCTION_ADMIN_UI !== "true",
-  );
+  const guardedFlags = FLAGS.filter((name) => {
+    if (name === "ADMIN_UI_ENABLED") return process.env.ALLOW_PRODUCTION_ADMIN_UI !== "true";
+    if (name === "ACCOUNTS_ENABLED") return process.env.ALLOW_PRODUCTION_ACCOUNTS !== "true";
+    return true;
+  });
 
   for (const name of guardedFlags) {
     if (process.env[name] === "true") {
