@@ -85,6 +85,13 @@
       "when": 1798156800006,
       "tag": "0011_booking_mail",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798156800007,
+      "tag": "0012_booking_mail_queue",
+      "breakpoints": true
     }
   ]
 }

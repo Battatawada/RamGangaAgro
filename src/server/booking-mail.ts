@@ -55,9 +55,10 @@ export async function sendStage(row: Row) {
   return { customer: results[0], complete: team.length > 0 && results.every(Boolean), accepted };
 }
 
-// Claim only the current stage after commit. An interrupted send can be retried
-// from the dashboard after the lease expires. Never surface provider errors as a lost booking.
+// Claim the oldest event. A concurrent stage change can append but cannot replace it.
 export async function deliverBookingMail(target: { reference: string } | { id: string; revision: number }) {
+  if (!process.env.BOOKING_BREVO_API_KEY?.trim() && !process.env.BOOKING_SMTP_KEY?.trim())
+    return { customer: false, complete: false };
   try {
     const where = "reference" in target
       ? sql`reference=${target.reference} and status='requested'`
@@ -65,13 +66,19 @@ export async function deliverBookingMail(target: { reference: string } | { id: s
     const db = getDb();
     const [row] = await db.execute<Row>(sql`update harvest_bookings set mail_until=now()+interval '1 minute'
       where ${where} and mail_pending and (mail_until is null or mail_until < now())
-      returning reference,crop,grams,packs,status,price_paise,freight_paise,tracking,email,language,
+      returning reference,crop,grams,packs,coalesce(mail_queue->0->>'status',status) as status,price_paise,
+        case when mail_queue='[]'::jsonb then freight_paise else (mail_queue->0->>'freight')::int end as freight_paise,
+        coalesce(mail_queue->0->>'tracking',tracking) as tracking,email,language,
         name='RGN Test Booking' as test_name,mail_sent`);
     if (!row) return { customer: false, complete: false };
     const result = await sendStage(row);
-    await db.execute(sql`update harvest_bookings set mail_sent=${JSON.stringify(result.accepted)}::jsonb,
-      mail_pending=${!result.complete},mail_until=null where reference=${row.reference} and status=${row.status}`);
-    return { customer: result.customer, complete: result.complete };
+    const [saved] = await db.execute<{ mail_pending: boolean }>(sql`update harvest_bookings set
+      mail_sent=${JSON.stringify(result.complete ? {} : result.accepted)}::jsonb,
+      mail_pending=${!result.complete} or jsonb_array_length(mail_queue)>1,
+      mail_queue=case when ${result.complete} then mail_queue - 0 else mail_queue end,
+      mail_until=null where reference=${row.reference} and coalesce(mail_queue->0->>'status',status)=${row.status}
+      returning mail_pending`);
+    return { customer: result.customer, complete: saved?.mail_pending === false, more: result.complete && saved?.mail_pending };
   } catch {
     console.error("Booking email could not be completed. Check pending mail in Bookings.");
     return { customer: false, complete: false };

@@ -163,7 +163,7 @@ export async function mutate(tx: Tx, form: FormData, action: string,
     }
     const changedStage = before.status !== v.status;
     requireChange(await tx.execute(sql`update harvest_bookings set status=${v.status},
-      ${changedStage ? sql`mail_pending=true,mail_sent='{}'::jsonb,mail_until=null,` : sql``}
+      ${changedStage ? sql`mail_pending=true,mail_queue=mail_queue || ${JSON.stringify([{status:v.status, freight, tracking:v.tracking}])}::jsonb,` : sql``}
       tracking=${v.tracking},note=${v.note},freight_paise=${freight},
       revision=revision+1,updated_at=now() where id=${uuid} and revision=${revision} returning id`));
     if (changedStage) onBookingMail?.({ id: uuid, revision: revision + 1 });

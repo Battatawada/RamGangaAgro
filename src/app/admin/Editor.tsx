@@ -48,7 +48,7 @@ export function Editor({
             if (result && "saved" in result) {
               if (id === "new" || operation === "photo") form.reset();
               setReview(operation !== "hindi" && result.target ? result.target : "");
-              setMessage(result.mail === false ? "Saved. Some emails are pending. Check before retrying."
+              setMessage(result.mail === false ? "Saved. Emails are queued for delivery."
                 : result.mail ? "Saved. Email provider accepted the customer and team updates."
                 : result.hindi === "approved" ? "Hindi translation approved."
                 : result.hindi === "pending" ? (operation === "hindi" ? "" : "Saved. Hindi translation requested.")
