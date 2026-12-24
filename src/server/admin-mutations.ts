@@ -116,10 +116,10 @@ export async function mutate(tx: Tx, form: FormData, action: string) {
   if (action === "retail-pack") {
     const crop = z.enum(["raktshali-rice","wheat"]).parse(id);
     const parsed = packUpdate.safeParse(Object.fromEntries(form));
-    if (!parsed.success) throw new InputError("Check pack price and delivery charge.");
+    if (!parsed.success) throw new InputError("Check the pack price. Leave flat delivery blank for India Post estimates.");
     const v = parsed.data;
     requireChange(await tx.execute(sql`update retail_packs set price_paise=${v.price},freight_paise=${v.freight},
-      revision=revision+1 where crop=${crop} and grams=${v.grams} and revision=${revision} returning grams`));
+      review_postage=${v.reviewPostage === "on"},revision=revision+1 where crop=${crop} and grams=${v.grams} and revision=${revision} returning grams`));
     return crop+"-"+v.grams;
   }
   if (action === "booking-availability") {
@@ -136,12 +136,16 @@ export async function mutate(tx: Tx, form: FormData, action: string) {
     const parsed = bookingUpdate.safeParse(Object.fromEntries(form));
     if (!parsed.success) throw new InputError("Check the price, freight, status and notes.");
     const v = parsed.data;
-    const [before] = await tx.execute<Pick<Receipt,"status"|"crop"|"grams"|"packs">>(sql`
-      select status,crop,grams,packs from harvest_bookings
+    const [before] = await tx.execute<Pick<Receipt,"status"|"crop"|"grams"|"packs"|"freight_paise">>(sql`
+      select status,crop,grams,packs,freight_paise from harvest_bookings
       where id=${uuid} and revision=${revision} for update`);
     if (!before) throw new InputError("This booking changed. Reload before saving.");
     const problem = updateProblem(before.status,v);
     if (problem) throw new InputError(problem);
+    const confirming = before.status === "requested" && v.status === "confirmed";
+    const freight = before.freight_paise ?? (confirming ? v.postage ?? null : null);
+    if (confirming && freight === null)
+      throw new InputError("Enter the agreed delivery fee, including tax. Enter 0 only for free delivery.");
     const delta = before.status==="requested" && v.status==="confirmed" ? -before.packs
       : ["confirmed","packed"].includes(before.status) && v.status==="cancelled" ? before.packs : 0;
     if (delta) {
@@ -151,7 +155,7 @@ export async function mutate(tx: Tx, form: FormData, action: string) {
       if(!changed.length) throw new InputError("Insufficient grain. Check shared stock before confirming.");
     }
     requireChange(await tx.execute(sql`update harvest_bookings set status=${v.status},
-      tracking=${v.tracking},note=${v.note},
+      tracking=${v.tracking},note=${v.note},freight_paise=${freight},
       revision=revision+1,updated_at=now() where id=${uuid} and revision=${revision} returning id`));
     return uuid;
   }

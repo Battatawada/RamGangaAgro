@@ -29,8 +29,8 @@ describe("public content boundaries", () => {
     const wheat = crops.find((crop) => crop.slug === "wheat");
 
     expect(raktshali?.name).toBe("Raktshali rice");
-    expect(raktshali?.summary).toBe("Grown at Ram Ganga Naturals. It is not for sale.");
-    expect(raktshali?.status).toBe("currently_growing");
+    expect(raktshali?.summary).toBe("Our Raktshali rice comes from Mamoni. Choose a 500 g or 1 kg pack.");
+    expect(raktshali?.status).toBeNull();
     expect(raktshali?.purchasable).toBe(false);
     expect(raktshali?.productSlug).toBeNull();
     expect(raktshali?.story).toBeNull();

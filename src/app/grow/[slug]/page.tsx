@@ -88,7 +88,7 @@ export default async function CropPage({ params }: Params) {
           {season && <p className="mt-4">Harvest · {season}</p>}
           <p className="type-deck mt-5 text-ink-muted">{crop.summary}</p>
           <div className="mt-7 flex flex-wrap items-center gap-5">
-            <Link className="btn btn-primary" href={"/book?crop="+crop.slug}>View packs and prices</Link>
+            <Link className="btn btn-primary" href={"/book?crop="+crop.slug}>{wheat ? "View packs and prices" : "Book Raktshali rice"}</Link>
             <Link className="text-link" href={"/wholesale?crop=" + crop.slug + "#quote"}>Wholesale enquiry</Link>
             <Link className="text-link" href="/follow">Harvest updates</Link>
           </div>
@@ -252,9 +252,7 @@ export default async function CropPage({ params }: Params) {
             <h2 className="type-h2">{crop.availability.title}</h2>
             <Prose paragraphs={crop.availability.paragraphs} />
             <p className="mt-4">
-              <Link href="/follow" className="text-link">
-                Follow the farm
-              </Link>
+              <Link href={wheat ? "/follow" : "/book?crop=raktshali-rice"} className="text-link">{wheat ? "Follow the farm" : "Choose a rice pack"}</Link>
             </p>
           </section>
 

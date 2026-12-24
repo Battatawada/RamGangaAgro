@@ -1,4 +1,4 @@
-# Ram Ganga Agro booking workflow
+# Ram Ganga Naturals booking workflow
 
 ## What visitors see
 
@@ -9,11 +9,15 @@ Rice starts at ₹250 for 500 g and ₹400 for 1 kg. Two 500 g packs cost ₹500
 ## Opening a pack
 
 1. Check the lot, milling, packaging, net weight, applicable labels, business details, serviceable locations, delivery charges and returns process before accepting requests. Decide how confirmed orders will be settled offline. No payment gateway runs on this site.
-2. In [Admin → Bookings](https://rgagro.me/admin/bookings), pause the crop while preparing stock. Enter the total weight available to households once, in 0.5 kg steps. Exclude grain set aside for wholesale. For each pack size, set the retail price and flat delivery charge per booking. Blank delivery keeps that size closed. Zero delivery means free delivery.
-3. The pack counts are alternatives. With 50 kg you can pack 100 half-kilo bags, 50 one-kilo bags, or a mix. Confirming three half-kilo bags leaves 48.5 kg, enough for up to 48 one-kilo bags. Check both languages before opening the crop. A missing price, blank delivery charge, paused crop or insufficient weight blocks requests.
+2. In [Admin → Bookings](https://rgagro.me/admin/bookings), pause the crop while preparing stock. Enter the total weight available to households once, in 0.5 kg steps. Exclude grain set aside for wholesale. Set a price per pack and choose either India Post estimates with the flat charge blank or a flat charge with estimates off. Zero means free delivery.
+3. The pack counts are alternatives. With 50 kg you can pack 100 half-kilo bags, 50 one-kilo bags, or a mix. Confirming three half-kilo bags leaves 48.5 kg, enough for up to 48 one-kilo bags. Check both languages before opening the crop. A missing price, no delivery method, paused crop or insufficient weight blocks requests.
 4. For each request, the customer chooses one grain and one size, selects 1–20 packs subject to stock, enters a name, Indian mobile number, email and delivery address, checks the total, agrees to the terms and submits. The delivery charge applies once. PIN validation checks the format only. Confirm serviceability manually.
 
 ## Daily fulfilment
+
+For India Post requests, the website estimates one parcel with up to 500 g of packaging. It uses the [India Post Parcel retail bands](https://www.indiapost.gov.in/mail%26Parcel/mailproducts/domesticservices/indiapostparcel) effective 1 August 2026 before GST. Review src/content/bookings.ts when India Post changes rates.
+
+Weigh and measure the sealed parcel. [Check postage](https://www.indiapost.gov.in/calculate-postage) from 325217 to the buyer’s PIN. Verify service at your counter. Enter actual delivery including tax in Manage booking, share the total with the buyer and confirm only with their agreement. Tracking then displays the agreed total.
 
 - **Requested**. A customer receives a reference on screen. They can [check progress](https://rgagro.me/book?track=1) with that reference and their email. No stock is reserved at this point. Check the queue daily even when mail works.
 - **Confirmed**. Verify the address, route, stock, packing, dispatch date and total with the customer. Record agreement before saving. The system deducts the packs when confirmation succeeds. It refuses a confirmation if another booking consumed the stock first.

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { newBooking, findBooking, updateProblem, packUpdate, stockGrams } from "@/server/booking-rules";
-import { bookingTotal, ready, type Pack } from "@/content/bookings";
+import { bookingTotal, ready, parcelRates, type Pack } from "@/content/bookings";
 import { wholesaleRecipients } from "@/server/actions/core/wholesale";
 
 const pack: Pack = {
@@ -81,4 +81,22 @@ it("only accepts valid, distinct internal alert addresses", () => {
   expect(
     wholesaleRecipients("TEAM@example.com, team@example.com, invalid, buyer@example.org"),
   ).toEqual(["team@example.com", "buyer@example.org"]);
+});
+
+it("requires explicit deferred postage, stock and a price", () => {
+  const reviewed = { ...pack, review_postage: true, stock: 1 };
+  expect(ready(reviewed)).toBe(true);
+  expect(ready({ ...reviewed, stock: 0 })).toBe(false);
+  expect(ready({ ...reviewed, price_paise: null })).toBe(false);
+  expect(bookingTotal({ ...reviewed, packs: 2, reference: "test", status: "requested", tracking: "" })).toBeNull();
+  expect(packUpdate.safeParse({grams:"500",price:"250",freight:"0",reviewPostage:"on"}).success).toBe(false);
+});
+it("selects India Post retail bands by packed weight and rounds additional kilos up", () => {
+  expect(parcelRates(500)).toEqual([28, 65, 70, 72]);
+  expect(parcelRates(501)).toEqual([48, 91, 106, 114]);
+  expect(parcelRates(1000)).toEqual([48, 91, 106, 114]);
+  expect(parcelRates(1500)).toEqual([60, 117, 142, 171]);
+  expect(parcelRates(5000)).toEqual([174, 324, 420, 515]);
+  expect(parcelRates(5001)).toEqual([204, 374, 490, 605]);
+  expect(parcelRates(20500)).toEqual([654, 1124, 1540, 1955]);
 });

@@ -14,7 +14,7 @@ export async function availability() {
 }
 export async function retailPacks() {
   if (!contentEnabled()) return [];
-  return getDb().execute<Pack>(sql`select p.crop,p.grams,p.price_paise,p.freight_paise,p.revision,
+  return getDb().execute<Pack>(sql`select p.crop,p.grams,p.price_paise,p.freight_paise,p.review_postage,p.revision,
     a.stock_grams / p.grams as stock from retail_packs p join booking_availability a using(crop)
     order by p.crop,p.grams`);
 }
@@ -33,7 +33,7 @@ export async function createBooking(
     if (gate?.accepting) {
       const [pack] =
         await tx.execute<Pick<Pack, "price_paise" | "freight_paise">>(sql`select price_paise,freight_paise from retail_packs where crop=${d.crop} and grams=${d.grams}
-        and revision=${d.revision} and price_paise is not null and freight_paise is not null for share`);
+        and revision=${d.revision} and price_paise is not null and (freight_paise is not null or review_postage) for share`);
       if (pack) {
         const [created] = await tx.execute<Receipt>(sql`
         insert into harvest_bookings(request_key,crop,grams,packs,name,email,phone,pin,language,address,price_paise,freight_paise)

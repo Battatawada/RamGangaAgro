@@ -78,15 +78,15 @@ describe("dormant routes", () => {
 });
 
 describe("the homepage says what it is allowed to say", () => {
-  it("carries the hero line, the status and the sale sentence", async () => {
+  it("links the household booking page without enabling checkout", async () => {
     const html = await (await get("/")).text();
 
     expect(html).toContain(
       "Raktshali rice and wheat grown at Mamoni, Baran district, Rajasthan.",
     );
-    expect(html).toContain("Currently growing");
-    expect(html).toContain("It is not for sale.");
-    expect(html).toContain("Raktshali, still in the field.");
+    expect(html).toContain("Book Raktshali rice");
+    expect(html).not.toContain("It is not for sale.");
+    expect(html).toContain('href="/book"');
   });
 
   it("carries nothing the farm has not confirmed", async () => {
@@ -133,8 +133,8 @@ describe("the crop page", () => {
 
     expect(html).not.toContain('content="noindex, follow"');
     expect(html).toContain("Raktshali rice");
-    expect(html).toContain("Grown at Ram Ganga Naturals. It is not for sale.");
-    expect(html).toContain("Currently growing");
+    expect(html).toContain("Our Raktshali rice comes from Mamoni. Choose a 500 g or 1 kg pack.");
+    expect(html).toContain("/book?crop=raktshali-rice");
     for (const forbidden of ["₹", "Add to cart", "red rice", "traditional", "TBD"]) {
       expect(html, forbidden).not.toContain(forbidden);
     }
@@ -227,7 +227,7 @@ describe("search files", () => {
     const text = raw.toLowerCase();
     expect(text).toContain("natural farming");
     expect(text).toContain("raktshali");
-    expect(text).toContain("not for sale");
+    expect(text).toContain("https://rgagro.me/book");
     for (const phrase of ["organic", "certified", "chemical-free", "red rice", "traditional"]) {
       expect(text, phrase).not.toContain(phrase);
     }

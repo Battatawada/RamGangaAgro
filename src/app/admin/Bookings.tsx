@@ -12,6 +12,7 @@ import {
   type Receipt,
 } from "@/content/bookings";
 import { Editor } from "./Editor";
+import { ConfirmPostage } from "./ConfirmPostage";
 
 type Booking = Receipt & {
   id: string;
@@ -35,7 +36,12 @@ function BookingRow({ row: r }: { row: Booking }) {
     stages[r.status][hi ? 1 : 0],
     total !== null && r.status !== "cancelled"
       ? (hi ? "भाड़े सहित कुल रकम " : "Total including delivery ") + rupees(total)
-      : "",
+      : r.status === "requested" && r.price_paise !== null
+        ? (hi ? "अनाज की कीमत " : "Grain subtotal ") + rupees(r.price_paise * r.packs) +
+          (hi ? "। डाक खर्च की पुष्टि बाकी है।" : ". Postage to be confirmed.")
+        : "",
+    (hi ? "बुकिंग नंबर " : "Booking reference ") + r.reference,
+    ["dispatched", "delivered"].includes(r.status) ? r.tracking : "",
     "https://rgagro.me" + (hi ? "/hi" : "") + "/book?track=1",
   ]
     .filter(Boolean)
@@ -79,6 +85,9 @@ function BookingRow({ row: r }: { row: Booking }) {
           Delivery {rupees(r.freight_paise ?? 0)} · Total {rupees(total)}
         </p>
       )}
+      {total === null && r.price_paise !== null && r.status === "requested" && (
+        <p className="font-semibold">Grain {rupees(r.price_paise * r.packs)} · Check India Post charges</p>
+      )}
       <details>
         <summary className="text-link cursor-pointer py-2">Manage booking</summary>
         <Editor operation="booking" id={r.id} revision={r.revision} label="Save booking">
@@ -93,6 +102,9 @@ function BookingRow({ row: r }: { row: Booking }) {
                 ))}
               </select>
             </label>
+            {r.status === "requested" && total === null && r.price_paise !== null && (
+              <ConfirmPostage subtotal={r.price_paise * r.packs} pin={r.pin} />
+            )}
             {r.status === "requested" && (
               <label className="sm:col-span-3">
                 <input type="checkbox" name="agreed" /> I checked stock, packing and delivery, and
@@ -160,8 +172,9 @@ export default async function Bookings({
     <div className="container-page section">
       <h1 className="type-h1">Harvest bookings</h1>
       <p className="my-5 max-w-3xl">
-        Both pack sizes draw from the same stock for each crop. A blank price or delivery
-        charge keeps that size closed. Confirming a booking deducts its weight. Cancelling
+        Both sizes share one stock balance. Set a price and choose either India Post estimates
+        or a flat delivery charge. Leaving both delivery options empty closes that size.
+        Confirming a booking deducts its weight. Cancelling
         before dispatch restores it. Click the customer’s email to send an update.
         Confirm only after agreement. No payment is collected here.
       </p>
@@ -211,7 +224,7 @@ export default async function Bookings({
                     <summary className="text-link cursor-pointer">
                       {weight(p.grams)} · up to {p.stock} packs ·{" "}
                       {p.price_paise === null ? "Price pending" : rupees(p.price_paise)}
-                      {p.freight_paise === null ? " · Delivery pending" : ""}
+                      {p.review_postage ? " · India Post" : p.freight_paise === null ? " · Delivery pending" : " · Delivery " + rupees(p.freight_paise)}
                     </summary>
                     <Editor
                       operation="retail-pack"
@@ -233,7 +246,11 @@ export default async function Bookings({
                           />
                         </label>
                         <label>
-                          Delivery per booking (₹)
+                          <input type="checkbox" name="reviewPostage" defaultChecked={p.review_postage} />{" "}
+                          Show India Post estimates and confirm postage with the buyer
+                        </label>
+                        <label>
+                          Flat delivery per booking (₹) · leave blank for India Post
                           <input
                             className="field-input"
                             name="freight"

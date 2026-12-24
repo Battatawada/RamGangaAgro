@@ -157,7 +157,7 @@ try {
   record("nav-omits-cart", !homeHtml.includes('href="/cart"'));
   record("nav-omits-account", !homeHtml.includes('href="/account"'));
   record("nav-omits-sign-in", !homeHtml.includes('href="/sign-in"'));
-  record("home-not-for-sale", homeHtml.includes("It is not for sale."));
+  record("home-rice-booking", homeHtml.includes("Book Raktshali rice"));
   record("home-no-rupee", !homeHtml.includes("₹"));
 
   const sitemap = await page.goto(`${base}/sitemap.xml`, { waitUntil: "domcontentloaded" });

@@ -55,13 +55,15 @@ export const packUpdate = z
     grams: z.enum(["500", "1000"]).transform(Number),
     price: amount,
     freight: amount,
+    reviewPostage: z.literal("on").optional(),
   })
-  .refine((d) => d.price !== 0);
+  .refine((d) => d.price !== 0 && (!d.reviewPostage || d.freight === null));
 export const bookingUpdate = z.object({
   status: z.enum(Object.keys(stages) as [Stage, ...Stage[]]),
   note: z.string().trim().max(1500),
   tracking: z.string().trim().max(120),
   agreed: z.literal("on").optional(),
+  postage: amount.optional(),
 });
 export function updateProblem(previous: Stage, data: z.infer<typeof bookingUpdate>) {
   if (previous !== data.status && !nextStages[previous].includes(data.status))

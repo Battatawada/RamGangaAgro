@@ -22,7 +22,7 @@ export async function Crop({ wheat = false }: { wheat?: boolean }) {
         {season && <p className="mt-4">कटाई · {season}</p>}
         <p className="type-deck mt-5 text-ink-muted">{wheat ? "हम अपनी रोज़ की रोटी के लिए मामोनी में गेहूँ उगाते हैं।" : "हम मामोनी में रक्तशाली धान उगाते हैं। पैकेट का भाव और बुकिंग की जानकारी यहाँ देखें।"}</p>
         <div className="mt-7 flex flex-wrap items-center gap-5">
-          <Link className="btn btn-primary" href={"/hi/book?crop="+slug}>पैकेट और भाव देखें</Link>
+          <Link className="btn btn-primary" href={"/hi/book?crop="+slug}>{wheat ? "पैकेट और भाव देखें" : "चावल बुक करें"}</Link>
           <Link className="text-link" href={"/hi/wholesale?crop="+slug+"#quote"}>थोक का भाव पूछें</Link>
           <Link className="text-link" href="/hi/follow">फ़सल की ख़बर</Link>
         </div>
@@ -44,9 +44,9 @@ export async function Crop({ wheat = false }: { wheat?: boolean }) {
           {article && <p className="mt-8">डायरी से · <Link className="text-link" href={"/hi/journal/"+article.slug}>{article.title}</Link></p>}
         </div>
         <aside>
-          <h2 className="type-h3">{wheat ? "गेहूँ कब मिलेगा?" : "नया चावल कब मिलेगा?"}</h2>
-          <p className="mt-4">{wheat ? "अभी गेहूँ मिल सकता है या नहीं, यह जानने के लिए हमसे पूछें। नई फ़सल की ख़बर हम ईमेल से भी भेजते हैं।" : "अपना ईमेल पता छोड़ दें। नई फ़सल का चावल उपलब्ध होने पर हम आपको ख़बर देंगे।"}</p>
-          <Link className="text-link my-5 inline-block" href="/hi/follow">ईमेल से ख़बर पाएँ</Link>
+          <h2 className="type-h3">{wheat ? "गेहूँ कब मिलेगा?" : "घर के लिए चावल"}</h2>
+          <p className="mt-4">{wheat ? "अभी गेहूँ मिल सकता है या नहीं, यह जानने के लिए हमसे पूछें। नई फ़सल की ख़बर हम ईमेल से भी भेजते हैं।" : "500 ग्राम या 1 किलो का पैकेट चुनें। हम डाक खर्च जाँचकर आपको कुल रकम बताएँगे। आपकी सहमति के बाद ही बुकिंग पक्की होगी।"}</p>
+          <Link className="text-link my-5 inline-block" href={wheat ? "/hi/follow" : "/hi/book?crop=raktshali-rice"}>{wheat ? "ईमेल से ख़बर पाएँ" : "चावल का पैकेट चुनें"}</Link>
           <h3 className="type-h3 mt-6">और जानें</h3>
           <More paths={[wheat ? "/grow/raktshali-rice" : "/grow/wheat","/grow","/our-farm"]} />
         </aside>

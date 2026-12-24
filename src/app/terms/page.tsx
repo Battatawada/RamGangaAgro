@@ -42,13 +42,12 @@ export default async function TermsPage() {
             <h2 className="type-h2">What this site is</h2>
             <p className="mt-4 text-ink-muted">
               Ram Ganga Naturals publishes information about its farm at Mamoni,
-              Baran district, Rajasthan. Nothing on rgagro.me is an offer to
-              sell grain online today. Enquiries and waitlist signups are not
+              Baran district, Rajasthan. You can request a household booking for available packs. Enquiries and waitlist signups are not
               orders.
             </p>
 
             <h2 className="type-h2 mt-10">Household bookings</h2>
-            <p className="mt-4 text-ink-muted">When bookings open, review the pack price, delivery charge and total before submitting. A reference acknowledges your request. We reserve grain only after confirming stock and delivery with you. To request a change or cancellation, contact us with your reference before dispatch. No online payment is taken.</p>
+            <p className="mt-4 text-ink-muted">Review the grain subtotal before submitting. Where postage is estimated, we check the packed parcel and destination, then ask you to agree to the final amount including delivery and any applicable taxes. Your reference acknowledges the request. We reserve grain only after you and the farm confirm the total and availability. To request a change or cancellation, contact us with your reference before dispatch. No online payment is taken.</p>
             <h2 className="type-h2 mt-10">Enquiries and availability</h2>
             <p className="mt-4 text-ink-muted">
               Use the{" "}

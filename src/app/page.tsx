@@ -20,7 +20,6 @@ export default async function HomePage() {
     const update = wheat ? farm.wheatStatus : farm.riceStatus;
     return {
       ...crop,
-      name: wheat || update || hasRicePhoto ? crop.name : "Raktshali, still in the field.",
       summary: update || (!wheat && hasRicePhoto ? "Look closely at the copper, honey and pale green grains in our photographs." : wheat ? "We grow wheat for the flour that goes into an everyday roti." : crop.summary),
       status: update ? null : crop.status,
     };

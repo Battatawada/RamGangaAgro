@@ -59,7 +59,7 @@ describe("public page SEO", () => {
     }
     expect(text).toContain("raktshali");
     expect(text).toContain("natural farming");
-    expect(cropDescription("raktshali-rice", "fallback")).toContain("not for sale");
+    expect(cropDescription("raktshali-rice", "fallback")).toContain("500 g and 1 kg packs");
     expect(cropDescription("wheat", "fallback")).not.toContain("not for sale");
     expect(cropDescription("wheat", "fallback").toLowerCase()).not.toContain("for sale");
 

@@ -44,6 +44,7 @@ export function bookingTotal(row: Receipt) {
 
 export type Pack = {
   crop: Grain;
+  review_postage?: boolean;
   grams: number;
   price_paise: number | null;
   freight_paise: number | null;
@@ -54,5 +55,25 @@ export function weight(grams: number, hi = false) {
   return grams === 500 ? (hi ? "500 ग्राम" : "500 g") : hi ? "1 किलो" : "1 kg";
 }
 export function ready(p: Pack) {
-  return p.price_paise !== null && p.freight_paise !== null && p.stock > 0;
+  return p.price_paise !== null && (p.freight_paise !== null || p.review_postage === true) && p.stock > 0;
+}
+
+// India Post Parcel (Retail), effective 1 August 2026. Rupees before GST.
+// https://www.indiapost.gov.in/mail%26Parcel/mailproducts/domesticservices/indiapostparcel
+// Columns are local, within state, zone/metro, other states.
+const rates = [
+  [500, 28, 65, 70, 72],
+  [1000, 48, 91, 106, 114],
+  [1500, 60, 117, 142, 171],
+  [2000, 87, 160, 198, 239],
+  [3000, 116, 219, 277, 337],
+  [4000, 145, 268, 344, 420],
+  [5000, 174, 324, 420, 515],
+];
+
+export function parcelRates(billableGrams: number) {
+  const slab = rates.find(([limit]) => billableGrams <= limit);
+  const extra = Math.max(0, Math.ceil((billableGrams - 5000) / 1000));
+  const [, local, state, zone, other] = slab ?? rates[rates.length - 1];
+  return [local + extra * 30, state + extra * 50, zone + extra * 70, other + extra * 90];
 }

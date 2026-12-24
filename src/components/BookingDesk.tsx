@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 import {
   bookingTotal,
   grains,
+  parcelRates,
   ready,
   rupees,
   stages,
@@ -37,6 +38,27 @@ const errors = {
   ],
 };
 type Props = { hi: boolean; tracking: boolean; initial: Grain; packs: Pack[]; photos: Photo[] };
+
+function PostageEstimate({ grams, hi }: { grams: number; hi: boolean }) {
+  const [local, state, zone, other] = parcelRates(grams + 500);
+  return (
+    <div className="rounded-lg bg-green-soft p-4 text-sm">
+      <p className="font-semibold">{hi ? "इंडिया पोस्ट से डिलीवरी का अनुमान" : "Estimated India Post postage"}</p>
+      <p className="mt-1">
+        {hi ? `स्थानीय ₹${local} · राजस्थान में अन्य जगह ₹${state} · दूसरे राज्य ₹${zone}–₹${other}`
+          : `Local ₹${local} · Elsewhere in Rajasthan ₹${state} · Other states ₹${zone}–₹${other}`}
+      </p>
+      <p className="mt-2 text-ink-muted">
+        {hi ? "जीएसटी अलग से। अनुमान में 500 ग्राम तक की पैकिंग शामिल है। पिन कोड और पार्सल का वज़न व आकार जाँचकर हम आपको कुल रकम बताएँगे। आपकी सहमति के बाद ही बुकिंग पक्की होगी।"
+          : "GST extra. Assumes up to 500 g of packaging. We’ll check your PIN code, parcel weight and dimensions, then ask you to approve the final total before we confirm."}
+      </p>
+      <a className="text-link mt-2 inline-block" href="https://www.indiapost.gov.in/calculate-postage" target="_blank" rel="noopener noreferrer">
+        {hi ? "पिन कोड 325217 से डाक खर्च जाँचें" : "Check postage from PIN 325217"}
+      </a>
+    </div>
+  );
+}
+
 export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
   const [crop, setCrop] = useState(initial);
   const [size, setSize] = useState(1000);
@@ -61,11 +83,23 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
   ).flatMap((slot) => photos.filter((p) => p.slot === slot));
   const selected = packs.find((p) => p.crop === crop && p.grams === size);
   const open = selected && ready(selected);
-  const total = row
-    ? bookingTotal(row)
-    : open
-      ? count * selected.price_paise! + selected.freight_paise!
-      : null;
+  const subtotal = count * (selected?.price_paise ?? 0);
+  const total = row ? bookingTotal(row) : open && selected.freight_paise !== null
+    ? subtotal + selected.freight_paise : null;
+  const priceSummary = open && !row && (
+    <div aria-live="polite" className="grid gap-3 tabular-nums">
+      <div className="flex items-baseline justify-between gap-3">
+        <span>{t("Grain subtotal", "अनाज की कीमत")} · {count * size / 1000} {hi ? "किलो" : "kg"}</span>
+        <strong>{rupees(subtotal)}</strong>
+      </div>
+      {selected.review_postage ? <PostageEstimate grams={count * size} hi={hi} /> : (
+        <>
+          <p>{t("Delivery", "डिलीवरी")} · {rupees(selected.freight_paise!)}</p>
+          <strong>{t("Total", "कुल रकम")} · {rupees(total!)}</strong>
+        </>
+      )}
+    </div>
+  );
   const quantity = t("Packs", "पैकेट");
   const title = row
     ? stages[row.status][lang]
@@ -199,8 +233,15 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
             </div>
             {total !== null && (
               <p>
+                {t("Delivery", "डिलीवरी")} · {rupees(row.freight_paise!)}<br />
                 {t("Total including delivery", "डिलीवरी सहित कुल रकम")} · {rupees(total)}
               </p>
+            )}
+            {total === null && row.price_paise !== null && row.status === "requested" && (
+              <>
+                <strong>{t("Grain subtotal", "अनाज की कीमत")} · {rupees(row.price_paise * row.packs)}</strong>
+                <PostageEstimate grams={row.grams * row.packs} hi={hi} />
+              </>
             )}
             {row.tracking && (
               <p className="break-words">
@@ -218,11 +259,14 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
             {result && "emailed" in result && result.emailed === false && (
               <p>
                 {t(
-                  "We couldn’t send a receipt. Your request is saved.",
-                  "ईमेल नहीं भेज पाए। आपका अनुरोध दर्ज हो गया है।",
+                  "Your request is saved. No email was sent. Save this reference to track it.",
+                  "अनुरोध दर्ज हो गया है। ईमेल नहीं भेजा गया है। बुकिंग की स्थिति देखने के लिए यह नंबर सँभाल लें।",
                 )}
               </p>
             )}
+            <button type="button" className="btn btn-primary print:hidden" onClick={() => window.print()}>
+              {t("Print or save as PDF", "प्रिंट करें या पीडीएफ़ सेव करें")}
+            </button>
             <button
               type="button"
               className="btn btn-quiet"
@@ -324,12 +368,11 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
                     ))}
                   </select>
                 </div>
-                <p>
-                  {t("Delivery", "डिलीवरी")} · {rupees(selected.freight_paise!)}
-                </p>
+                {priceSummary}
                 <button className="btn btn-primary" onClick={() => go(1)}>
-                  {t("Continue", "आगे बढ़ें")} · {rupees(total!)}
+                  {t("Enter delivery details", "डिलीवरी का पता भरें")}
                 </button>
+                <p className="text-center text-sm">{t("No payment now", "अभी भुगतान नहीं करना है")}</p>
               </div>
             ) : (
               <section className="mt-6 rounded-lg bg-green-soft p-5" aria-live="polite">
@@ -373,7 +416,7 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
                 type="tel"
                 autoComplete="tel"
                 required
-                pattern="(\+91 ?)?[6-9][0-9]{9}"
+                pattern={String.raw`(\+91[ \-]?)?[6-9]([ \-]?[0-9]){9}`}
                 placeholder="9876543210"
                 defaultValue={details.phone}
                 className="field-input"
@@ -410,15 +453,9 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
         ) : (
           <form key="review" className="mt-5 grid gap-4" onSubmit={submit}>
             <p>
-              {grains[crop][lang]} · {count} × {weight(size, hi)} ·{" "}
-              {rupees(count * selected!.price_paise!)}
+              {grains[crop][lang]} · {count} × {weight(size, hi)}
             </p>
-            <p>
-              {t("Delivery", "डिलीवरी")} · {rupees(selected!.freight_paise!)}
-            </p>
-            <strong>
-              {t("Total", "कुल रकम")} · {rupees(total!)}
-            </strong>
+            {priceSummary}
             <p className="whitespace-pre-line break-words">
               {[details.name, details.address, details.pin, details.phone, details.email].join(
                 "\n",

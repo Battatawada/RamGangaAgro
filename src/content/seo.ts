@@ -22,7 +22,7 @@ export const publicPageSeo = [
   {
     path: "/",
     title: "Ram Ganga Naturals — Raktshali rice and wheat in Baran, Rajasthan",
-    description: `Ram Ganga Naturals grows Raktshali (Rakthashali) rice and wheat at ${farmLocation}. The farm practices natural farming. Nothing on this site is for sale yet.`,
+    description: `Ram Ganga Naturals grows Raktshali (Rakthashali) rice and wheat at ${farmLocation}. The farm practices natural farming. Check rice pack sizes and request a booking.`,
     absoluteTitle: true,
   },
   {
@@ -48,7 +48,7 @@ export const publicPageSeo = [
   {
     path: "/grow",
     title: "What we grow at Mamoni, Baran | Ram Ganga Naturals",
-    description: `Raktshali (Rakthashali) rice and wheat grown at ${farmLocation} by Ram Ganga Naturals. A name here is a crop in the field, not a product for sale.`,
+    description: `Raktshali (Rakthashali) rice and wheat grown at ${farmLocation} by Ram Ganga Naturals. See the grain and check household pack availability.`,
   },
   {
     path: "/journal",
@@ -81,7 +81,7 @@ export const publicPageSeo = [
     path: "/terms",
     title: "Terms | Ram Ganga Naturals",
     description:
-      "Terms for using the Ram Ganga Naturals website. The site describes the farm at Mamoni, Baran. Nothing here is offered for sale.",
+      "Terms for using the Ram Ganga Naturals website. The site describes the farm at Mamoni, Baran. Learn how we confirm bookings and delivery.",
   },
   {
     path: "/book",
@@ -215,7 +215,7 @@ export function indexablePaths(): string[] {
 /** Descriptions stay inside what the crop page is allowed to say. */
 export function cropDescription(slug: string, summary: string): string {
   if (slug === "raktshali-rice") {
-    return `Raktshali (Rakthashali, Raktashali) from ${farmLocation}, grown by Ram Ganga Naturals. It is currently growing in the field. It is not for sale.`;
+    return `Raktshali (Rakthashali, Raktashali) from ${farmLocation}, grown by Ram Ganga Naturals. Check availability for 500 g and 1 kg packs and request a booking.`;
   }
   if (slug === "wheat") {
     return `Farm-grown wheat from ${farmLocation} at Ram Ganga Naturals. Contact the farm about the next harvest.`;

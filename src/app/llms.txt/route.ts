@@ -64,7 +64,7 @@ export async function GET() {
     `${site.name} is a working farm at ${farmLocation}. The canonical site is ${site.url}.`,
     "",
     "The farm grows Raktshali (Rakthashali) rice and wheat and practices natural farming.",
-    "A named crop is in the field, not necessarily for sale. Nothing on this site is offered for sale yet.",
+    "Check https://rgagro.me/book for household bookings. The farm confirms stock and delivery before accepting requests. No online payment is taken.",
     "Farm size, founding year, and certification claims are not published unless a page states them.",
     ...contactFacts(business),
     "",

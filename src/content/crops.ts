@@ -74,8 +74,8 @@ export const crops: Crop[] = [
   {
     slug: "raktshali-rice",
     name: "Raktshali rice",
-    summary: "Grown at Ram Ganga Naturals. It is not for sale.",
-    status: "currently_growing",
+    summary: "Our Raktshali rice comes from Mamoni. Choose a 500 g or 1 kg pack.",
+    status: null,
     purchasable: false,
     pricePaise: null,
     productSlug: null,
@@ -101,9 +101,9 @@ export const crops: Crop[] = [
     updates: [],
     observations: null,
     availability: {
-      title: "Harvest notes, when the grain is ready.",
+      title: "Booking rice for home",
       paragraphs: [
-        "This rice is not available to buy. If you want to hear when that changes, follow the farm.",
+        "Choose a pack size and tell us where to send it. We’ll check stock and confirm the delivery cost with you before setting your rice aside.",
       ],
     },
     laterNote: null,
