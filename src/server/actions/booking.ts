@@ -6,7 +6,8 @@ import { getRateLimiter } from "../rate-limit";
 import { bucketsFor } from "../rate-limit-policy";
 import { getDb } from "../db";
 import { contentEnabled } from "../farm-content";
-import { createBooking, publicColumns, sendReceipt } from "../bookings";
+import { createBooking, publicColumns } from "../bookings";
+import { deliverBookingMail } from "../booking-mail";
 import { findBooking, newBooking } from "../booking-rules";
 import type { Receipt } from "@/content/bookings";
 
@@ -40,10 +41,8 @@ export async function bookingAction(
     const result = await createBooking(parsed.data);
     if (!result.receipt) return { error: result.closed ? "closed" : "failed" };
     if (!result.created) return { receipt: result.receipt };
-    const mail = await sendReceipt(parsed.data, result.receipt.reference).catch(() => ({
-      sent: false,
-    }));
-    return { receipt: result.receipt, emailed: mail.sent };
+    const mail = await deliverBookingMail({ reference: result.receipt.reference });
+    return { receipt: result.receipt, emailed: mail.customer };
   } catch {
     return { error: "failed" };
   }

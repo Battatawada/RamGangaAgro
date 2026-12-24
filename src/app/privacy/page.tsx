@@ -119,6 +119,11 @@ export default async function PrivacyPage() {
             </ul>
 
             <h2 className="type-h2 mt-10">Email we send</h2>
+            <p className="mt-4 text-ink-muted">
+              We use Brevo to email you a booking receipt and updates when the status changes.
+              Our team receives separate alerts with a booking reference. Booking does not
+              subscribe you to harvest news.
+            </p>
             {transactionalEmail ? (
               <p className="mt-4 text-ink-muted">
                 After a contact or wholesale enquiry we request an automatic

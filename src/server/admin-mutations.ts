@@ -21,7 +21,8 @@ function requireChange(rows: unknown[]) {
     );
 }
 
-export async function mutate(tx: Tx, form: FormData, action: string) {
+export async function mutate(tx: Tx, form: FormData, action: string,
+  onBookingMail?: (target: { id: string; revision: number }) => void) {
   const id = form.get("id");
   const revision = z.coerce
     .number()
@@ -132,6 +133,12 @@ export async function mutate(tx: Tx, form: FormData, action: string) {
     return crop;
   }
   const uuid = z.uuid().parse(id);
+  if (action === "retry-booking-mail") {
+    requireChange(await tx.execute(sql`select id from harvest_bookings where id=${uuid}
+      and revision=${revision} and mail_pending and (mail_until is null or mail_until < now())`));
+    onBookingMail?.({ id: uuid, revision });
+    return uuid;
+  }
   if (action === "booking") {
     const parsed = bookingUpdate.safeParse(Object.fromEntries(form));
     if (!parsed.success) throw new InputError("Check the price, freight, status and notes.");
@@ -154,9 +161,12 @@ export async function mutate(tx: Tx, form: FormData, action: string) {
         where crop=${before.crop} and stock_grams+${grams}>=0 returning crop`);
       if(!changed.length) throw new InputError("Insufficient grain. Check shared stock before confirming.");
     }
+    const changedStage = before.status !== v.status;
     requireChange(await tx.execute(sql`update harvest_bookings set status=${v.status},
+      ${changedStage ? sql`mail_pending=true,mail_sent='{}'::jsonb,mail_until=null,` : sql``}
       tracking=${v.tracking},note=${v.note},freight_paise=${freight},
       revision=revision+1,updated_at=now() where id=${uuid} and revision=${revision} returning id`));
+    if (changedStage) onBookingMail?.({ id: uuid, revision: revision + 1 });
     return uuid;
   }
   if (action === "delete-booking") {

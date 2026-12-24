@@ -5,6 +5,7 @@ type SendInput = {
   to: string;
   subject: string;
   text: string;
+  html?: string;
 };
 
 export type SendResult =
@@ -17,16 +18,19 @@ const BREVO_SEND_URL = "https://api.brevo.com/v3/smtp/email";
  * Transactional mail via Brevo when BREVO_API_KEY and TRANSACTIONAL_FROM_EMAIL
  * are set. Otherwise the send is skipped so forms still work in development.
  */
-export async function sendTransactionalEmail(input: SendInput): Promise<SendResult> {
-  const apiKey = process.env.BREVO_API_KEY?.trim();
-  const fromRaw = process.env.TRANSACTIONAL_FROM_EMAIL?.trim();
+export async function sendTransactionalEmail(
+  input: SendInput,
+  config?: { key: string; from: string },
+): Promise<SendResult> {
+  const apiKey = (config ? config.key : process.env.BREVO_API_KEY)?.trim();
+  const fromRaw = (config?.from ?? process.env.TRANSACTIONAL_FROM_EMAIL)?.trim();
   const sender = fromRaw ? parseTransactionalSender(fromRaw) : null;
 
   if (!apiKey || !sender) {
     return { sent: false, reason: "not_configured" };
   }
 
-  const replyRaw = process.env.TRANSACTIONAL_REPLY_TO?.trim();
+  const replyRaw = (config?.from ?? process.env.TRANSACTIONAL_REPLY_TO)?.trim();
   const replyTo = replyRaw ? parseTransactionalSender(replyRaw) : null;
 
   const body: Record<string, unknown> = {
@@ -34,6 +38,7 @@ export async function sendTransactionalEmail(input: SendInput): Promise<SendResu
     to: [{ email: input.to.trim() }],
     subject: input.subject,
     textContent: input.text,
+    htmlContent: input.html,
   };
 
   if (replyTo) {

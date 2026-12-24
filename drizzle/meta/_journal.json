@@ -78,6 +78,13 @@
       "when": 1798156800005,
       "tag": "0010_postage_review",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798156800006,
+      "tag": "0011_booking_mail",
+      "breakpoints": true
     }
   ]
 }

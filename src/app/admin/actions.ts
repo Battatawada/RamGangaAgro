@@ -9,6 +9,7 @@ import { adminActor } from "@/server/admin-access";
 import { getDb } from "@/server/db";
 import { auditLog } from "@/server/db/schema";
 import { InputError, mutate } from "@/server/admin-mutations";
+import { deliverBookingMail } from "@/server/booking-mail";
 
 export async function saveAdmin(form: FormData) {
   const actor = await adminActor();
@@ -17,9 +18,10 @@ export async function saveAdmin(form: FormData) {
     return reverificationError("strict");
   const action = String(form.get("operation"));
   let job: Job | undefined;
+  let mailTarget: { id: string; revision: number } | undefined;
   try {
     job = await getDb().transaction(async (tx) => {
-      const targetId = action === "hindi" ? String(form.get("id")) : await mutate(tx, form, action);
+      const targetId = action === "hindi" ? String(form.get("id")) : await mutate(tx, form, action, target => { mailTarget = target; });
       const change = await queueHindi(tx, action, targetId, form);
       await tx.insert(auditLog).values({
         action: action === "hindi" ? "admin.hindi." + form.get("intent") : "admin." + action,
@@ -47,6 +49,7 @@ export async function saveAdmin(form: FormData) {
       });
     });
   }
+  const mail = mailTarget ? await deliverBookingMail(mailTarget) : undefined;
   revalidatePath("/", "layout");
-  return { saved: true, hindi: job?.review.phase, target: job ? job.kind + "-" + job.id : undefined };
+  return { saved: true, mail: mail?.complete, hindi: job?.review.phase, target: job ? job.kind + "-" + job.id : undefined };
 }

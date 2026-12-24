@@ -22,7 +22,7 @@ Weigh and measure the sealed parcel. [Check postage](https://www.indiapost.gov.i
 - **Requested**. A customer receives a reference on screen. They can [check progress](https://rgagro.me/book?track=1) with that reference and their email. No stock is reserved at this point. Check the queue daily even when mail works.
 - **Confirmed**. Verify the address, route, stock, packing, dispatch date and total with the customer. Record agreement before saving. The system deducts the packs when confirmation succeeds. It refuses a confirmation if another booking consumed the stock first.
 - **Packed**. Check the lot and packet count. Record lot, packing date and operator in private notes. Keep payment credentials out of notes.
-- **Dispatched**. Add the courier and tracking number. The customer can see this field on the tracking page after dispatch. Use the customer email link to prepare a progress update. Review and send it manually.
+- **Dispatched**. Add the courier and tracking number. The customer can see this field on the tracking page after dispatch. Include only public shipment information. The dispatch email includes this field.
 - **Delivered**. Check delivery with the carrier or customer, record exceptions and close the booking. Retain the records needed to handle returns and accounts.
 - **Cancelled**. For a verified cancellation before dispatch, cancel the request. Previously confirmed or packed stock returns to inventory. If those packs are damaged, adjust inventory before reopening. After dispatch, handle a delivery problem or return manually and document it.
 
@@ -32,6 +32,12 @@ Use the crop pause control during shortages. Existing references remain usable. 
 
 Route shops, distributors, mills and institutional kitchens to [Wholesale](https://rgagro.me/wholesale). GSTIN is optional under the current policy. A small trial enquiry is welcome. Review quantity, destination, sample request, packing and schedule in [Enquiries](https://rgagro.me/admin/enquiries). Set In progress, assign an owner in the notes, confirm availability and send a written quote with its validity, freight, taxes, dispatch window and payment terms. Mark Replied, then archive when closed. Keep bulk pricing separate from retail.
 
-## Mail and exceptions
+## Booking mail
+
+Set BOOKING_BREVO_API_KEY as a server secret and WHOLESALE_ALERT_EMAILS as the approved comma-separated team list. Each request or change of stage sends one receipt or update in the buyer’s language and a separate alert to each team inbox. Replies go to wholesale@rgagro.me. No mailing list is created. Changes to notes alone are silent.
+
+Check pending mail in Bookings before advancing a stage. Review Brevo events first if a request was interrupted. Retry pending emails skips recorded acceptances for the current stage. A timeout can leave acceptance uncertain. Moving to another stage replaces any unsent update with the latest status. Acceptance does not guarantee inbox delivery.
+
+## Enquiry mail and exceptions
 
 A failed email does not undo a saved request. Configure the verified Brevo sender, reply address and production API key after approval. The four internal recipients are supplied through WHOLESALE_ALERT_EMAILS. Messages are addressed individually. Check the first authorised delivery in Brevo, including any production network restrictions. Review missed requests manually in Enquiries. There is no automatic resend or automatic trader outreach.

@@ -25,6 +25,7 @@ type Booking = Receipt & {
   revision: number;
   note: string;
   created: string;
+  mail_pending: boolean;
 };
 
 function BookingRow({ row: r }: { row: Booking }) {
@@ -87,6 +88,12 @@ function BookingRow({ row: r }: { row: Booking }) {
       )}
       {total === null && r.price_paise !== null && r.status === "requested" && (
         <p className="font-semibold">Grain {rupees(r.price_paise * r.packs)} · Check India Post charges</p>
+      )}
+      {r.mail_pending && (
+        <div className="my-4">
+          <p>Emails pending for this stage. Check delivery before advancing. If a send was interrupted, wait one minute before retrying.</p>
+          <Editor operation="retry-booking-mail" id={r.id} revision={r.revision} label="Retry pending emails" />
+        </div>
       )}
       <details>
         <summary className="text-link cursor-pointer py-2">Manage booking</summary>
@@ -175,7 +182,8 @@ export default async function Bookings({
         Both sizes share one stock balance. Set a price and choose either India Post estimates
         or a flat delivery charge. Leaving both delivery options empty closes that size.
         Confirming a booking deducts its weight. Cancelling
-        before dispatch restores it. Click the customer’s email to send an update.
+        before dispatch restores it. New requests and stage changes email the customer
+        and farm team automatically. Editing notes alone sends nothing.
         Confirm only after agreement. No payment is collected here.
       </p>
       <div className="grid items-start gap-10 lg:grid-cols-[1fr_2fr]">
