@@ -12,15 +12,15 @@ export default async function Contact() {
       <h1 className="type-h1">हमसे संपर्क करें</h1>
       <div className="mt-6 grid gap-12 lg:grid-cols-2">
         <div>
-          <p>रक्तशाली चावल, गेहूँ या थोक ख़रीद के बारे में हमें लिखें। अपने सवाल के साथ वह ईमेल पता दें जहाँ हम जवाब भेज सकें।</p>
+          <p>हमारी खेती, रक्तशाली चावल या गेहूँ के बारे में कुछ पूछना हो तो हमें लिखें। थोक का भाव जानने के लिए नीचे दिए गए नंबर पर भी बात कर सकते हैं।</p>
           <Reach business={business} />
           <ContactForm hindi />
         </div>
         <aside className="space-y-5">
-          <h2 className="type-h3">इसके बाद क्या होगा?</h2>
-          <p>हम आपका संदेश पढ़कर जहाँ संभव हो ईमेल से जवाब देंगे।</p>
+          <h2 className="type-h3">जवाब कहाँ मिलेगा?</h2>
+          <p>जहाँ तक हो सकेगा, हम उसी ईमेल पते पर जवाब देंगे जो आपने फ़ॉर्म में लिखा है।</p>
           <h2 className="type-h3">फ़सल की ख़बर</h2>
-          <p>सिर्फ़ कटाई के समय ईमेल चाहिए? <Link className="text-link" href="/hi/follow">सूची में शामिल हों।</Link></p>
+          <p>नई फ़सल आने पर हम आपको एक ईमेल भेज सकते हैं। <Link className="text-link" href="/hi/follow">फ़सल की ख़बर पाएँ।</Link></p>
           <h2 className="type-h3">पता</h2>
           <p>मामोनी, तहसील शाहबाद, ज़िला बारां, राजस्थान</p>
           <More paths={["/follow","/grow","/wholesale"]} />

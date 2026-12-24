@@ -22,9 +22,9 @@ export function WholesaleForm({ hindi = false, minimum, gstRequired, product = "
   if (state?.ok) {
     return (
       <div role="status" className="surface p-8">
-        <p className="type-h3">{hindi ? "आपकी पूछताछ मिल गई है।" : "Enquiry received."}</p>
+        <p className="type-h3">{hindi ? "आपका संदेश हमें मिल गया है।" : "Enquiry received."}</p>
         <p className="mt-4 text-ink-muted">
-          {hindi ? "उपलब्धता और शर्तों की जानकारी हम आपको ईमेल से दे सकते हैं।" : "The farm can reply to your email with availability and terms."}
+          {hindi ? "अनाज कब मिल सकता है और किन शर्तों पर, इसकी जानकारी हम आपके ईमेल पते पर भेज सकते हैं।" : "The farm can reply to your email with availability and terms."}
         </p>
       </div>
     );
@@ -34,16 +34,16 @@ export function WholesaleForm({ hindi = false, minimum, gstRequired, product = "
   if (hindi) {
     const hints: Record<string, string> = {
       name: "अपना नाम लिखें।", phone: "सही फ़ोन नंबर दें।", email: "सही ईमेल पता दें।",
-      company: "फ़र्म का नाम लिखें।", product: "फ़सल चुनें।", gstin: "सही जीएसटीआईएन लिखें।",
+      company: "अपनी दुकान या फ़र्म का नाम लिखें।", product: "चावल या गेहूँ चुनें।", gstin: "अपना जीएसटी नंबर जाँचकर दोबारा लिखें।",
       quantityKg: "मात्रा पूरे किलो में लिखें। न्यूनतम मात्रा " + minimum + " किलो है।",
-      destination: "शहर, राज्य और पिन कोड दें।", requirements: "अपनी ज़रूरत 800 अक्षरों तक लिखें।",
+      destination: "शहर, राज्य और पिन कोड दें।", requirements: "अपनी बात 800 अक्षरों में लिखें।",
     };
     for (const key of Object.keys(errors)) errors[key] = hints[key] ?? "यह जानकारी जाँचें।";
   }
 
   return (
     <form {...(hindi ? hindiValidation : {})} action={formAction} className="quote-fields grid gap-5">
-      <h3 className="type-h3">{hindi ? "खरीदार की जानकारी" : "Buyer details"}</h3>
+      <h3 className="type-h3">{hindi ? "आपकी जानकारी" : "Buyer details"}</h3>
       <FieldBlock label={hindi ? "आपका नाम" : "Your name"} error={errors.name} id="wholesale-name">
         <input
           ref={nameRef}
@@ -63,15 +63,15 @@ export function WholesaleForm({ hindi = false, minimum, gstRequired, product = "
         <input id="wholesale-phone" name="phone" type="tel" required className="field-input" />
       </FieldBlock>
 
-      <FieldBlock label={hindi ? "फ़र्म का नाम" : "Company"} error={errors.company} id="wholesale-company">
+      <FieldBlock label={hindi ? "दुकान या फ़र्म का नाम" : "Company"} error={errors.company} id="wholesale-company">
         <input id="wholesale-company" name="company" required className="field-input" />
       </FieldBlock>
 
-      <h3 className="type-h3 mt-3">{hindi ? "अनाज और डिलीवरी" : "Grain and delivery"}</h3>
-      <FieldBlock label={hindi ? "फ़सल" : "Product"} error={errors.product} id="wholesale-product">
+      <h3 className="type-h3 mt-3">{hindi ? "आपको क्या चाहिए?" : "Grain and delivery"}</h3>
+      <FieldBlock label={hindi ? "अनाज" : "Product"} error={errors.product} id="wholesale-product">
         <select id="wholesale-product" name="product" required className="field-input" defaultValue={product}>
           <option value="" disabled>
-            {hindi ? "चुनें" : "Choose"}
+            {hindi ? "चावल या गेहूँ चुनें" : "Choose"}
           </option>
           <option value="raktshali-rice">{hindi ? "रक्तशाली चावल" : "Raktshali rice"}</option>
           <option value="wheat">{hindi ? "गेहूँ" : "Wheat"}</option>
@@ -90,23 +90,23 @@ export function WholesaleForm({ hindi = false, minimum, gstRequired, product = "
         />
       </FieldBlock>
 
-      <FieldBlock label={hindi ? "डिलीवरी का शहर, राज्य और पिन कोड" : "Delivery town, state and PIN code"} error={errors.destination} id="wholesale-dest">
+      <FieldBlock label={hindi ? "माल कहाँ भेजना है? शहर, राज्य और पिन कोड लिखें।" : "Delivery town, state and PIN code"} error={errors.destination} id="wholesale-dest">
         <input id="wholesale-dest" name="destination" required className="field-input" />
       </FieldBlock>
 
-      <FieldBlock label={hindi ? "आपकी ज़रूरतें (वैकल्पिक)" : "Buyer requirements (optional)"} error={errors.requirements} id="wholesale-requirements">
+      <FieldBlock label={hindi ? "और कुछ बताना चाहें तो यहाँ लिखें" : "Buyer requirements (optional)"} error={errors.requirements} id="wholesale-requirements">
         <textarea id="wholesale-requirements" name="requirements" rows={4} maxLength={800}
-          placeholder={hindi ? "बोरी का वज़न, मिलिंग, मासिक मात्रा और डिलीवरी की तारीख़" : "Preferred bag size, milling, monthly volume and delivery date"} className="field-input" />
+          placeholder={hindi ? "जैसे, कितने किलो की बोरी चाहिए, अनाज कैसे कुटवाना है या माल किस तारीख़ तक चाहिए" : "Preferred bag size, milling, monthly volume and delivery date"} className="field-input" />
       </FieldBlock>
 
-      <FieldBlock label={hindi ? (gstRequired ? "जीएसटीआईएन" : "जीएसटीआईएन (वैकल्पिक)") : gstRequired ? "GSTIN" : "GSTIN (optional)"} error={errors.gstin} id="wholesale-gstin">
+      <FieldBlock label={hindi ? (gstRequired ? "जीएसटी नंबर" : "जीएसटी नंबर (वैकल्पिक)") : gstRequired ? "GSTIN" : "GSTIN (optional)"} error={errors.gstin} id="wholesale-gstin">
         <input id="wholesale-gstin" name="gstin" required={gstRequired} className="field-input" maxLength={15} />
       </FieldBlock>
 
       <div className="flex items-start gap-3">
         <input id="wholesale-sample" name="sample" type="checkbox" value="on" className="mt-1 h-5 w-5" />
         <label htmlFor="wholesale-sample" className="text-sm text-ink-muted">
-          {hindi ? "नमूना उपलब्ध होने पर मुझे भी भेजें।" : "I would like a sample when the farm can offer one."}
+          {hindi ? "नमूना मिल सके तो मुझे भेजें।" : "I would like a sample when the farm can offer one."}
         </label>
       </div>
 
@@ -117,7 +117,7 @@ export function WholesaleForm({ hindi = false, minimum, gstRequired, product = "
       </button>
 
       <p aria-live="polite" className="field-error empty:hidden">
-        {state && !state.ok && (hindi ? "अनुरोध नहीं भेजा गया। जानकारी जाँचें और कुछ समय बाद फिर कोशिश करें।" : state.message)}
+        {state && !state.ok && (hindi ? "आपका संदेश नहीं जा सका। भरी हुई जानकारी जाँचें और थोड़ी देर बाद फिर कोशिश करें।" : state.message)}
       </p>
     </form>
   );

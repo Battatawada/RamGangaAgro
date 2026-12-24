@@ -12,7 +12,7 @@ export default async function Story() {
     <article className="container-page section">
       <div className="family-spread">
         <div>
-          <h1 className="type-h1">आटे से पहले एक खेत था</h1>
+          <h1 className="type-h1">अपना अनाज उगाने की शुरुआत</h1>
           <p className="type-deck mt-6">{lead || "मामोनी में हमारे खेत की कहानी।"}</p>
           <p className="mt-5">{[farm.founded && "साल " + farm.founded + " से खेती", farm.founders].filter(Boolean).join(" · ")}</p>
         </div>
@@ -20,7 +20,7 @@ export default async function Story() {
       </div>
       <div className="farm-essay space-y-5">
         {body.map((text, i) => <p key={i}>{text}</p>)}
-        <Link className="text-link" href="/hi/our-farm/practices">हमारे गिर गोवंश से मिलिए</Link>
+        <Link className="text-link" href="/hi/our-farm/practices">हमारी गिर गायों से मिलिए</Link>
       </div>
     </article>
   </>;

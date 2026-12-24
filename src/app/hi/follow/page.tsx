@@ -10,10 +10,10 @@ export default async function Follow() {
   return <>
     <Trail path="/follow" />
     <div className="container-page section">
-      <h1 className="type-h1">{joined ? "आप सूची में जुड़ गए हैं।" : "अगली फ़सल की ख़बर"}</h1>
+      <h1 className="type-h1">{joined ? "आपका ईमेल पता दर्ज हो गया है।" : "अगली फ़सल की ख़बर"}</h1>
       <div className="max-w-xl">
-        <p className="my-6">मामोनी में रक्तशाली चावल या गेहूँ की अगली फ़सल उपलब्ध होने पर हम आपको एक बार ईमेल भेजेंगे। इसके अलावा कोई साप्ताहिक या प्रचार का ईमेल नहीं आएगा।</p>
-        {joined ? <Link className="text-link" href="/hi/unsubscribe">सूची से हटें</Link> : <NewsletterForm hindi source="waitlist:follow" />}
+        <p className="my-6">नई फ़सल का रक्तशाली चावल या गेहूँ उपलब्ध होने पर हम आपको सिर्फ़ एक ईमेल भेजेंगे। हम हर हफ़्ते ख़बरें या प्रचार के ईमेल नहीं भेजते।</p>
+        {joined ? <Link className="text-link" href="/hi/unsubscribe">ईमेल बंद करें</Link> : <NewsletterForm hindi source="waitlist:follow" />}
         <More paths={["/journal","/grow","/contact"]} />
       </div>
     </div>

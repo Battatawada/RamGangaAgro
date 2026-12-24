@@ -17,5 +17,8 @@ it.each([...hindiPages.keys()])("renders the Hindi counterpart of %s", async pat
 it("preserves crop preselection in the Hindi enquiry form", async () => {
   const html = await (await fetch(base + "/hi/wholesale?crop=wheat")).text();
   expect(html).toMatch(/<option [^>]*value="wheat"[^>]*selected[^>]*>गेहूँ/);
+  expect(html).toContain("थोक में अनाज चाहिए?");
+  expect(html).toContain("माल कहाँ भेजना है?");
+  expect(html).toContain("जीएसटी नंबर");
   expect(html).toContain("भाव पूछें");
 });

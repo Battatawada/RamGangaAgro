@@ -11,14 +11,14 @@ export function RiceGallery({ description, secondaryDescription, secondary = fal
   hindi?: boolean;
 }) {
   const images = [
-    { src: "/farm-photo/rice", title: hindi ? "खेत की असली तस्वीर" : "Farm photograph", alt: description },
-    ...(secondary ? [{ src: "/farm-photo/grain", title: hindi ? "दूर से देखें" : "Wider view", alt: secondaryDescription ?? (hindi ? "रोशनी में थोड़ी दूर से दिखते रक्तशाली चावल के दाने।" : "A wider view of the rice in natural light") }] : []),
+    { src: "/farm-photo/rice", title: hindi ? "दाने क़रीब से देखें" : "Farm photograph", alt: description },
+    ...(secondary ? [{ src: "/farm-photo/grain", title: hindi ? "थोड़ी दूर से देखें" : "Wider view", alt: secondaryDescription ?? (hindi ? "रोशनी में फैले रक्तशाली चावल के दाने।" : "A wider view of the rice in natural light") }] : []),
   ];
   const [expanded, setExpanded] = useState(false);
   const { index, select, playing, toggle, imageEvents } = useReel(images.length, expanded);
   const dialog = useRef<HTMLDialogElement>(null);
   const current = images[index] ?? images[0];
-  const enlarge = hindi ? "बड़ा देखें" : "Enlarge";
+  const enlarge = hindi ? "बड़ा करके देखें" : "Enlarge";
   const choices = secondary && (
     <div className="mt-4 grid grid-cols-2 gap-4">
       {images.map((item, i) => (

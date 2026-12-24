@@ -5,8 +5,8 @@ export const hindiPages = new Map([
   ["/our-farm/story", "हमारी कहानी"], ["/our-farm/the-land", "हमारी ज़मीन"],
   ["/our-farm/practices", "प्राकृतिक खेती"], ["/grow/raktshali-rice", "रक्तशाली चावल"],
   ["/grow/wheat", "गेहूँ"], ["/journal", "खेत की डायरी"], ["/contact", "संपर्क"],
-  ["/wholesale", "थोक पूछताछ"], ["/privacy", "गोपनीयता नीति"],
-  ["/terms", "उपयोग की शर्तें"], ["/unsubscribe", "सूची से हटें"], ["/follow", "फ़सल की ख़बर"],
+  ["/wholesale", "थोक ख़रीद"], ["/privacy", "गोपनीयता नीति"],
+  ["/terms", "उपयोग की शर्तें"], ["/unsubscribe", "ईमेल बंद करें"], ["/follow", "फ़सल की ख़बर"],
 ]);
 
 export function hindiNav(links: NavLink[]) {

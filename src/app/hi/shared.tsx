@@ -12,7 +12,7 @@ export async function hindiFarm() {
 
 export function hindiMeta(path: string, label = hindiPages.get(path)): Metadata {
   const title = (label ?? "पन्ना नहीं मिला") + " | राम गंगा एग्रो";
-  const description = "मामोनी, ज़िला बारां, राजस्थान में हम प्राकृतिक खेती से रक्तशाली धान और गेहूँ उगाते हैं।";
+  const description = "हम राजस्थान के बारां ज़िले में मामोनी गाँव के किसान हैं। यहाँ हम रक्तशाली धान और गेहूँ की प्राकृतिक खेती करते हैं।";
   return {
     title: { absolute: title }, description,
     openGraph: { title, description, locale: "hi_IN", url: path === "/" ? "/hi" : "/hi" + path },
@@ -24,7 +24,7 @@ export function hindiMeta(path: string, label = hindiPages.get(path)): Metadata 
 
 export function Trail({ path, title = hindiPages.get(path) }: { path: string; title?: string }) {
   const parent = path.slice(0, path.lastIndexOf("/"));
-  return <nav aria-label="पन्ने का रास्ता" className="container-page flex flex-wrap gap-3 pt-6 text-sm">
+  return <nav aria-label="आप यहाँ हैं" className="container-page flex flex-wrap gap-3 pt-6 text-sm">
     <Link className="text-link" href="/hi">मुख्य पृष्ठ</Link>
     {parent && <><span aria-hidden="true">/</span><Link className="text-link" href={"/hi"+parent}>{hindiPages.get(parent)}</Link></>}
     <span aria-hidden="true">/</span><span aria-current="page">{title}</span>
@@ -39,7 +39,7 @@ export function More({ paths }: { paths: string[] }) {
 
 export function Reach({ business }: { business: Awaited<ReturnType<typeof publicFarm>>["business"] }) {
   return <div className="my-5 grid justify-items-start gap-2">
-    {business.responseTime && <p>जवाब मिलने का समय · {business.responseTime}</p>}
+    {business.responseTime && <p>जवाब कब मिलेगा · {business.responseTime}</p>}
     {business.phone && <a className="text-link" href={"tel:" + business.phone.replace(/[^+0-9]/g,"")}>{business.phone}</a>}
     {business.email && <a className="text-link break-all" href={"mailto:" + business.email}>{business.email}</a>}
   </div>;

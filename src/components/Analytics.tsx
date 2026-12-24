@@ -113,7 +113,7 @@ export function Analytics({ nonce, hindi = false }: { nonce?: string; hindi?: bo
         >
           <div className="container-page flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-prose text-sm text-ink-muted">
-              {hindi ? "वेबसाइट का इस्तेमाल समझने के लिए हम वैकल्पिक कुकी रखते हैं। " : "We use optional analytics cookies to understand site traffic. See the "}
+              {hindi ? "आपकी अनुमति से हम कुकी का इस्तेमाल करके जानेंगे कि लोग वेबसाइट पर किन पन्नों को देखते हैं। " : "We use optional analytics cookies to understand site traffic. See the "}
               <a href={hindi ? "/hi/privacy" : "/privacy"} className="text-link">
                 {hindi ? "गोपनीयता नीति देखें" : "privacy page"}
               </a>

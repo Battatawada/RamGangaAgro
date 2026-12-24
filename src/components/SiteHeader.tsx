@@ -28,7 +28,7 @@ export async function SiteHeader({ hindi = false }: { hindi?: boolean }) {
           <NavLinks hindi={hindi} links={links} cartCount={cartCount} />
           <LanguageSwitch />
           {flags.ACCOUNTS_ENABLED ? <HeaderAuth /> : null}
-          <Link href={hindi ? "/hi/wholesale" : "/wholesale"} className="btn btn-primary rounded-full hidden lg:inline-flex">{hindi ? "थोक पूछताछ" : "Wholesale enquiries"}</Link>
+          <Link href={hindi ? "/hi/wholesale" : "/wholesale"} className="btn btn-primary rounded-full hidden lg:inline-flex">{hindi ? "थोक ख़रीद" : "Wholesale enquiries"}</Link>
           <MobileMenu hindi={hindi} links={links} cartCount={cartCount} />
         </div>
       </div>

@@ -33,7 +33,7 @@ export function ContactForm({ hindi = false }: { hindi?: boolean }) {
       <div role="status" className="surface p-8">
         <p className="type-h3">{hindi ? "आपका संदेश मिल गया है।" : "Your note has been received."}</p>
         <p className="mt-4 text-ink-muted">
-          {hindi ? "आपको दोबारा संदेश भेजने की ज़रूरत नहीं है।" : "The farm can reply to the email address you provided."}
+          {hindi ? "हम आपके संदेश का जवाब इसी ईमेल पते पर दे सकते हैं।" : "The farm can reply to the email address you provided."}
         </p>
         <p className="mt-4">
           <Link href={hindi ? "/hi" : "/"} className="text-link">
@@ -122,15 +122,15 @@ export function ContactForm({ hindi = false }: { hindi?: boolean }) {
 
       <div>
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {hindi ? (pending ? "भेज रहे हैं…" : "भेजें") : (pending ? "Sending…" : "Send")}
+          {hindi ? (pending ? "भेज रहे हैं…" : "संदेश भेजें") : (pending ? "Sending…" : "Send")}
         </button>
       </div>
 
       <p aria-live="polite" className="field-error empty:hidden">
         {state && !state.ok && (hindi
           ? state.message === messages.contactTooMany
-            ? "कृपया कुछ समय बाद फिर कोशिश करें।"
-            : "संदेश नहीं भेजा गया। जानकारी जाँचें और फिर कोशिश करें।"
+            ? "थोड़ी देर बाद फिर कोशिश करें।"
+            : "आपका संदेश नहीं जा सका। भरी हुई जानकारी जाँचें और फिर कोशिश करें।"
           : state.message)}
       </p>
 

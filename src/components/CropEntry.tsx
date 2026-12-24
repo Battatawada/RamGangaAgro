@@ -46,12 +46,12 @@ export function CropEntry({
             className={(photo ? "object-cover" : "object-contain p-10") + " transition-transform duration-500 group-hover:scale-[1.035]"} />
         </div>
         <div className="mt-6 border-t border-line pt-5">
-          {status ? <HarvestStatus status={status} /> : <p className="type-status">{hindi ? (tone === "wheat" ? "मामोनी की दूसरी फ़सल" : "खेत में उग रही फ़सल") : tone === "wheat" ? "Also grown in Mamoni" : "Our crop"}</p>}
+          {status ? <HarvestStatus status={status} /> : <p className="type-status">{hindi ? "हमारे खेत से" : tone === "wheat" ? "Also grown in Mamoni" : "Our crop"}</p>}
           <Title className="type-h2 mt-2 transition-colors duration-150 group-hover:text-raktshali">
             {name}
           </Title>
           <p className="mt-3 max-w-[36ch] text-ink-muted">{summary}</p>
-          <span className="text-link mt-5 inline-block">{hindi ? (tone === "wheat" ? "गेहूँ के बारे में पढ़ें" : "चावल पास से देखें") : tone === "wheat" ? "Read about our wheat" : "See the rice up close"}</span>
+          <span className="text-link mt-5 inline-block">{hindi ? (tone === "wheat" ? "गेहूँ के बारे में पढ़ें" : "चावल के दाने देखें") : tone === "wheat" ? "Read about our wheat" : "See the rice up close"}</span>
           {showPrice ? (
             <p className="mt-3">
               {new Intl.NumberFormat("en-IN", {

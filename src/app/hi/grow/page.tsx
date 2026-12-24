@@ -8,7 +8,7 @@ export default function Grow() {
     <Trail path="/grow" />
     <div className="container-page section">
       <h1 className="type-h1">हम क्या उगाते हैं</h1>
-      <p className="type-deck mt-5">मामोनी में हम रक्तशाली धान और गेहूँ उगाते हैं। अनाज के बारे में पढ़ने और उपलब्धता पूछने के लिए फ़सल चुनें।</p>
+      <p className="type-deck mt-5">मामोनी में हम रक्तशाली धान और गेहूँ उगाते हैं। नई फ़सल कब मिलेगी, यह जानने के लिए आप हमें लिख सकते हैं।</p>
       <HindiCrops />
       <More paths={["/our-farm/practices","/our-farm/the-land","/journal","/our-farm"]} />
     </div>

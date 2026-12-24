@@ -31,13 +31,13 @@ export function UnsubscribeForm({ hindi = false }: { hindi?: boolean }) {
 
       <div>
         <button type="submit" className="btn btn-primary" disabled={pending}>
-          {hindi ? (pending ? "भेज रहे हैं…" : "यह पता हटाएँ") : pending ? "Sending…" : "Remove this address"}
+          {hindi ? (pending ? "भेज रहे हैं…" : "ईमेल बंद करें") : pending ? "Sending…" : "Remove this address"}
         </button>
       </div>
 
       {/* The same sentence for every address, listed or not. */}
       <p aria-live="polite" className="empty:hidden">
-        {state && (hindi ? state.ok ? "यदि यह पता सूची में था, तो उसे हटा दिया गया है।" : "अनुरोध पूरा नहीं हुआ। कुछ समय बाद फिर कोशिश करें।" : state.message)}
+        {state && (hindi ? state.ok ? "अगर यह पता हमारी सूची में था, तो अब इस पर फ़सल के ईमेल नहीं आएँगे।" : "अभी यह बदलाव नहीं हो सका। थोड़ी देर बाद फिर कोशिश करें।" : state.message)}
       </p>
     </form>
   );

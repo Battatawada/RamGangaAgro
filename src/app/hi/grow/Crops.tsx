@@ -7,9 +7,9 @@ export async function HindiCrops({ home = false }: { home?: boolean }) {
   return <ul className="mt-9 grid list-none gap-10 p-0 md:grid-cols-2">
     <li><CropEntry {...shared} name="रक्तशाली चावल" href="/hi/grow/raktshali-rice"
       photo={views("rice","grain")[0]}
-      summary={farm.riceStatus || (home ? "तस्वीरों में ताँबई, शहद जैसे सुनहरे और हल्के हरे दानों को पास से देखिए।" : "हमारे खेत का चावल अभी बिक्री के लिए उपलब्ध नहीं है।")} /></li>
+      summary={farm.riceStatus || (home ? "पास से देखिए, ताँबई दानों के बीच हल्के भूरे और हरे दाने भी दिखेंगे।" : "अभी चावल की बिक्री शुरू नहीं हुई है। आप चाहें तो नई फ़सल की ख़बर ईमेल से पा सकते हैं।")} /></li>
     <li><CropEntry {...shared} name="गेहूँ" tone="wheat" href="/hi/grow/wheat"
       photo={views("wheat","rows","farm")[0]}
-      summary={farm.wheatStatus || (home ? "रोज़ की रोटी के आटे के लिए हम गेहूँ उगाते हैं।" : "हम राम गंगा एग्रो में गेहूँ भी उगाते हैं।")} /></li>
+      summary={farm.wheatStatus || (home ? "हमारी रोज़ की रोटी का गेहूँ यहीं मामोनी में उगता है।" : "हम अपना गेहूँ कैसे उगाते हैं और खेत के लिए खाद कहाँ से आती है, इसकी कहानी पढ़िए।")} /></li>
   </ul>;
 }

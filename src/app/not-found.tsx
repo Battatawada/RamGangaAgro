@@ -11,7 +11,7 @@ export default async function NotFound() {
   if ((await headers()).get("x-rga-language") === "hi") {
     return <div className="container-page section">
       <h1 className="type-h1">यह पन्ना नहीं मिला।</h1>
-      <p className="my-6">पता पुराना हो सकता है या पन्ना अभी नहीं लिखा गया है।</p>
+      <p className="my-6">हो सकता है कि लिंक पुराना हो या पन्ने का पता बदल गया हो।</p>
       <div className="flex flex-wrap gap-6">
         <Link href="/hi" className="text-link">मुख्य पृष्ठ</Link>
         <Link href="/hi/our-farm" className="text-link">हमारा खेत</Link>

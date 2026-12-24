@@ -122,7 +122,7 @@ export function MobileMenu({
                     </li>
                   ))}
                 </ul>
-                <Link href={hindi ? "/hi/wholesale" : "/wholesale"} className="btn btn-primary mt-8" onClick={close}>{hindi ? "थोक पूछताछ" : "Wholesale enquiries"}</Link>
+                <Link href={hindi ? "/hi/wholesale" : "/wholesale"} className="btn btn-primary mt-8" onClick={close}>{hindi ? "थोक ख़रीद" : "Wholesale enquiries"}</Link>
               </nav>
             </div>,
             document.body,

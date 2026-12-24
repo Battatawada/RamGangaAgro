@@ -13,7 +13,7 @@ export function NewsletterForm({
   hindi = false,
   source,
   redirectTo = hindi ? "/hi/follow" : "/follow",
-  submitLabel = hindi ? "सूची में शामिल हों" : "Join the harvest waitlist",
+  submitLabel = hindi ? "फ़सल की ख़बर पाएँ" : "Join the harvest waitlist",
 }: {
   hindi?: boolean;
   source: string;
@@ -85,12 +85,12 @@ export function NewsletterForm({
           className="text-sm text-ink-muted"
           htmlFor={`newsletter-consent-${source}`}
         >
-          {hindi ? "रक्तशाली चावल या गेहूँ की अगली फ़सल उपलब्ध होने पर मुझे एक बार ईमेल भेजें। सूची से कभी भी हटने का विकल्प है।" : "Email me once when the next harvest of Raktshali rice or wheat is available. I can unsubscribe any time."}
+          {hindi ? "नई फ़सल का रक्तशाली चावल या गेहूँ उपलब्ध होने पर मुझे एक बार ईमेल भेजें। ईमेल कभी भी बंद किए जा सकते हैं।" : "Email me once when the next harvest of Raktshali rice or wheat is available. I can unsubscribe any time."}
         </label>
       </div>
       {consentError ? (
         <p className="field-error" id={`newsletter-consent-error-${source}`}>
-          {hindi ? "कृपया सहमति दें।" : consentError}
+          {hindi ? "ईमेल पाने के लिए इस खाने पर निशान लगाएँ।" : consentError}
         </p>
       ) : null}
 
@@ -104,7 +104,7 @@ export function NewsletterForm({
       </div>
 
       <p aria-live="polite" className="field-error empty:hidden">
-        {state && !state.ok && (hindi ? "अनुरोध नहीं भेजा गया। जानकारी जाँचें और कुछ समय बाद फिर कोशिश करें।" : state.message)}
+        {state && !state.ok && (hindi ? "अभी आपका ईमेल पता दर्ज नहीं हो सका। पता जाँचें और थोड़ी देर बाद फिर कोशिश करें।" : state.message)}
       </p>
 
       <p className="text-sm text-ink-muted">
