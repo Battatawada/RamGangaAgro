@@ -36,6 +36,27 @@
       "when": 1797897600000,
       "tag": "0004_review_hindi",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798156800000,
+      "tag": "0005_harvest_bookings",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798156800001,
+      "tag": "0006_retail_packs",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798156800002,
+      "tag": "0007_rice_prices",
+      "breakpoints": true
     }
   ]
 }

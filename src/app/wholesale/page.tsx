@@ -19,7 +19,7 @@ export default async function WholesalePage({ searchParams }: { searchParams: Pr
       <div className="container-page trade-layout">
         <aside className="trade-desk">
           <h1 className="type-h1">Wholesale enquiries</h1>
-          <p className="mt-5">Source Raktshali rice or wheat from {farmLocation}. Tell us about a trial lot or a regular supply and we’ll check availability, packing and freight.</p>
+          <p className="mt-5">Source Raktshali rice or wheat from {farmLocation}. For your shop, kitchen or business, tell us about a trial lot or a regular supply and we’ll check availability, packing and freight.</p>
           <a href="#quote" className="btn btn-primary mt-6 lg:hidden">Request a quote</a>
           <div className="mt-8"><PhotoReel views={views} label="Grain and fields in Mamoni" /></div>
           <div className="mt-3 grid justify-items-start gap-2 border-t border-line pt-6">
@@ -35,6 +35,7 @@ export default async function WholesalePage({ searchParams }: { searchParams: Pr
           <WholesaleForm minimum={Number(policy.minimum)} gstRequired={policy.gst === "required"}
             product={crop === "wheat" || crop === "raktshali-rice" ? crop : ""} />
           <div className="mt-6 flex flex-wrap gap-5 text-sm">
+            <Link href="/book" className="text-link">Household packs</Link>
             <Link href="/privacy" className="text-link">Privacy policy</Link>
             <Link href="/contact" className="text-link">General contact</Link>
             <Link href="/grow/raktshali-rice" className="text-link">View rice</Link>

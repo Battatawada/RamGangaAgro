@@ -88,7 +88,8 @@ export default async function CropPage({ params }: Params) {
           {season && <p className="mt-4">Harvest · {season}</p>}
           <p className="type-deck mt-5 text-ink-muted">{crop.summary}</p>
           <div className="mt-7 flex flex-wrap items-center gap-5">
-            <Link className="btn btn-primary" href={"/wholesale?crop=" + crop.slug + "#quote"}>Wholesale enquiry</Link>
+            <Link className="btn btn-primary" href={"/book?crop="+crop.slug}>View packs and prices</Link>
+            <Link className="text-link" href={"/wholesale?crop=" + crop.slug + "#quote"}>Wholesale enquiry</Link>
             <Link className="text-link" href="/follow">Harvest updates</Link>
           </div>
           {crop.season ? (

@@ -13,6 +13,8 @@ export type RateLimitOperation =
   | "contact"
   | "newsletter"
   | "unsubscribe"
+  | "booking"
+  | "tracking"
   | "checkout";
 
 export type RateLimitBucket = {
@@ -24,6 +26,8 @@ export type RateLimitBucket = {
 const HOUR = 60 * 60;
 
 export const operationLimits = {
+  booking: { perIp: 8, global: 100, windowSeconds: HOUR },
+  tracking: { perIp: 30, global: 500, windowSeconds: HOUR },
   contact: { perIp: 5, global: 30, windowSeconds: HOUR },
   newsletter: { perIp: 5, global: 30, windowSeconds: HOUR },
   unsubscribe: { perIp: 8, global: 40, windowSeconds: HOUR },

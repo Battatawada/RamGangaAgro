@@ -84,6 +84,11 @@ export const publicPageSeo = [
       "Terms for using the Ram Ganga Agro website. The site describes the farm at Mamoni, Baran. Nothing here is offered for sale.",
   },
   {
+    path: "/book",
+    title: "Household grain bookings | Ram Ganga Agro",
+    description: `See household packs and availability for Raktshali rice and wheat from ${farmLocation}. Track an existing booking.`,
+  },
+  {
     path: "/wholesale",
     title: "Wholesale enquiries | Ram Ganga Agro",
     description: `Request a quote for Raktshali rice or wheat from Ram Ganga Agro at ${farmLocation}. Check enquiry quantities and share your destination.`,

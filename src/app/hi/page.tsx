@@ -18,7 +18,7 @@ export default async function Home() {
           <h1>मामोनी के<br />खेतों से</h1>
           <p className="field-copy">2021 में हमने तय किया कि घर में जो अनाज खाएँगे, उसे ख़ुद उगाएँगे। आज हम मामोनी में रक्तशाली धान और गेहूँ की प्राकृतिक खेती करते हैं।</p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href="/hi/grow/raktshali-rice" className="btn">रक्तशाली चावल देखें</Link>
+            <Link href="/hi/book" className="btn">पैकेट और भाव देखें</Link>
             <Link href="/hi/our-farm/story" className="inline-flex min-h-11 items-center underline underline-offset-6">हमारी कहानी</Link>
           </div>
           <Link href="/hi/wholesale" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm lg:hidden">थोक का भाव पूछें ↗</Link>

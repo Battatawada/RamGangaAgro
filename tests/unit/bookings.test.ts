@@ -1,0 +1,77 @@
+import { expect, it } from "vitest";
+import { newBooking, findBooking, updateProblem, packUpdate } from "@/server/booking-rules";
+import { bookingTotal, ready, type Pack } from "@/content/bookings";
+import { wholesaleRecipients } from "@/server/actions/core/wholesale";
+
+const pack: Pack = {
+  crop: "raktshali-rice",
+  grams: 500,
+  price_paise: 25000,
+  freight_paise: null,
+  stock: 0,
+  revision: 1,
+};
+it("keeps rates visible without accepting requests until stock and delivery are set", () => {
+  expect(ready({ ...pack, stock: 3 })).toBe(false);
+  expect(ready({ ...pack, freight_paise: 0 })).toBe(false);
+  expect(ready({ ...pack, freight_paise: 0, stock: 1 })).toBe(true);
+  expect(
+    bookingTotal({
+      ...pack,
+      reference: "abc",
+      packs: 3,
+      freight_paise: 4500,
+      status: "requested",
+      tracking: "",
+    }),
+  ).toBe(79500);
+  expect(
+    packUpdate.parse({ grams: "500", price: "250", freight: "", stock: "3" }).freight,
+  ).toBeNull();
+});
+it("validates household input independently of client pricing", () => {
+  const data = {
+    key: crypto.randomUUID(),
+    crop: "raktshali-rice",
+    grams: "500",
+    packs: "2",
+    revision: 1,
+    name: "Example",
+    phone: "9876543210",
+    email: "EXAMPLE@example.com",
+    pin: "325217",
+    address: "Example place, Rajasthan",
+    website: "",
+    language: "hi",
+    consent: "on",
+  };
+  expect(newBooking.parse(data).packs).toBe(2);
+  for (const override of [
+    { price: 2 },
+    { packs: "0" },
+    { packs: "21" },
+    { grams: "50" },
+    { website: "bot" },
+    { consent: "" },
+    { pin: "001100" },
+    { phone: "" },
+  ])
+    expect(newBooking.safeParse({ ...data, ...override }).success).toBe(false);
+  expect(findBooking.safeParse({ reference: "0000000000000000", website: "" }).success).toBe(false);
+});
+it("requires explicit acceptance, prevents skips and blocks reopening a closed booking", () => {
+  const details = { note: "", tracking: "" };
+  expect(updateProblem("requested", { ...details, status: "confirmed" })).toBeTruthy();
+  expect(
+    updateProblem("requested", { ...details, status: "confirmed", agreed: "on" }),
+  ).toBeUndefined();
+  expect(updateProblem("confirmed", { ...details, status: "delivered" })).toBeTruthy();
+  expect(
+    updateProblem("cancelled", { ...details, status: "confirmed", agreed: "on" }),
+  ).toBeTruthy();
+});
+it("only accepts valid, distinct internal alert addresses", () => {
+  expect(
+    wholesaleRecipients("TEAM@example.com, team@example.com, invalid, buyer@example.org"),
+  ).toEqual(["team@example.com", "buyer@example.org"]);
+});

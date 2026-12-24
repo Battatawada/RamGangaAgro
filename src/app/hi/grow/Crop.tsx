@@ -20,9 +20,10 @@ export async function Crop({ wheat = false }: { wheat?: boolean }) {
         {update && <p className="mt-5">{update}</p>}
         {wheat && farm.wheat && <p className="mt-4">किस्म · {farm.wheat}</p>}
         {season && <p className="mt-4">कटाई · {season}</p>}
-        <p className="type-deck mt-5 text-ink-muted">{wheat ? "हम अपनी रोज़ की रोटी के लिए मामोनी में गेहूँ उगाते हैं।" : "हम मामोनी में रक्तशाली धान उगाते हैं। इस चावल की बिक्री अभी शुरू नहीं हुई है।"}</p>
+        <p className="type-deck mt-5 text-ink-muted">{wheat ? "हम अपनी रोज़ की रोटी के लिए मामोनी में गेहूँ उगाते हैं।" : "हम मामोनी में रक्तशाली धान उगाते हैं। पैकेट का भाव और बुकिंग की जानकारी यहाँ देखें।"}</p>
         <div className="mt-7 flex flex-wrap items-center gap-5">
-          <Link className="btn btn-primary" href={"/hi/wholesale?crop="+slug+"#quote"}>थोक का भाव पूछें</Link>
+          <Link className="btn btn-primary" href={"/hi/book?crop="+slug}>पैकेट और भाव देखें</Link>
+          <Link className="text-link" href={"/hi/wholesale?crop="+slug+"#quote"}>थोक का भाव पूछें</Link>
           <Link className="text-link" href="/hi/follow">फ़सल की ख़बर</Link>
         </div>
       </div>

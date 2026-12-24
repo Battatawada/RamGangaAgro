@@ -59,6 +59,7 @@ export default async function PrivacyPage() {
             </p>
 
             <h2 className="type-h2 mt-10">What we collect</h2>
+            <p className="mt-4 text-ink-muted"><strong>Household bookings.</strong> We store your name, contact details, delivery address and PIN, selected pack, quantity, charges, booking reference, progress and shipping details to manage your request and arrange delivery. We use the reference and email address to show your status. Wholesale enquiries may be emailed to our farm team for follow-up.</p>
             <p className="mt-4 text-ink-muted">
               <strong>Contact form.</strong> When you send a message, we store
               your name, email address, message text, and the time it arrived.

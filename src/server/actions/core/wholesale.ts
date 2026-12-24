@@ -1,11 +1,22 @@
 import { publicFarm } from "@/server/farm-content";
-import type { z } from "zod";
+import { z } from "zod";
 import { insertContactMessage } from "@/server/db/repositories";
 import { contactAutoReplyCopy, sendTransactionalEmail } from "@/server/mail";
 import { getRateLimiter } from "@/server/rate-limit";
 import { bucketsFor } from "@/server/rate-limit-policy";
 import { wholesaleRules, type wholesaleSchema } from "@/server/validation";
 import { fieldErrorsFrom, messages, type ActionResult } from "../result";
+
+export function wholesaleRecipients(value = process.env.WHOLESALE_ALERT_EMAILS ?? "") {
+  return [
+    ...new Set(
+      value
+        .split(",")
+        .map((v) => v.trim().toLowerCase())
+        .filter((v) => z.email().safeParse(v).success),
+    ),
+  ];
+}
 
 function formatWholesaleMessage(data: z.infer<typeof wholesaleSchema>): string {
   return [
@@ -25,7 +36,7 @@ export async function submitWholesale(
   input: unknown,
   context: { ip: string },
 ): Promise<ActionResult> {
-  const {policy} = await publicFarm();
+  const { policy } = await publicFarm();
   const parsed = wholesaleRules(Number(policy.minimum), policy.gst === "required").safeParse(input);
   if (!parsed.success) {
     return {
@@ -52,15 +63,39 @@ export async function submitWholesale(
     });
 
     const confirmation = contactAutoReplyCopy();
-    await sendTransactionalEmail({
-      to: data.email,
-      subject: confirmation.subject,
-      text: [
-        confirmation.text,
-        "",
-        "Your wholesale enquiry was stored for the farm to review.",
-      ].join("\n"),
-    });
+    const alerts = wholesaleRecipients().map((to) =>
+      sendTransactionalEmail({
+        to,
+        subject:
+          "Wholesale enquiry · " +
+          (data.product === "wheat" ? "Wheat" : "Raktshali rice") +
+          " · " +
+          data.quantityKg +
+          " kg",
+        text: [
+          "A business has asked for a quote through rgagro.me.",
+          "",
+          "Name: " + data.name,
+          "Email: " + data.email,
+          formatWholesaleMessage(data),
+          "",
+          "Review and record follow-up at https://rgagro.me/admin/enquiries",
+        ].join("\n"),
+      }),
+    );
+    // The enquiry is already saved. A mail outage must not prompt a duplicate submission.
+    await Promise.allSettled([
+      ...alerts,
+      sendTransactionalEmail({
+        to: data.email,
+        subject: confirmation.subject,
+        text: [
+          confirmation.text,
+          "",
+          "Your wholesale enquiry was stored for the farm to review.",
+        ].join("\n"),
+      }),
+    ]);
   } catch {
     return { ok: false, message: messages.contactFailed };
   }

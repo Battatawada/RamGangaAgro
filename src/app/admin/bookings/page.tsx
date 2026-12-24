@@ -1,0 +1,293 @@
+import Link from "next/link";
+import { sql } from "drizzle-orm";
+import { adminActor } from "@/server/admin-access";
+import { getDb } from "@/server/db";
+import { availability, retailPacks } from "@/server/bookings";
+import {
+  bookingTotal,
+  grains,
+  nextStages,
+  rupees,
+  stages,
+  weight,
+  type Receipt,
+} from "@/content/bookings";
+import { Editor } from "../Editor";
+
+type Booking = Receipt & {
+  id: string;
+  address: string;
+  name: string;
+  phone: string;
+  email: string;
+  pin: string;
+  language: string;
+  revision: number;
+  note: string;
+  created: string;
+};
+
+function BookingRow({ row: r }: { row: Booking }) {
+  const total = bookingTotal(r);
+  const hi = r.language === "hi";
+  const subject = (hi ? "राम गंगा एग्रो · " : "Ram Ganga Agro · ") + r.reference;
+  const body = [
+    grains[r.crop][hi ? 1 : 0] + " · " + r.packs + " × " + weight(r.grams, hi),
+    stages[r.status][hi ? 1 : 0],
+    total !== null && r.status !== "cancelled"
+      ? (hi ? "भाड़े सहित कुल रकम " : "Total including delivery ") + rupees(total)
+      : "",
+    "https://rgagro.me" + (hi ? "/hi" : "") + "/book?track=1",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  return (
+    <article className="border-t border-line-strong py-8">
+      <div className="flex flex-wrap justify-between gap-3">
+        <h2 className="type-h3">
+          {r.packs} × {weight(r.grams)} · {grains[r.crop][0]}
+        </h2>
+        <strong>{stages[r.status][0]}</strong>
+      </div>
+      <p className="mt-2 text-sm">
+        {r.reference} · {r.created} IST · {r.address} · PIN {r.pin}
+      </p>
+      <div className="my-4 flex flex-wrap gap-x-5 gap-y-2 break-all">
+        <span>
+          {r.name} ({hi ? "Hindi" : "English"})
+        </span>
+        <a
+          className="text-link"
+          href={
+            "mailto:" +
+            encodeURIComponent(r.email) +
+            "?subject=" +
+            encodeURIComponent(subject) +
+            "&body=" +
+            encodeURIComponent(body)
+          }
+        >
+          {r.email}
+        </a>
+        {r.phone && (
+          <a className="text-link" href={"tel:" + r.phone}>
+            {r.phone}
+          </a>
+        )}
+      </div>
+      {total !== null && (
+        <p className="mb-4 font-semibold tabular-nums">
+          Delivery {rupees(r.freight_paise ?? 0)} · Total {rupees(total)}
+        </p>
+      )}
+      <details>
+        <summary className="text-link cursor-pointer py-2">Manage booking</summary>
+        <Editor operation="booking" id={r.id} revision={r.revision} label="Save booking">
+          <div key={r.revision} className="grid gap-4 sm:grid-cols-3">
+            <label>
+              Stage
+              <select className="field-input" name="status" defaultValue={r.status}>
+                {[r.status, ...nextStages[r.status]].map((s) => (
+                  <option key={s} value={s}>
+                    {stages[s][0]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {r.status === "requested" && (
+              <label className="sm:col-span-3">
+                <input type="checkbox" name="agreed" /> I checked stock, packing and delivery, and
+                the buyer agreed to this total.
+              </label>
+            )}
+            <label className="sm:col-span-3">
+              Courier and tracking number · visible after dispatch
+              <input
+                className="field-input"
+                maxLength={120}
+                name="tracking"
+                defaultValue={r.tracking}
+              />
+            </label>
+            <label className="sm:col-span-3">
+              Private notes
+              <textarea
+                className="field-input"
+                maxLength={1500}
+                name="note"
+                defaultValue={r.note}
+              />
+            </label>
+          </div>
+        </Editor>
+        {!nextStages[r.status].length && (
+          <div className="mt-6">
+            <Editor
+              operation="delete-booking"
+              id={r.id}
+              revision={r.revision}
+              label="Delete booking"
+            />
+          </div>
+        )}
+      </details>
+    </article>
+  );
+}
+
+export default async function Bookings({
+  searchParams,
+}: {
+  searchParams: Promise<{ stage?: string; ref?: string; page?: string }>;
+}) {
+  await adminActor();
+  const query = await searchParams;
+  const page = Math.max(1, Math.min(100000, parseInt(query.page || "1", 10) || 1));
+  const stage = query.stage && Object.hasOwn(stages, query.stage) ? query.stage : "";
+  const ref = typeof query.ref === "string" ? query.ref.trim().toUpperCase().slice(0, 16) : "";
+  const [options, rows, counts, packs] = await Promise.all([
+    availability(),
+    getDb()
+      .execute<Booking>(sql`select *,to_char(created_at at time zone 'Asia/Kolkata','DD Mon YYYY HH24:MI') as created
+      from harvest_bookings where true ${stage ? sql`and status=${stage}` : sql``} ${ref ? sql`and reference=${ref}` : sql``}
+      order by created_at desc,id limit 21 offset ${(page - 1) * 20}`),
+    getDb().execute<{ status: string; count: number }>(
+      sql`select status,count(*)::int as count from harvest_bookings group by status`,
+    ),
+    retailPacks(),
+  ]);
+  const url = (n: number) =>
+    "/admin/bookings?" + new URLSearchParams({ stage, ref, page: String(n) });
+  return (
+    <div className="container-page section">
+      <h1 className="type-h1">Harvest bookings</h1>
+      <p className="my-5 max-w-3xl">
+        Set the final price per pack, flat delivery charge per booking and available packs. Leave a
+        price or delivery blank to keep a pack closed. Stock is deducted on confirmation and
+        restored on cancellation before dispatch. Click their email to send an update yourself.
+        Confirm only after agreement. No payment is collected here.
+      </p>
+      <div className="grid items-start gap-10 lg:grid-cols-[1fr_2fr]">
+        <aside className="grid gap-6 rounded-lg bg-green-soft p-6">
+          <h2 className="type-h3">Accept requests</h2>
+          {options.map((o) => (
+            <div key={o.crop}>
+              <Editor
+                operation="booking-availability"
+                id={o.crop}
+                revision={o.revision}
+                label="Save availability"
+              >
+                <label>
+                  {grains[o.crop][0]}
+                  <select
+                    key={o.revision}
+                    name="accepting"
+                    className="field-input"
+                    defaultValue={o.accepting ? "yes" : "no"}
+                  >
+                    <option value="yes">Open for requests</option>
+                    <option value="no">Paused</option>
+                  </select>
+                </label>
+              </Editor>
+              {packs
+                .filter((p) => p.crop === o.crop)
+                .map((p) => (
+                  <details key={p.grams} className="mt-4">
+                    <summary className="text-link cursor-pointer">
+                      {weight(p.grams)} · {p.stock} left ·{" "}
+                      {p.price_paise === null ? "Price pending" : rupees(p.price_paise)}
+                      {p.freight_paise === null ? " · Delivery pending" : ""}
+                    </summary>
+                    <Editor
+                      operation="retail-pack"
+                      id={o.crop}
+                      revision={p.revision}
+                      label="Save pack"
+                    >
+                      <div className="grid gap-3 pt-4" key={p.revision}>
+                        <input type="hidden" name="grams" value={p.grams} />
+                        <label>
+                          Final pack price (₹)
+                          <input
+                            className="field-input"
+                            name="price"
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            defaultValue={p.price_paise === null ? "" : p.price_paise / 100}
+                          />
+                        </label>
+                        <label>
+                          Delivery per booking (₹)
+                          <input
+                            className="field-input"
+                            name="freight"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            defaultValue={p.freight_paise === null ? "" : p.freight_paise / 100}
+                          />
+                        </label>
+                        <label>
+                          Packs available
+                          <input
+                            className="field-input"
+                            name="stock"
+                            type="number"
+                            min="0"
+                            required
+                            defaultValue={p.stock}
+                          />
+                        </label>
+                      </div>
+                    </Editor>
+                  </details>
+                ))}
+            </div>
+          ))}
+          <Link className="text-link" href="/book">
+            View public booking page
+          </Link>
+        </aside>
+        <section className="min-w-0">
+          <form className="mb-5 flex flex-wrap items-end gap-3">
+            <label>
+              Filter by stage
+              <select className="field-input" name="stage" defaultValue={stage}>
+                <option value="">All stages</option>
+                {Object.entries(stages).map(([s, [label]]) => (
+                  <option key={s} value={s}>
+                    {label} ({counts.find((c) => c.status === s)?.count ?? 0})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Reference
+              <input name="ref" className="field-input" defaultValue={ref} maxLength={16} />
+            </label>
+            <button className="btn btn-primary">Find</button>
+          </form>
+          {!rows.length && <p>No matching bookings.</p>}
+          {rows.slice(0, 20).map((row) => (
+            <BookingRow key={row.id} row={row} />
+          ))}
+          <div className="flex gap-5">
+            {page > 1 && (
+              <Link className="text-link" href={url(page - 1)}>
+                Previous
+              </Link>
+            )}
+            {rows.length > 20 && (
+              <Link className="text-link" href={url(page + 1)}>
+                Next
+              </Link>
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

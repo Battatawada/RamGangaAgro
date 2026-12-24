@@ -1,6 +1,8 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
+import { bookingUpdate, packUpdate, updateProblem } from "./booking-rules";
+import type { Receipt } from "@/content/bookings";
 import type { Database } from "@/server/db";
 import {
   parseSettings,
@@ -111,7 +113,51 @@ export async function mutate(tx: Tx, form: FormData, action: string) {
     return key;
   }
 
+  if (action === "retail-pack") {
+    const crop = z.enum(["raktshali-rice","wheat"]).parse(id);
+    const parsed = packUpdate.safeParse(Object.fromEntries(form));
+    if (!parsed.success) throw new InputError("Check pack price, shipping and stock.");
+    const v = parsed.data;
+    requireChange(await tx.execute(sql`update retail_packs set price_paise=${v.price},freight_paise=${v.freight},
+      stock=${v.stock},revision=revision+1 where crop=${crop} and grams=${v.grams} and revision=${revision} returning grams`));
+    return crop+"-"+v.grams;
+  }
+  if (action === "booking-availability") {
+    const crop = z.enum(["raktshali-rice","wheat"]).parse(id);
+    const accepting = z.enum(["yes","no"]).parse(form.get("accepting")) === "yes";
+    requireChange(await tx.execute(sql`update booking_availability set accepting=${accepting},revision=revision+1
+      where crop=${crop} and revision=${revision} returning crop`));
+    return crop;
+  }
   const uuid = z.uuid().parse(id);
+  if (action === "booking") {
+    const parsed = bookingUpdate.safeParse(Object.fromEntries(form));
+    if (!parsed.success) throw new InputError("Check the price, freight, status and notes.");
+    const v = parsed.data;
+    const [before] = await tx.execute<Pick<Receipt,"status"|"crop"|"grams"|"packs">>(sql`
+      select status,crop,grams,packs from harvest_bookings
+      where id=${uuid} and revision=${revision} for update`);
+    if (!before) throw new InputError("This booking changed. Reload before saving.");
+    const problem = updateProblem(before.status,v);
+    if (problem) throw new InputError(problem);
+    const delta = before.status==="requested" && v.status==="confirmed" ? -before.packs
+      : ["confirmed","packed"].includes(before.status) && v.status==="cancelled" ? before.packs : 0;
+    if (delta) {
+      const changed = await tx.execute(sql`update retail_packs set stock=stock+${delta},revision=revision+1
+        where crop=${before.crop} and grams=${before.grams} and stock+${delta}>=0 returning stock`);
+      if(!changed.length) throw new InputError("Insufficient stock. Check the pack count before confirming.");
+    }
+    requireChange(await tx.execute(sql`update harvest_bookings set status=${v.status},
+      tracking=${v.tracking},note=${v.note},
+      revision=revision+1,updated_at=now() where id=${uuid} and revision=${revision} returning id`));
+    return uuid;
+  }
+  if (action === "delete-booking") {
+    if (form.get("confirm") !== "on") throw new InputError("Confirm permanent removal.");
+    requireChange(await tx.execute(sql`delete from harvest_bookings where id=${uuid}
+      and status in ('cancelled','delivered') and revision=${revision} returning id`));
+    return uuid;
+  }
   if (action === "delete-post") {
     requireChange(
       await tx.execute(

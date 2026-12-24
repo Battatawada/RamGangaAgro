@@ -14,7 +14,7 @@ export default async function ShopPreview() {
   const rice = photos.find(p => p.slot === "rice");
   return (
     <div className="container-page section">
-      <p className="type-eyebrow text-green">Private shop preview · Orders closed</p>
+      <p className="type-eyebrow text-green">Private reference rates · Public pack prices are managed under Bookings</p>
       <div className="mt-8 grid items-start gap-10 lg:grid-cols-2">
         {rice && <RiceGallery description={rice.description} secondary={photos.some(p => p.slot === "grain")} />}
         <div>
@@ -31,6 +31,7 @@ export default async function ShopPreview() {
           <p>Wholesale quotes depend on quantity, packing, destination and freight. Confirm pack sizes, stock, taxes and dispatch terms before taking orders.</p>
           <div className="mt-8 flex flex-wrap gap-5">
             <Link className="text-link" href="/admin/settings">Edit private shop prices</Link>
+            <Link className="text-link" href="/admin/bookings">Manage bookings</Link>
             <Link className="text-link" href="/admin/enquiries">Review buyer enquiries</Link>
           </div>
         </div>

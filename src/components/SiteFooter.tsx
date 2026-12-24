@@ -32,6 +32,7 @@ export async function SiteFooter({ hindi = false }: { hindi?: boolean }) {
             {trustDetails.phone && <a className="mt-2 block text-link" href={"tel:" + trustDetails.phone.replace(/[^+0-9]/g,"")}>{trustDetails.phone}</a>}
             <p className="mt-4 flex flex-wrap gap-5">
               <LanguageSwitch />
+              <Link href={hindi?"/hi/book":"/book"} className="text-link">{hindi?"बुकिंग":"Bookings"}</Link>
               <Link href={hindi ? "/hi/wholesale" : "/wholesale"} className="text-link">{hindi ? "थोक ख़रीद" : "Wholesale enquiries"}</Link>
             </p>
             {social.length > 0 ? (
