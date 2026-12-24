@@ -14,6 +14,7 @@ import {
 import type { PostRow, SettingsRow, Photo } from "@/server/farm-content";
 import { Editor } from "../Editor";
 import Bookings from "../Bookings";
+import Payments from "../Payments";
 
 type Message = {
   id: string;
@@ -475,6 +476,7 @@ export default async function AdminArea({
   const actor = await adminActor();
   const { area } = await params;
   if (area === "bookings") return <Bookings searchParams={searchParams} />;
+  if (area === "payments") return <Payments />;
   const page = Number((await searchParams).page ?? 1);
   if (
     !Object.hasOwn(titles, area) ||

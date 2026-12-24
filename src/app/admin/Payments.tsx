@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { sql } from "drizzle-orm";
-import { adminActor } from "@/server/admin-access";
 import { getDb } from "@/server/db";
 import { hasUat } from "@/server/payments/phonepe";
 import { wholesaleRecipients } from "@/server/actions/core/wholesale";
@@ -9,10 +8,9 @@ import { retailPacks } from "@/server/bookings";
 import type { PaymentTest } from "@/server/payments/test-orders";
 import { paymentStates, testPath, testRef, testTotal } from "@/content/payment-test";
 import { rupees, weight } from "@/content/bookings";
-import { Editor } from "../Editor";
+import { Editor } from "./Editor";
 
 export default async function Payments() {
-  await adminActor();
   const uat = hasUat();
   const [tests, packs] = await Promise.all([
     getDb().execute<PaymentTest>(sql`select * from payment_tests order by created_at desc limit 50`),
