@@ -18,21 +18,10 @@ export async function BookingPage({
   const tracking = track === "1";
   return (
     <div className="container-page booking-page pb-16 pt-3 sm:pt-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:mb-6">
-        <h1 className="text-sm font-medium text-green">{hi ? "घर के लिए अनाज" : "Grain for your home"}</h1>
-        <Link
-          href={base + "/book" + (tracking ? "" : "?track=1")}
-          className="text-link inline-flex min-h-11 items-center"
-        >
-          {tracking
-            ? hi
-              ? "नई बुकिंग"
-              : "New booking"
-            : hi
-              ? "बुकिंग की स्थिति देखें"
-              : "Track a booking"}
-        </Link>
-      </div>
+      <h1 className="sr-only">{hi ? "घर के लिए अनाज" : "Grain for your home"}</h1>
+      {tracking && <Link href={base + "/book"} className="text-link mb-3 inline-flex min-h-11 items-center">
+        {hi ? "नई बुकिंग" : "New booking"}
+      </Link>}
       <BookingDesk
         key={String(tracking) + crop + size}
         initialSize={size === "500" ? 500 : 1000}

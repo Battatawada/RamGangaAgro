@@ -365,7 +365,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                   <button type="button" disabled={count<=1} aria-label={t("Remove one pack","एक पैकेट घटाएँ")} onClick={()=>setCount(count-1)}>−</button>
                   <select
                     id="pack-count"
-                    className="min-h-12 rounded-md border border-line-strong px-5"
+                    className="cursor-pointer font-semibold tabular-nums"
                     value={count}
                     onChange={(e) => setCount(Number(e.target.value))}
                   >
