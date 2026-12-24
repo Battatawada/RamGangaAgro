@@ -7,6 +7,32 @@ import { bookingMessage, bookingSender } from "./booking-message";
 import { sendTransactionalEmail } from "./mail";
 import type { Receipt } from "@/content/bookings";
 
+async function submit(to: string, message: ReturnType<typeof bookingMessage>) {
+  const pass = process.env.BOOKING_SMTP_KEY?.trim();
+  const user = process.env.BOOKING_SMTP_LOGIN?.trim();
+  if (!pass && !user) {
+    return (await sendTransactionalEmail({ to, ...message }, {
+      key: process.env.BOOKING_BREVO_API_KEY ?? "", from: bookingSender,
+    })).sent;
+  }
+  if (!pass || !user) return false;
+  try {
+    const { createTransport } = await import("nodemailer");
+    const relay = createTransport({
+      host: "smtp-relay.brevo.com", port: 587, requireTLS: true, auth: { user, pass },
+      connectionTimeout: 6000, greetingTimeout: 6000, socketTimeout: 10000,
+      disableFileAccess: true, disableUrlAccess: true,
+    });
+    const result = await relay.sendMail({
+      from: bookingSender, replyTo: bookingSender, to: { name: "", address: to }, ...message,
+    });
+    return result.accepted.length === 1;
+  } catch (e) {
+    console.error("Booking relay failed.", e instanceof Error && "code" in e ? e.code : "unknown");
+    return false;
+  }
+}
+
 type Row = Receipt & {
   email: string;
   language: string;
@@ -18,13 +44,12 @@ export async function sendStage(row: Row) {
   const team = wholesaleRecipients();
   const test = row.test_name && team.includes(row.email);
   const accepted = { ...row.mail_sent };
-  const config = { key: process.env.BOOKING_BREVO_API_KEY ?? "", from: bookingSender };
   const send = async (to: string, internal: boolean) => {
     const key = internal ? createHash("sha256").update(to).digest("hex") : "customer";
     if (accepted[key]) return true;
-    const result = await sendTransactionalEmail({ to, ...bookingMessage(row, internal, test) }, config);
-    if (result.sent) accepted[key] = true;
-    return result.sent;
+    const sent = await submit(to, bookingMessage(row, internal, test));
+    if (sent) accepted[key] = true;
+    return sent;
   };
   const results = await Promise.all([send(row.email, false), ...team.map(to => send(to, true))]);
   return { customer: results[0], complete: team.length > 0 && results.every(Boolean), accepted };

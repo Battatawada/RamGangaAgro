@@ -3,6 +3,12 @@ import { bookingMessage } from "@/server/booking-message";
 import { sendStage } from "@/server/booking-mail";
 import { stages, type Stage } from "@/content/bookings";
 
+const { relay, sendMail } = vi.hoisted(() => {
+  const sendMail = vi.fn().mockResolvedValue({ accepted: ["recipient"] });
+  return { relay: vi.fn(() => ({ sendMail })), sendMail };
+});
+vi.mock("nodemailer", () => ({ createTransport: relay }));
+
 const row = {
   reference: "DEADBEEF01234567", crop: "raktshali-rice", grams: 500, packs: 2,
   email: "buyer@example.org", test_name: false, language: "hi", mail_sent: {},
@@ -31,6 +37,8 @@ it("localises every stage and keeps tracking and contact details out of team mai
 });
 
 it("isolates recipients, uses the branded alias and retries only a failed team address", async () => {
+  vi.stubEnv("BOOKING_SMTP_KEY", "");
+  vi.stubEnv("BOOKING_SMTP_LOGIN", "");
   vi.stubEnv("BOOKING_BREVO_API_KEY", "unit-only");
   vi.stubEnv("WHOLESALE_ALERT_EMAILS", "a@example.org,b@example.org,A@example.org,c@example.org,d@example.org");
   const mock = vi.fn().mockResolvedValue({ ok: true }).mockResolvedValueOnce({ok:true}).mockResolvedValueOnce({ok:false, status:503});
@@ -48,4 +56,23 @@ it("isolates recipients, uses the branded alias and retries only a failed team a
   expect(body.replyTo).toEqual(body.sender);
   expect(body.htmlContent).toContain("tel:+919602286531");
   expect(body.textContent).toContain("https://rgagro.me");
+});
+
+it("uses TLS and never repeats an uncertain SMTP delivery through HTTP", async () => {
+  vi.stubEnv("BOOKING_SMTP_KEY", "mock");
+  vi.stubEnv("BOOKING_SMTP_LOGIN", "test@example.org");
+  vi.stubEnv("WHOLESALE_ALERT_EMAILS", "team@example.org");
+  const http = vi.fn();
+  vi.stubGlobal("fetch", http);
+  sendMail.mockRejectedValueOnce(new Error("timeout"));
+  const result = await sendStage(row);
+  expect(result.complete).toBe(false);
+  expect(sendMail).toHaveBeenCalledTimes(2);
+  expect(relay).toHaveBeenCalledWith(expect.objectContaining({
+    host: "smtp-relay.brevo.com", port: 587, requireTLS: true,
+  }));
+  const retry = await sendStage({ ...row, mail_sent: result.accepted });
+  expect(retry.complete).toBe(true);
+  expect(sendMail).toHaveBeenCalledTimes(3);
+  expect(http).not.toHaveBeenCalled();
 });
