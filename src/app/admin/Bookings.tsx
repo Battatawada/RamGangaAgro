@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { sql } from "drizzle-orm";
-import { adminActor } from "@/server/admin-access";
 import { getDb } from "@/server/db";
 import { availability, retailPacks } from "@/server/bookings";
 import {
@@ -12,7 +11,7 @@ import {
   weight,
   type Receipt,
 } from "@/content/bookings";
-import { Editor } from "../Editor";
+import { Editor } from "./Editor";
 
 type Booking = Receipt & {
   id: string;
@@ -140,7 +139,6 @@ export default async function Bookings({
 }: {
   searchParams: Promise<{ stage?: string; ref?: string; page?: string }>;
 }) {
-  await adminActor();
   const query = await searchParams;
   const page = Math.max(1, Math.min(100000, parseInt(query.page || "1", 10) || 1));
   const stage = query.stage && Object.hasOwn(stages, query.stage) ? query.stage : "";

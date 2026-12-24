@@ -13,6 +13,7 @@ import {
 } from "@/server/farm-fields";
 import type { PostRow, SettingsRow, Photo } from "@/server/farm-content";
 import { Editor } from "../Editor";
+import Bookings from "../Bookings";
 
 type Message = {
   id: string;
@@ -469,10 +470,11 @@ export default async function AdminArea({
   searchParams,
 }: {
   params: Promise<{ area: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; stage?: string; ref?: string }>;
 }) {
   const actor = await adminActor();
   const { area } = await params;
+  if (area === "bookings") return <Bookings searchParams={searchParams} />;
   const page = Number((await searchParams).page ?? 1);
   if (
     !Object.hasOwn(titles, area) ||
