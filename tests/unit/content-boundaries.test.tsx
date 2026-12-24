@@ -29,7 +29,7 @@ describe("public content boundaries", () => {
     const wheat = crops.find((crop) => crop.slug === "wheat");
 
     expect(raktshali?.name).toBe("Raktshali rice");
-    expect(raktshali?.summary).toBe("Grown at Ram Ganga Agro. It is not for sale.");
+    expect(raktshali?.summary).toBe("Grown at Ram Ganga Naturals. It is not for sale.");
     expect(raktshali?.status).toBe("currently_growing");
     expect(raktshali?.purchasable).toBe(false);
     expect(raktshali?.productSlug).toBeNull();
@@ -37,7 +37,7 @@ describe("public content boundaries", () => {
     expect(raktshali?.season).toBeNull();
 
     expect(wheat?.name).toBe("Wheat");
-    expect(wheat?.summary).toBe("Grown at Ram Ganga Agro.");
+    expect(wheat?.summary).toBe("Grown at Ram Ganga Naturals.");
     expect(wheat?.status).toBeNull();
     expect(wheat?.purchasable).toBe(false);
     expect(wheat?.productSlug).toBeNull();

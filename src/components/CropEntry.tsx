@@ -42,7 +42,7 @@ export function CropEntry({
       >
         <div className="relative aspect-[8/5] overflow-hidden rounded-sm bg-green-soft">
           <Image unoptimized src={photo ? "/farm-photo/" + photo.slot : "/rg-logo.png"}
-            alt={photo?.description ?? (hindi ? "राम गंगा एग्रो" : "Ram Ganga Agro")} fill
+            alt={photo?.description ?? (hindi ? "राम गंगा नैचुरल्स" : "Ram Ganga Naturals")} fill
             className={(photo ? "object-cover" : "object-contain p-10") + " transition-transform duration-500 group-hover:scale-[1.035]"} />
         </div>
         <div className="mt-6 border-t border-line pt-5">

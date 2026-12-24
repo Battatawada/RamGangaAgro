@@ -68,13 +68,13 @@ export async function sendTransactionalEmail(input: SendInput): Promise<SendResu
 
 export function contactAutoReplyCopy(): { subject: string; text: string } {
   return {
-    subject: "We received your note — Ram Ganga Agro",
+    subject: "We received your note — Ram Ganga Naturals",
     text: [
-      "Thank you for writing to Ram Ganga Agro.",
+      "Thank you for writing to Ram Ganga Naturals.",
       "",
       "Your message is stored for the farm to read. This is an automatic confirmation, not a personal reply.",
       "",
-      "Ram Ganga Agro",
+      "Ram Ganga Naturals",
       "https://rgagro.me",
     ].join("\n"),
   };

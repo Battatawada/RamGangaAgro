@@ -40,7 +40,7 @@ export function resolveSiteUrl(value: string | undefined): string {
 const origin = resolveSiteUrl(process.env.SITE_URL);
 
 export const site = {
-  name: "Ram Ganga Agro",
+  name: "Ram Ganga Naturals",
   domain: new URL(origin).hostname,
   url: origin,
   /**
@@ -48,7 +48,7 @@ export const site = {
    * Confirmed facts only.
    */
   description:
-    "Ram Ganga Agro grows Raktshali rice and wheat at Mamoni, Baran district, Rajasthan. The farm practices natural farming.",
+    "Ram Ganga Naturals grows Raktshali rice and wheat at Mamoni, Baran district, Rajasthan. The farm practices natural farming.",
 } as const;
 
 export type NavLink = {

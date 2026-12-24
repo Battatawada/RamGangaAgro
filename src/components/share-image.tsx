@@ -5,7 +5,7 @@ import { ImageResponse } from "next/og";
 export const shareSize = { width: 1200, height: 630 };
 export const shareContentType = "image/png";
 export const shareAlt =
-  "Ram Ganga Agro. Raktshali rice and wheat at Mamoni, Baran, Rajasthan.";
+  "Ram Ganga Naturals. Raktshali rice and wheat at Mamoni, Baran, Rajasthan.";
 
 export function shareImageLines(input?: { title?: string; description?: string }) {
   return {
@@ -14,7 +14,7 @@ export function shareImageLines(input?: { title?: string; description?: string }
       "Raktshali rice and wheat at Mamoni, Baran, Rajasthan.",
     description:
       input?.description ??
-      "Ram Ganga Agro grows Raktshali rice and wheat in Baran district, Rajasthan.",
+      "Ram Ganga Naturals grows Raktshali rice and wheat in Baran district, Rajasthan.",
   };
 }
 
@@ -46,7 +46,7 @@ export function shareImage(input?: { title?: string; description?: string }) {
               color: "#1C3328",
             }}
           >
-            RAM GANGA AGRO
+            RAM GANGA NATURALS
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>

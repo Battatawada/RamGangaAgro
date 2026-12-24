@@ -19,7 +19,7 @@ export default async function FollowPage() {
             <h1 className="type-h1">You are on the list.</h1>
             <div className="prose-page mt-8">
               <p className="text-ink-muted">
-                You will receive one email from Ram Ganga Agro when the next
+                You will receive one email from Ram Ganga Naturals when the next
                 harvest of Raktshali rice or wheat is available. Until then, there
                 is no other mail.
               </p>

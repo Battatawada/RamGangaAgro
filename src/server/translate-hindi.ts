@@ -16,7 +16,7 @@ let model: ReturnType<typeof loadModel> | undefined;
 const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
 
 const glossary = new Map([
-  ["ram ganga agro", "राम गंगा एग्रो"], ["mamoni", "मामोनी"], ["raktshali rice", "रक्तशाली चावल"],
+  ["ram ganga naturals", "राम गंगा नैचुरल्स"], ["mamoni", "मामोनी"], ["raktshali rice", "रक्तशाली चावल"],
   ["raktshali", "रक्तशाली"], ["gir cows", "गिर गायें"], ["gir bull", "गिर साँड़"],
   ["wheat", "गेहूँ"], ["natural farming", "प्राकृतिक खेती"], ["subhash palekar", "सुभाष पालेकर"],
 ]);

@@ -50,7 +50,7 @@ export function ogLinesForPath(path: string): { title: string; description: stri
   }
 
   return shareImageLines({
-    title: "Ram Ganga Agro",
+    title: "Ram Ganga Naturals",
     description: "Farm at Mamoni, Baran district, Rajasthan.",
   });
 }

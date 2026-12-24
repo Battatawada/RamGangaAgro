@@ -40,7 +40,7 @@ export function prepareReview(group: string, input: Fields, previous: Review | n
   const draft: Fields = {};
   for (const [key, text] of entries) {
     if (previous?.source[key] === text && previous.draft[key]) draft[key] = previous.draft[key];
-    else if (text === "Ram Ganga Agro") draft[key] = "राम गंगा एग्रो";
+    else if (text === "Ram Ganga Naturals") draft[key] = "राम गंगा नैचुरल्स";
     else if (!/[a-z]/i.test(text)) draft[key] = text;
   }
   return {

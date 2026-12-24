@@ -15,7 +15,8 @@ export function pageMeta(input: {
   /** Journal notes use Article. Everything else stays a website. */
   type?: "website" | "article";
 }): Metadata {
-  const fullTitle = input.absoluteTitle
+  const absolute = input.absoluteTitle || input.title.includes(site.name);
+  const fullTitle = absolute
     ? input.title
     : `${input.title} — ${site.name}`;
   const canonical =
@@ -23,7 +24,7 @@ export function pageMeta(input: {
   const type = input.type ?? "website";
 
   return {
-    title: input.absoluteTitle ? { absolute: input.title } : input.title,
+    title: absolute ? { absolute: input.title } : input.title,
     description: input.description,
     alternates: { canonical },
     openGraph: {

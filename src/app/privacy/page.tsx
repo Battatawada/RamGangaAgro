@@ -44,13 +44,13 @@ export default async function PrivacyPage() {
         ) : (
           <div className="prose-page mt-8">
             <p className="text-ink-muted">
-              This page explains what Ram Ganga Agro collects on rgagro.me, why
+              This page explains what Ram Ganga Naturals collects on rgagro.me, why
               it is kept, and how you can ask for removal.
             </p>
 
             <h2 className="type-h2 mt-10">Who we are</h2>
             <p className="mt-4 text-ink-muted">
-              Ram Ganga Agro is a farm in Mamoni, Shahbad tehsil, Baran
+              Ram Ganga Naturals is a farm in Mamoni, Shahbad tehsil, Baran
               district, Rajasthan. You can reach us through the{" "}
               <Link href="/contact" className="text-link">
                 contact page

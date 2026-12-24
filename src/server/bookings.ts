@@ -7,14 +7,16 @@ import type { newBooking } from "./booking-rules";
 import type { z } from "zod";
 import { sendTransactionalEmail } from "./mail";
 
-export type Availability = { crop: Grain; accepting: boolean; revision: number };
+export type Availability = { crop: Grain; accepting: boolean; revision: number; stock_grams: number };
 export async function availability() {
   if (!contentEnabled()) return [];
   return getDb().execute<Availability>(sql`select * from booking_availability order by crop`);
 }
 export async function retailPacks() {
   if (!contentEnabled()) return [];
-  return getDb().execute<Pack>(sql`select * from retail_packs order by crop,grams`);
+  return getDb().execute<Pack>(sql`select p.crop,p.grams,p.price_paise,p.freight_paise,p.revision,
+    a.stock_grams / p.grams as stock from retail_packs p join booking_availability a using(crop)
+    order by p.crop,p.grams`);
 }
 export const publicColumns = sql`reference,crop,grams,packs,status,price_paise,freight_paise,
   case when status in ('dispatched','delivered') then tracking else '' end as tracking`;
@@ -25,12 +27,13 @@ export async function createBooking(
 ) {
   return db.transaction(async (tx) => {
     const [gate] = await tx.execute(
-      sql`select accepting from booking_availability where crop=${d.crop} for share`,
+      sql`select accepting from booking_availability where crop=${d.crop}
+        and stock_grams >= ${d.packs * d.grams} for share`,
     );
     if (gate?.accepting) {
       const [pack] =
-        await tx.execute<Pack>(sql`select * from retail_packs where crop=${d.crop} and grams=${d.grams}
-        and revision=${d.revision} and stock>=${d.packs} and price_paise is not null and freight_paise is not null for share`);
+        await tx.execute<Pick<Pack, "price_paise" | "freight_paise">>(sql`select price_paise,freight_paise from retail_packs where crop=${d.crop} and grams=${d.grams}
+        and revision=${d.revision} and price_paise is not null and freight_paise is not null for share`);
       if (pack) {
         const [created] = await tx.execute<Receipt>(sql`
         insert into harvest_bookings(request_key,crop,grams,packs,name,email,phone,pin,language,address,price_paise,freight_paise)
@@ -52,7 +55,7 @@ export function sendReceipt(d: z.infer<typeof newBooking>, reference: string) {
   return sendTransactionalEmail({
     to: d.email,
     subject:
-      (hi ? "राम गंगा एग्रो · बुकिंग अनुरोध " : "Ram Ganga Agro · Booking request ") + reference,
+      (hi ? "राम गंगा नैचुरल्स · बुकिंग अनुरोध " : "Ram Ganga Naturals · Booking request ") + reference,
     text: [
       hi ? "आपका अनुरोध मिल गया है।" : "Thank you. We received your request.",
       grains[d.crop][hi ? 1 : 0] + " · " + d.packs + " × " + weight(d.grams, hi),

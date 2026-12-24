@@ -115,7 +115,7 @@ describe("the homepage says what it is allowed to say", () => {
     expect(html).toContain('rel="canonical"');
     expect(html).toContain("https://rgagro.me");
     expect(html).toContain('property="og:title"');
-    expect(html).toContain("Ram Ganga Agro");
+    expect(html).toContain("Ram Ganga Naturals");
   });
 
   it("does not link a shop, a cart or an account", async () => {
@@ -133,7 +133,7 @@ describe("the crop page", () => {
 
     expect(html).not.toContain('content="noindex, follow"');
     expect(html).toContain("Raktshali rice");
-    expect(html).toContain("Grown at Ram Ganga Agro. It is not for sale.");
+    expect(html).toContain("Grown at Ram Ganga Naturals. It is not for sale.");
     expect(html).toContain("Currently growing");
     for (const forbidden of ["₹", "Add to cart", "red rice", "traditional", "TBD"]) {
       expect(html, forbidden).not.toContain(forbidden);
@@ -145,9 +145,9 @@ describe("the crop page", () => {
 
     expect(html).not.toContain('content="noindex, follow"');
     expect(html).toContain("Wheat");
-    expect(html).toContain("Grown at Ram Ganga Agro.");
+    expect(html).toContain("Grown at Ram Ganga Naturals.");
     expect(html).toContain(
-      "Wheat is grown at Ram Ganga Agro alongside Raktshali rice",
+      "Wheat is grown at Ram Ganga Naturals alongside Raktshali rice",
     );
     expect(html).not.toContain("Currently growing");
     expect(html).not.toContain("It is not for sale.");

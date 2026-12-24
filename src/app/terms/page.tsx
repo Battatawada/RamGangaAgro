@@ -41,7 +41,7 @@ export default async function TermsPage() {
           <div className="prose-page mt-8">
             <h2 className="type-h2">What this site is</h2>
             <p className="mt-4 text-ink-muted">
-              Ram Ganga Agro publishes information about its farm at Mamoni,
+              Ram Ganga Naturals publishes information about its farm at Mamoni,
               Baran district, Rajasthan. Nothing on rgagro.me is an offer to
               sell grain online today. Enquiries and waitlist signups are not
               orders.

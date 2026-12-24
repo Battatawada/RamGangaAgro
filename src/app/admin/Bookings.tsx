@@ -29,7 +29,7 @@ type Booking = Receipt & {
 function BookingRow({ row: r }: { row: Booking }) {
   const total = bookingTotal(r);
   const hi = r.language === "hi";
-  const subject = (hi ? "राम गंगा एग्रो · " : "Ram Ganga Agro · ") + r.reference;
+  const subject = (hi ? "राम गंगा नैचुरल्स · " : "Ram Ganga Naturals · ") + r.reference;
   const body = [
     grains[r.crop][hi ? 1 : 0] + " · " + r.packs + " × " + weight(r.grams, hi),
     stages[r.status][hi ? 1 : 0],
@@ -160,16 +160,17 @@ export default async function Bookings({
     <div className="container-page section">
       <h1 className="type-h1">Harvest bookings</h1>
       <p className="my-5 max-w-3xl">
-        Set the final price per pack, flat delivery charge per booking and available packs. Leave a
-        price or delivery blank to keep a pack closed. Stock is deducted on confirmation and
-        restored on cancellation before dispatch. Click their email to send an update yourself.
+        Both pack sizes draw from the same stock for each crop. A blank price or delivery
+        charge keeps that size closed. Confirming a booking deducts its weight. Cancelling
+        before dispatch restores it. Click the customer’s email to send an update.
         Confirm only after agreement. No payment is collected here.
       </p>
       <div className="grid items-start gap-10 lg:grid-cols-[1fr_2fr]">
         <aside className="grid gap-6 rounded-lg bg-green-soft p-6">
-          <h2 className="type-h3">Accept requests</h2>
+          <h2 className="type-h3">Stock and availability</h2>
           {options.map((o) => (
-            <div key={o.crop}>
+            <div key={o.crop} className="border-t border-line-strong pt-4">
+              <h3 className="type-h3">{grains[o.crop][0]} · {o.stock_grams / 1000} kg</h3>
               <Editor
                 operation="booking-availability"
                 id={o.crop}
@@ -177,7 +178,21 @@ export default async function Bookings({
                 label="Save availability"
               >
                 <label>
-                  {grains[o.crop][0]}
+                  Shared stock (kg)
+                  <input
+                    key={o.revision}
+                    className="field-input"
+                    name="stockKg"
+                    type="number"
+                    min="0"
+                    max="999999.5"
+                    step="0.5"
+                    required
+                    defaultValue={o.stock_grams / 1000}
+                  />
+                </label>
+                <label>
+                  {grains[o.crop][0]} bookings
                   <select
                     key={o.revision}
                     name="accepting"
@@ -194,7 +209,7 @@ export default async function Bookings({
                 .map((p) => (
                   <details key={p.grams} className="mt-4">
                     <summary className="text-link cursor-pointer">
-                      {weight(p.grams)} · {p.stock} left ·{" "}
+                      {weight(p.grams)} · up to {p.stock} packs ·{" "}
                       {p.price_paise === null ? "Price pending" : rupees(p.price_paise)}
                       {p.freight_paise === null ? " · Delivery pending" : ""}
                     </summary>
@@ -226,17 +241,6 @@ export default async function Bookings({
                             min="0"
                             step="0.01"
                             defaultValue={p.freight_paise === null ? "" : p.freight_paise / 100}
-                          />
-                        </label>
-                        <label>
-                          Packs available
-                          <input
-                            className="field-input"
-                            name="stock"
-                            type="number"
-                            min="0"
-                            required
-                            defaultValue={p.stock}
                           />
                         </label>
                       </div>

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { newBooking, findBooking, updateProblem, packUpdate } from "@/server/booking-rules";
+import { newBooking, findBooking, updateProblem, packUpdate, stockGrams } from "@/server/booking-rules";
 import { bookingTotal, ready, type Pack } from "@/content/bookings";
 import { wholesaleRecipients } from "@/server/actions/core/wholesale";
 
@@ -26,8 +26,15 @@ it("keeps rates visible without accepting requests until stock and delivery are 
     }),
   ).toBe(79500);
   expect(
-    packUpdate.parse({ grams: "500", price: "250", freight: "", stock: "3" }).freight,
+    packUpdate.parse({ grams: "500", price: "250", freight: "" }).freight,
   ).toBeNull();
+});
+it("tracks one crop balance as whole grams, in half-kilo increments", () => {
+  expect(stockGrams.parse("50")).toBe(50000);
+  expect(stockGrams.parse("49.50")).toBe(49500);
+  expect(stockGrams.parse("0")).toBe(0);
+  for (const value of ["", "-1", "1.25", "1e4", "1000000"])
+    expect(stockGrams.safeParse(value).success).toBe(false);
 });
 it("validates household input independently of client pricing", () => {
   const data = {

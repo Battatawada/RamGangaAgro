@@ -11,7 +11,7 @@ export async function hindiFarm() {
 }
 
 export function hindiMeta(path: string, label = hindiPages.get(path)): Metadata {
-  const title = (label ?? "पन्ना नहीं मिला") + " | राम गंगा एग्रो";
+  const title = (label ?? "पन्ना नहीं मिला") + " | राम गंगा नैचुरल्स";
   const description = "हम राजस्थान के बारां ज़िले में मामोनी गाँव के किसान हैं। यहाँ हम रक्तशाली धान और गेहूँ की प्राकृतिक खेती करते हैं।";
   return {
     title: { absolute: title }, description,

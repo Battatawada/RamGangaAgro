@@ -230,7 +230,7 @@ export async function sendOrderConfirmation(orderId: string): Promise<void> {
 
   const result = await sendTransactionalEmail({
     to: order.email,
-    subject: `Order ${orderId} — Ram Ganga Agro`,
+    subject: `Order ${orderId} — Ram Ganga Naturals`,
     text: [
       "Thank you. Payment for this order is confirmed.",
       "",
@@ -239,7 +239,7 @@ export async function sendOrderConfirmation(orderId: string): Promise<void> {
       "",
       ...lines,
       "",
-      "Ram Ganga Agro",
+      "Ram Ganga Naturals",
       "https://rgagro.me",
     ].join("\n"),
   });

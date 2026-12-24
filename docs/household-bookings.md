@@ -9,8 +9,8 @@ Rice starts at ₹250 for 500 g and ₹400 for 1 kg. Two 500 g packs cost ₹500
 ## Opening a pack
 
 1. Check the lot, milling, packaging, net weight, applicable labels, business details, serviceable locations, delivery charges and returns process before accepting requests. Decide how confirmed orders will be settled offline. No payment gateway runs on this site.
-2. In [Admin → Bookings](https://rgagro.me/admin/bookings), keep the crop paused while preparing stock. Open each weight, set the final retail rate per pack, enter the delivery charge per booking and count the packs physically available. Blank delivery keeps the pack closed. Zero delivery means free delivery.
-3. Avoid counting the same loose rice as stock in both pack sizes. Use only quantities set aside for each size. Review prices in both languages. Set the crop to Open for requests when ready. Zero packs, a missing price, a blank delivery charge or a paused crop prevents new requests.
+2. In [Admin → Bookings](https://rgagro.me/admin/bookings), pause the crop while preparing stock. Enter the total weight available to households once, in 0.5 kg steps. Exclude grain set aside for wholesale. For each pack size, set the retail price and flat delivery charge per booking. Blank delivery keeps that size closed. Zero delivery means free delivery.
+3. The pack counts are alternatives. With 50 kg you can pack 100 half-kilo bags, 50 one-kilo bags, or a mix. Confirming three half-kilo bags leaves 48.5 kg, enough for up to 48 one-kilo bags. Check both languages before opening the crop. A missing price, blank delivery charge, paused crop or insufficient weight blocks requests.
 4. For each request, the customer chooses one grain and one size, selects 1–20 packs subject to stock, enters a name, Indian mobile number, email and delivery address, checks the total, agrees to the terms and submits. The delivery charge applies once. PIN validation checks the format only. Confirm serviceability manually.
 
 ## Daily fulfilment

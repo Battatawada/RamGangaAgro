@@ -57,6 +57,20 @@
       "when": 1798156800002,
       "tag": "0007_rice_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798156800003,
+      "tag": "0008_shared_grain",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798156800004,
+      "tag": "0009_naturals_byline",
+      "breakpoints": true
     }
   ]
 }

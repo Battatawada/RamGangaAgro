@@ -165,7 +165,7 @@ export default async function CropPage({ params }: Params) {
                 <Link href="/our-farm/practices" className="text-link">
                   {crop.slug === "wheat"
                     ? "The farm’s natural farming practice"
-                    : "Natural farming at Ram Ganga Agro"}
+                    : "Natural farming at Ram Ganga Naturals"}
                 </Link>
                 <Link href="/our-farm/the-land" className="text-link">
                   The land
@@ -178,7 +178,7 @@ export default async function CropPage({ params }: Params) {
           ) : (
             <p className="mb-16 flex flex-wrap gap-x-6 gap-y-2">
               <Link href="/our-farm/practices" className="text-link">
-                Natural farming at Ram Ganga Agro
+                Natural farming at Ram Ganga Naturals
               </Link>
               <Link href="/our-farm/the-land" className="text-link">
                 The land

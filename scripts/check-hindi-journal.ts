@@ -13,7 +13,7 @@ import { translateHindi } from "../src/server/translate-hindi";
 const slug = "journal-check-" + randomUUID();
 const original = {
   slug, title: "Website check", excerpt: "A temporary test of our journal.",
-  body: "We grow rice.", crop: "", byline: "Ram Ganga Agro",
+  body: "We grow rice.", crop: "", byline: "Ram Ganga Naturals",
   published_on: "2021-01-01", state: "draft",
 };
 const edited = { ...original, title: "Website check for our farm journal",
@@ -22,7 +22,7 @@ const reviewed = {
   "hi-title": "वेबसाइट की जाँच · खेत की डायरी",
   "hi-excerpt": "हम अपनी डायरी के पन्ने जाँच रहे हैं।",
   "hi-body": "यह वेबसाइट की जाँच के लिए एक अस्थायी लेख है।\n\nहम धान और गेहूँ उगाते हैं।",
-  "hi-byline": "राम गंगा एग्रो",
+  "hi-byline": "राम गंगा नैचुरल्स",
 };
 
 async function page(path: string) {

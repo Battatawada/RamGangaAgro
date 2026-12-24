@@ -4,7 +4,7 @@ import type { Photo } from "@/server/farm-content";
 
 export function FieldHero({ views }: { views: Photo[] }) {
   return (
-    <section aria-label="Ram Ganga Agro in Mamoni" className="field-hero">
+    <section aria-label="Ram Ganga Naturals in Mamoni" className="field-hero">
       <div className="container-page field-spread">
         <div className="field-intro">
           <p className="field-place">Baran district, Rajasthan</p>

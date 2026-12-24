@@ -19,7 +19,7 @@ export async function SiteFooter({ hindi = false }: { hindi?: boolean }) {
           <div className="max-w-[34ch]">
             <Link href={hindi ? "/hi" : "/"} className="inline-flex"><Brand hindi={hindi} /></Link>
             <p className="mt-3 text-ink-muted">
-              {hindi ? "हम मामोनी गाँव में प्राकृतिक खेती करते हैं। हमारा गाँव राजस्थान के बारां ज़िले की शाहबाद तहसील में है।" : <>Ram Ganga Agro practices natural farming. {farmLocation}.</>}
+              {hindi ? "हम मामोनी गाँव में प्राकृतिक खेती करते हैं। हमारा गाँव राजस्थान के बारां ज़िले की शाहबाद तहसील में है।" : <>Ram Ganga Naturals practices natural farming. {farmLocation}.</>}
             </p>
             {trustDetails.fssai ? (
               <p className="type-caption mt-3">FSSAI: {trustDetails.fssai}</p>
@@ -32,7 +32,6 @@ export async function SiteFooter({ hindi = false }: { hindi?: boolean }) {
             {trustDetails.phone && <a className="mt-2 block text-link" href={"tel:" + trustDetails.phone.replace(/[^+0-9]/g,"")}>{trustDetails.phone}</a>}
             <p className="mt-4 flex flex-wrap gap-5">
               <LanguageSwitch />
-              <Link href={hindi?"/hi/book":"/book"} className="text-link">{hindi?"बुकिंग":"Bookings"}</Link>
               <Link href={hindi ? "/hi/wholesale" : "/wholesale"} className="text-link">{hindi ? "थोक ख़रीद" : "Wholesale enquiries"}</Link>
             </p>
             {social.length > 0 ? (

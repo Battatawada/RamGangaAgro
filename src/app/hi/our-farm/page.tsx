@@ -21,7 +21,7 @@ export default async function Farm() {
     <div className="container-page section">
       <div className="family-spread">
         <div>
-          <p className="type-eyebrow">राम गंगा एग्रो</p>
+          <p className="type-eyebrow">राम गंगा नैचुरल्स</p>
           <h1 className="type-h1 mt-4">मामोनी में हमारा खेत</h1>
           <p className="type-deck mt-5">हम अपने खेतों के लिए खाद कैसे बनाते हैं? आइए, आपको अपनी गोशाला दिखाएँ।</p>
           {farm.others && <p className="mt-4 whitespace-pre-line">अन्य फ़सलें · {farm.others}</p>}

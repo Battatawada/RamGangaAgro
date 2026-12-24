@@ -47,15 +47,14 @@ const amount = z
   .trim()
   .regex(/^(?:\d{1,6}(?:\.\d{1,2})?)?$/)
   .transform((v) => (v === "" ? null : Math.round(Number(v) * 100)));
+export const stockGrams = z.string().trim()
+  .regex(/^\d{1,6}(?:\.[05]0*)?$/)
+  .transform((kg) => Number(kg) * 1000);
 export const packUpdate = z
   .object({
     grams: z.enum(["500", "1000"]).transform(Number),
     price: amount,
     freight: amount,
-    stock: z
-      .string()
-      .regex(/^\d{1,6}$/)
-      .transform(Number),
   })
   .refine((d) => d.price !== 0);
 export const bookingUpdate = z.object({

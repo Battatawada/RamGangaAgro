@@ -11,7 +11,7 @@ export const metadata = hindiMeta("/");
 export default async function Home() {
   const [{ views, photos }, [latest]] = await Promise.all([hindiFarm(), hindiPosts()]);
   return <>
-    <section aria-label="मामोनी में राम गंगा एग्रो" className="field-hero">
+    <section aria-label="मामोनी में राम गंगा नैचुरल्स" className="field-hero">
       <div className="container-page field-spread">
         <div className="field-intro">
           <p className="field-place">ज़िला बारां, राजस्थान</p>

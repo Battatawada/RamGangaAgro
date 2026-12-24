@@ -74,7 +74,7 @@ export const crops: Crop[] = [
   {
     slug: "raktshali-rice",
     name: "Raktshali rice",
-    summary: "Grown at Ram Ganga Agro. It is not for sale.",
+    summary: "Grown at Ram Ganga Naturals. It is not for sale.",
     status: "currently_growing",
     purchasable: false,
     pricePaise: null,
@@ -86,7 +86,7 @@ export const crops: Crop[] = [
     essayTitle: "A handful from Mamoni",
     facts: null,
     onThisFarm: [
-      "Raktshali (also spelled Rakthashali or Raktashali) is grown at Ram Ganga Agro alongside wheat. The farm practices natural farming.",
+      "Raktshali (also spelled Rakthashali or Raktashali) is grown at Ram Ganga Naturals alongside wheat. The farm practices natural farming.",
     ],
     inTheField: null,
     harvest: null,
@@ -112,7 +112,7 @@ export const crops: Crop[] = [
   {
     slug: "wheat",
     name: "Wheat",
-    summary: "Grown at Ram Ganga Agro.",
+    summary: "Grown at Ram Ganga Naturals.",
     status: null,
     purchasable: false,
     pricePaise: null,
@@ -124,7 +124,7 @@ export const crops: Crop[] = [
     essayTitle: "The wheat behind a roti",
     facts: null,
     onThisFarm: [
-      "Wheat is grown at Ram Ganga Agro alongside Raktshali rice. The farm practices natural farming.",
+      "Wheat is grown at Ram Ganga Naturals alongside Raktshali rice. The farm practices natural farming.",
     ],
     inTheField: null,
     harvest: null,

@@ -21,112 +21,112 @@ type PageSeo = {
 export const publicPageSeo = [
   {
     path: "/",
-    title: "Ram Ganga Agro — Raktshali rice and wheat in Baran, Rajasthan",
-    description: `Ram Ganga Agro grows Raktshali (Rakthashali) rice and wheat at ${farmLocation}. The farm practices natural farming. Nothing on this site is for sale yet.`,
+    title: "Ram Ganga Naturals — Raktshali rice and wheat in Baran, Rajasthan",
+    description: `Ram Ganga Naturals grows Raktshali (Rakthashali) rice and wheat at ${farmLocation}. The farm practices natural farming. Nothing on this site is for sale yet.`,
     absoluteTitle: true,
   },
   {
     path: "/our-farm",
-    title: "Our farm at Mamoni, Baran | Ram Ganga Agro",
-    description: `Ram Ganga Agro is a working farm at ${farmLocation}. Explore the land, natural farming and the grains we grow.`,
+    title: "Our farm at Mamoni, Baran | Ram Ganga Naturals",
+    description: `Ram Ganga Naturals is a working farm at ${farmLocation}. Explore the land, natural farming and the grains we grow.`,
   },
   {
     path: "/our-farm/story",
-    title: "Our story | Ram Ganga Agro",
+    title: "Our story | Ram Ganga Naturals",
     description: `Why we began farming in 2021 and how we grow rice and wheat in Mamoni, Rajasthan.`,
   },
   {
     path: "/our-farm/the-land",
-    title: "The land at Mamoni | Ram Ganga Agro",
-    description: `Where Ram Ganga Agro grows its crops at ${farmLocation}.`,
+    title: "The land at Mamoni | Ram Ganga Naturals",
+    description: `Where Ram Ganga Naturals grows its crops at ${farmLocation}.`,
   },
   {
     path: "/our-farm/practices",
-    title: "Natural farming practices | Ram Ganga Agro",
+    title: "Natural farming practices | Ram Ganga Naturals",
     description: `How we use Subhash Palekar’s natural farming methods and by-products from our cows in Mamoni, Rajasthan.`,
   },
   {
     path: "/grow",
-    title: "What we grow at Mamoni, Baran | Ram Ganga Agro",
-    description: `Raktshali (Rakthashali) rice and wheat grown at ${farmLocation} by Ram Ganga Agro. A name here is a crop in the field, not a product for sale.`,
+    title: "What we grow at Mamoni, Baran | Ram Ganga Naturals",
+    description: `Raktshali (Rakthashali) rice and wheat grown at ${farmLocation} by Ram Ganga Naturals. A name here is a crop in the field, not a product for sale.`,
   },
   {
     path: "/journal",
-    title: "Farm journal | Ram Ganga Agro",
+    title: "Farm journal | Ram Ganga Naturals",
     description: `Family stories and notes on growing Raktshali rice and wheat at ${farmLocation}.`,
   },
   {
     path: "/contact",
-    title: "Contact Ram Ganga Agro, Baran | Enquiries",
-    description: `Write to Ram Ganga Agro at ${farmLocation} about Raktshali rice, wheat, or wholesale enquiries.`,
+    title: "Contact Ram Ganga Naturals, Baran | Enquiries",
+    description: `Write to Ram Ganga Naturals at ${farmLocation} about Raktshali rice, wheat, or wholesale enquiries.`,
   },
   {
     path: "/follow",
-    title: "First-harvest waitlist | Ram Ganga Agro",
-    description: `One email from Ram Ganga Agro when the next harvest of Raktshali rice or wheat is available from ${farmLocation}.`,
+    title: "First-harvest waitlist | Ram Ganga Naturals",
+    description: `One email from Ram Ganga Naturals when the next harvest of Raktshali rice or wheat is available from ${farmLocation}.`,
   },
   {
     path: "/unsubscribe",
     title: "Unsubscribe from harvest notes",
-    description: "Remove your email from the Ram Ganga Agro harvest list.",
+    description: "Remove your email from the Ram Ganga Naturals harvest list.",
     index: false,
   },
   {
     path: "/privacy",
-    title: "Privacy | Ram Ganga Agro",
+    title: "Privacy | Ram Ganga Naturals",
     description:
-      "How Ram Ganga Agro handles contact form messages, harvest waitlist signups, and website analytics.",
+      "How Ram Ganga Naturals handles contact form messages, harvest waitlist signups, and website analytics.",
   },
   {
     path: "/terms",
-    title: "Terms | Ram Ganga Agro",
+    title: "Terms | Ram Ganga Naturals",
     description:
-      "Terms for using the Ram Ganga Agro website. The site describes the farm at Mamoni, Baran. Nothing here is offered for sale.",
+      "Terms for using the Ram Ganga Naturals website. The site describes the farm at Mamoni, Baran. Nothing here is offered for sale.",
   },
   {
     path: "/book",
-    title: "Household grain bookings | Ram Ganga Agro",
+    title: "Household grain bookings | Ram Ganga Naturals",
     description: `See household packs and availability for Raktshali rice and wheat from ${farmLocation}. Track an existing booking.`,
   },
   {
     path: "/wholesale",
-    title: "Wholesale enquiries | Ram Ganga Agro",
-    description: `Request a quote for Raktshali rice or wheat from Ram Ganga Agro at ${farmLocation}. Check enquiry quantities and share your destination.`,
+    title: "Wholesale enquiries | Ram Ganga Naturals",
+    description: `Request a quote for Raktshali rice or wheat from Ram Ganga Naturals at ${farmLocation}. Check enquiry quantities and share your destination.`,
   },
   {
     path: "/shop",
-    title: "The harvest | Ram Ganga Agro",
-    description: `Grain packs from Ram Ganga Agro at ${farmLocation}. Prices and weights appear when the farm confirms them.`,
+    title: "The harvest | Ram Ganga Naturals",
+    description: `Grain packs from Ram Ganga Naturals at ${farmLocation}. Prices and weights appear when the farm confirms them.`,
     index: false,
   },
   {
     path: "/cart",
-    title: "Your bag | Ram Ganga Agro",
-    description: "Your bag at Ram Ganga Agro.",
+    title: "Your bag | Ram Ganga Naturals",
+    description: "Your bag at Ram Ganga Naturals.",
     index: false,
   },
   {
     path: "/checkout",
-    title: "Checkout | Ram Ganga Agro",
-    description: "Checkout for Ram Ganga Agro.",
+    title: "Checkout | Ram Ganga Naturals",
+    description: "Checkout for Ram Ganga Naturals.",
     index: false,
   },
   {
     path: "/checkout/success",
-    title: "Order received | Ram Ganga Agro",
-    description: "Checkout confirmation for Ram Ganga Agro.",
+    title: "Order received | Ram Ganga Naturals",
+    description: "Checkout confirmation for Ram Ganga Naturals.",
     index: false,
   },
   {
     path: "/checkout/cancel",
-    title: "Checkout cancelled | Ram Ganga Agro",
+    title: "Checkout cancelled | Ram Ganga Naturals",
     description: "Checkout was not completed.",
     index: false,
   },
   {
     path: "/account",
-    title: "Your account | Ram Ganga Agro",
-    description: "Order history for Ram Ganga Agro.",
+    title: "Your account | Ram Ganga Naturals",
+    description: "Order history for Ram Ganga Naturals.",
     index: false,
   },
 ] as const satisfies readonly PageSeo[];
@@ -215,27 +215,27 @@ export function indexablePaths(): string[] {
 /** Descriptions stay inside what the crop page is allowed to say. */
 export function cropDescription(slug: string, summary: string): string {
   if (slug === "raktshali-rice") {
-    return `Raktshali (Rakthashali, Raktashali) from ${farmLocation}, grown by Ram Ganga Agro. It is currently growing in the field. It is not for sale.`;
+    return `Raktshali (Rakthashali, Raktashali) from ${farmLocation}, grown by Ram Ganga Naturals. It is currently growing in the field. It is not for sale.`;
   }
   if (slug === "wheat") {
-    return `Farm-grown wheat from ${farmLocation} at Ram Ganga Agro. Contact the farm about the next harvest.`;
+    return `Farm-grown wheat from ${farmLocation} at Ram Ganga Naturals. Contact the farm about the next harvest.`;
   }
   return summary;
 }
 
 export function metadataForShopProduct(name: string, path: string): Metadata {
   return metadataForPath(path, {
-    title: `${name} pack | Ram Ganga Agro`,
-    description: `${name} from Ram Ganga Agro at ${farmLocation}. Net quantity and price are listed when the farm confirms them.`,
+    title: `${name} pack | Ram Ganga Naturals`,
+    description: `${name} from Ram Ganga Naturals at ${farmLocation}. Net quantity and price are listed when the farm confirms them.`,
   });
 }
 
 export function cropTitle(slug: string, name: string): string {
   if (slug === "raktshali-rice") {
-    return `Raktshali (Rakthashali) from Baran, Rajasthan | Ram Ganga Agro`;
+    return `Raktshali (Rakthashali) from Baran, Rajasthan | Ram Ganga Naturals`;
   }
   if (slug === "wheat") {
-    return `Farm-grown wheat from Mamoni, Baran, Rajasthan | Ram Ganga Agro`;
+    return `Farm-grown wheat from Mamoni, Baran, Rajasthan | Ram Ganga Naturals`;
   }
-  return `${name} — Ram Ganga Agro`;
+  return `${name} — Ram Ganga Naturals`;
 }

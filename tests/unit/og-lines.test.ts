@@ -23,7 +23,7 @@ describe("og path validation", () => {
 
   it("returns default home lines for unknown but normalised paths", () => {
     const lines = ogLinesForPath("/not-in-catalog");
-    expect(lines.title).toContain("Ram Ganga Agro");
+    expect(lines.title).toContain("Ram Ganga Naturals");
   });
 
   it("allows crop slugs under /grow", () => {

@@ -39,7 +39,7 @@ export const storyChapters: StoryChapter[] = [
     id: "home-opening",
     page: "home",
     kind: "opening",
-    eyebrow: "Ram Ganga Agro",
+    eyebrow: "Ram Ganga Naturals",
     title: "Good food begins long before the table.",
     paragraphs: ["A farm, its crops, and the journey from the land to the table."],
     status: "draft",
@@ -187,7 +187,7 @@ export const storyChapters: StoryChapter[] = [
     id: "farm-opening",
     page: "farm",
     kind: "opening",
-    eyebrow: "Ram Ganga Agro",
+    eyebrow: "Ram Ganga Naturals",
     title: "Our farm in Mamoni",
     paragraphs: [
       "We grow rice and wheat here in Baran district. Follow the grain back to the fields and you’ll find another part of our family at work in the cowshed.",

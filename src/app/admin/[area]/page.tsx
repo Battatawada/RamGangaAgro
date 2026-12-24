@@ -204,7 +204,7 @@ function Post({ post }: { post?: PostRow }) {
                 required
                 className="field-input"
                 name="byline"
-                defaultValue={post?.byline ?? "Ram Ganga Agro"}
+                defaultValue={post?.byline ?? "Ram Ganga Naturals"}
                 maxLength={100}
               />
             </label>

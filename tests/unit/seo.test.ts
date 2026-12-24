@@ -64,8 +64,8 @@ describe("public page SEO", () => {
     expect(cropDescription("wheat", "fallback").toLowerCase()).not.toContain("for sale");
 
     const home = pageMeta({
-      title: "Ram Ganga Agro — a working farm",
-      description: "Ram Ganga Agro is a working farm.",
+      title: "Ram Ganga Naturals — a working farm",
+      description: "Ram Ganga Naturals is a working farm.",
       path: "/",
       absoluteTitle: true,
     });
@@ -121,7 +121,7 @@ describe("structured data", () => {
       ),
     );
     expect(crumbs).toContain("https://rgagro.me/grow/raktshali-rice");
-    expect(crumbs).toContain("Ram Ganga Agro");
+    expect(crumbs).toContain("Ram Ganga Naturals");
   });
 
   it("describes a journal note as an article without a rating or an offer", () => {
