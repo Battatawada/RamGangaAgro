@@ -3,17 +3,20 @@ import Image from "next/image";
 import { publicFarm } from "@/server/farm-content";
 import { availability, retailPacks } from "@/server/bookings";
 import { BookingDesk } from "./BookingDesk";
+import { customerIdentity } from "@/server/customer";
+import { flags } from "@/server/flags";
 
 export type BookingPageProps = { searchParams: Promise<{ crop?: string; track?: string; size?: string }> };
 export async function BookingPage({
   searchParams,
   hi = false,
 }: BookingPageProps & { hi?: boolean }) {
-  const [{ crop, track, size }, { photos, business }, gates, packs] = await Promise.all([
+  const [{ crop, track, size }, { photos, business }, gates, packs, identity] = await Promise.all([
     searchParams,
     publicFarm(hi),
     availability(),
     retailPacks(),
+    flags.ACCOUNTS_ENABLED ? customerIdentity().catch(() => null) : null,
   ]);
   const base = hi ? "/hi" : "";
   const tracking = track === "1";
@@ -24,6 +27,8 @@ export async function BookingPage({
         {hi ? "नई बुकिंग" : "New booking"}
       </Link>}
       <BookingDesk
+        account={flags.ACCOUNTS_ENABLED}
+        profile={identity?.email ? { name: identity.name, email: identity.email } : undefined}
         key={String(tracking) + crop + size}
         initialSize={size === "500" ? 500 : 1000}
         hi={hi}

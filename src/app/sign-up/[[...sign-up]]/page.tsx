@@ -7,11 +7,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Not linked from the public navigation. An invitation ticket is required. */
 export default function SignUpPage() {
   return (
     <div className="container-page section flex justify-center">
-      <SignUp fallbackRedirectUrl={flags.ADMIN_UI_ENABLED && !flags.ACCOUNTS_ENABLED ? "/operator-setup" : "/"} />
+      <SignUp fallbackRedirectUrl={flags.ACCOUNTS_ENABLED ? "/account" : flags.ADMIN_UI_ENABLED ? "/operator-setup" : "/"} />
     </div>
   );
 }

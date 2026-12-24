@@ -37,7 +37,10 @@ const errors = {
     "हम पुष्टि नहीं कर पाए। यहीं फिर से कोशिश करें।",
   ],
 };
-type Props = { hi: boolean; tracking: boolean; initial: Grain; initialSize?: number; packs: Pack[]; photos: Photo[] };
+type Props = {
+  hi: boolean; tracking: boolean; initial: Grain; initialSize?: number; packs: Pack[]; photos: Photo[];
+  account?: boolean; profile?: { name: string; email: string };
+};
 
 function PostageEstimate({ grams, hi }: { grams: number; hi: boolean }) {
   const [local, state, zone, other] = parcelRates(grams + 500);
@@ -59,7 +62,7 @@ function PostageEstimate({ grams, hi }: { grams: number; hi: boolean }) {
   );
 }
 
-export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, photos }: Props) {
+export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, photos, profile, account }: Props) {
   const crop = initial;
   const [size, setSize] = useState(() => {
     const available = packs.filter(p => p.crop === initial && ready(p));
@@ -170,7 +173,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
         autoComplete="email"
         type="email"
         maxLength={254}
-        defaultValue={details.email}
+        defaultValue={details.email ?? profile?.email}
         required
       />
     </label>
@@ -215,6 +218,12 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
           {open && <span>{t("In stock", "उपलब्ध है")}</span>}
         </div>}
         <h1 className="type-h2 text-green">{title}</h1>
+        {account && (row || tracking || step === 1) && <p className="mt-3 text-sm">
+          <Link prefetch={false} className="text-link" href={base + "/account"}>
+            {profile ? t("View my bookings", "मेरी बुकिंग देखें") : t("Sign in to see your bookings", "अपनी बुकिंग देखने के लिए साइन इन करें")}
+          </Link>
+          {!profile && !row && t(" or continue as a guest.", " या बिना साइन इन किए आगे बढ़ें।")}
+        </p>}
         {row ? (
           <section className="mt-5 grid gap-4" role="status">
             <p>
@@ -400,11 +409,12 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                 required
                 autoComplete="name"
                 maxLength={80}
-                defaultValue={details.name}
+                defaultValue={details.name ?? profile?.name}
                 className="field-input"
               />
             </label>
             {email}
+            {profile && <p className="text-sm text-ink-muted">{t("Use your verified account email to see this booking in My account.", "यह बुकिंग अपने खाते में देखने के लिए उसी खाते का सत्यापित ईमेल पता भरें।")}</p>}
             {trap}
             <label>
               {t("Indian mobile number", "मोबाइल नंबर")}

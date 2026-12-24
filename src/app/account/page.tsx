@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
+import { CustomerAccount } from "@/components/CustomerAccount";
+import { customerHistory } from "@/server/customer";
+import { flags } from "@/server/flags";
 import { formatPaise } from "@/lib/money";
 import { metadataFor } from "@/content/seo";
 import { getOrdersForUser } from "@/server/orders";
@@ -10,18 +11,13 @@ export const metadata = metadataFor("/account");
 
 export default async function AccountPage() {
   requireFlag("ACCOUNTS_ENABLED");
-  const session = await auth();
-  if (!session.userId) redirect("/sign-in");
-
-  const orders = session.userId ? await getOrdersForUser(session.userId) : [];
+  const data = await customerHistory();
+  const orders = data.customer && flags.CHECKOUT_ENABLED ? await getOrdersForUser(data.customer.id) : [];
 
   return (
     <div className="container-page section">
-      <h1 className="type-h1">Your account</h1>
-      <h2 className="type-h2 mt-10">Orders</h2>
-      {orders.length === 0 ? (
-        <p className="mt-4 text-ink-muted">No orders yet.</p>
-      ) : (
+      <CustomerAccount data={data} />
+      {orders.length > 0 && (
         <ul className="mt-6 divide-y divide-line border-y border-line">
           {orders.map((order) => (
             <li key={order.id} className="py-4">

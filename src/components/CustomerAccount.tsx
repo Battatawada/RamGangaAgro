@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { SignIn, UserButton } from "@clerk/nextjs";
+import { bookingTotal, grains, rupees, stages, weight } from "@/content/bookings";
+import type { customerHistory } from "@/server/customer";
+
+type Props = { data: Awaited<ReturnType<typeof customerHistory>>; hi?: boolean };
+
+export function CustomerAccount({ data: { customer, bookings }, hi = false }: Props) {
+  const t = (en: string, hindi: string) => hi ? hindi : en;
+  const base = hi ? "/hi" : "";
+  const lang = hi ? 1 : 0;
+  const date = new Intl.DateTimeFormat(hi ? "hi-IN" : "en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
+  return (
+    <div className="account-layout">
+      <div>
+        <h1 className="type-h2">{t("My account", "मेरा खाता")}</h1>
+        {customer ? <div className="my-5 flex items-center gap-3">
+          <UserButton />
+          <div className="min-w-0 break-words">
+            <strong>{customer.name}</strong>
+            <p className="text-sm">{customer.email ?? t("Verify your email in your profile.", "प्रोफ़ाइल में अपना ईमेल सत्यापित करें।")}</p>
+          </div>
+        </div> : <p className="my-5 max-w-[34ch]">
+          {t("Sign in with the email you used to book. You can also track a guest booking with its reference.", "जिस ईमेल से बुकिंग की थी, उसी से साइन इन करें। बिना साइन इन किए भी आप बुकिंग नंबर से स्थिति देख सकते हैं।")}
+        </p>}
+        <div className="flex flex-wrap items-center gap-5">
+          <Link className="btn btn-primary" href={base + "/book"}>{t("Shop", "दुकान")}</Link>
+          <Link className="text-link" href={base + "/book?track=1"}>{t("Track booking", "बुकिंग देखें")}</Link>
+        </div>
+      </div>
+      {!customer ? <SignIn routing="hash" fallbackRedirectUrl={base + "/account"} /> :
+        <section className="min-w-0">
+          <h2 className="type-h3">{t("My bookings", "मेरी बुकिंग")}</h2>
+          {customer.email && !bookings.length && <p className="mt-4">{t("No bookings yet for this email.", "इस ईमेल से अभी कोई बुकिंग नहीं हुई है।")}</p>}
+          {bookings.map(row => {
+            const total = bookingTotal(row);
+            return <article className="mt-5 border-t border-line pt-5" key={row.reference}>
+              <div className="flex flex-wrap justify-between gap-2 text-sm text-clay-deep">
+                <span>{date.format(new Date(row.created_at))} · {row.reference}</span>
+                <strong>{stages[row.status][lang]}</strong>
+              </div>
+              <h3 className="my-2 font-display text-xl">{grains[row.crop][lang]} · {row.packs} × {weight(row.grams, hi)}</h3>
+              <p>{t("Delivery PIN", "पिन कोड")} {row.pin}</p>
+              {total !== null ? <p>{t("Total with delivery", "डिलीवरी सहित कुल रकम")} · {rupees(total)}</p>
+                : row.price_paise !== null && <p>{t("Before delivery", "डिलीवरी से पहले की रकम")} · {rupees(row.price_paise * row.packs)}</p>}
+              {row.tracking && <p className="break-words">{t("Shipment", "पार्सल")} · {row.tracking}</p>}
+              <div className="mt-2 flex flex-wrap gap-x-6">
+                <Link className="text-link inline-flex min-h-11 items-center" href={base + "/book?crop=" + row.crop + "&size=" + row.grams}>{t("Book again", "फिर से बुक करें")}</Link>
+                <a className="text-link inline-flex min-h-11 items-center" href={"mailto:orders@rgagro.me?subject=" + row.reference}>{t("Ask about this booking", "इस बुकिंग के बारे में पूछें")}</a>
+              </div>
+            </article>;
+          })}
+        </section>}
+    </div>
+  );
+}

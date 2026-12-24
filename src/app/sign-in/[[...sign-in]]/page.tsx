@@ -7,11 +7,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Not linked from the public navigation. The instance is invite-only. */
 export default function SignInPage() {
   return (
     <div className="container-page section flex justify-center">
-      <SignIn fallbackRedirectUrl={flags.ADMIN_UI_ENABLED && !flags.ACCOUNTS_ENABLED ? "/operator-setup" : "/"} />
+      <SignIn fallbackRedirectUrl={flags.ACCOUNTS_ENABLED ? "/account" : flags.ADMIN_UI_ENABLED ? "/operator-setup" : "/"} />
     </div>
   );
 }

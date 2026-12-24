@@ -31,8 +31,9 @@ export async function SiteFooter({ hindi = false }: { hindi?: boolean }) {
             <a className="mt-2 block break-all text-link" href="mailto:orders@rgagro.me">orders@rgagro.me</a>
             {trustDetails.email && <a className="mt-2 block break-all text-link" href={"mailto:" + trustDetails.email}>{trustDetails.email}</a>}
             {trustDetails.phone && <a className="mt-2 block text-link" href={"tel:" + trustDetails.phone.replace(/[^+0-9]/g,"")}>{trustDetails.phone}</a>}
-            <p className="mt-4 flex flex-wrap gap-5">
+            <p className="mt-4 flex flex-wrap items-center gap-5">
               <LanguageSwitch />
+              {hindi && flags.ACCOUNTS_ENABLED && <Link href="/hi/account" prefetch={false} className="text-link">मेरा खाता</Link>}
               <Link href={hindi ? "/hi/wholesale" : "/wholesale"} className="text-link">{hindi ? "थोक ख़रीद" : "Wholesale enquiries"}</Link>
             </p>
             {social.length > 0 ? (

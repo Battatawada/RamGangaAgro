@@ -18,9 +18,9 @@ export default async function WholesalePage({ searchParams }: { searchParams: Pr
       <Breadcrumbs items={[{ label: "Wholesale" }]} path="/wholesale" />
       <div className="container-page trade-layout">
         <aside className="trade-desk">
-          <h1 className="type-h1">Wholesale enquiries</h1>
-          <p className="mt-5">We grow Raktshali rice in {farmLocation}. Tell us how much you need for your shop or kitchen and where to send it. We’ll check stock, packing and freight.</p>
-          <p className="trade-sample">Want to try the rice first? Ask us for a sample or arrange a visit to our farm.</p>
+          <h1 className="type-h1">Raktshali rice in bulk</h1>
+          <p className="mt-5">We grow our rice in {farmLocation}. Send us your quantity and delivery PIN for a quote including packing and freight.</p>
+          <p className="trade-sample">If you’d like to cook a trial batch, ask for a sample. You’re welcome to visit the farm too.</p>
           <a href="#quote" className="btn btn-primary mt-6 lg:hidden">Request a quote</a>
           <div className="mt-8"><PhotoReel views={views} label="Grain and fields in Mamoni" /></div>
           <div className="mt-3 grid justify-items-start gap-2 border-t border-line pt-6">
