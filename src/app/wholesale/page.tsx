@@ -19,21 +19,22 @@ export default async function WholesalePage({ searchParams }: { searchParams: Pr
       <div className="container-page trade-layout">
         <aside className="trade-desk">
           <h1 className="type-h1">Wholesale enquiries</h1>
-          <p className="mt-5">Source Raktshali rice or wheat from {farmLocation}. For your shop, kitchen or business, tell us about a trial lot or a regular supply and we’ll check availability, packing and freight.</p>
+          <p className="mt-5">We grow Raktshali rice in {farmLocation}. Tell us how much you need for your shop or kitchen and where to send it. We’ll check stock, packing and freight.</p>
+          <p className="trade-sample">Want to try the rice first? Ask us for a sample or arrange a visit to our farm.</p>
           <a href="#quote" className="btn btn-primary mt-6 lg:hidden">Request a quote</a>
           <div className="mt-8"><PhotoReel views={views} label="Grain and fields in Mamoni" /></div>
           <div className="mt-3 grid justify-items-start gap-2 border-t border-line pt-6">
             <h2 className="type-h3">Talk to the farm</h2>
             {business.dispatchPin && <p className="text-sm">Dispatch from {business.dispatchPin}, Rajasthan</p>}
             {business.phone && <a className="text-link" href={"tel:" + business.phone.replace(/[^+0-9]/g, "")}>{business.phone}</a>}
-            {business.email && <a className="text-link break-all" href={"mailto:" + business.email}>{business.email}</a>}
+            <a className="text-link" href="mailto:wholesale@rgagro.me">wholesale@rgagro.me</a>
           </div>
         </aside>
         <section id="quote" className="quote-sheet scroll-mt-28">
           <h2 className="type-h2">Request a quote</h2>
           <p className="mb-7 mt-3 text-sm">Enquiries from {policy.minimum} kg. {policy.gst === "required" ? "GSTIN required." : "GSTIN optional."} This is an enquiry only. No order or payment is taken.</p>
           <WholesaleForm minimum={Number(policy.minimum)} gstRequired={policy.gst === "required"}
-            product={crop === "wheat" || crop === "raktshali-rice" ? crop : ""} />
+            product={crop === "wheat" ? "wheat" : "raktshali-rice"} />
           <div className="mt-6 flex flex-wrap gap-5 text-sm">
             <Link href="/book" className="text-link">Household packs</Link>
             <Link href="/privacy" className="text-link">Privacy policy</Link>

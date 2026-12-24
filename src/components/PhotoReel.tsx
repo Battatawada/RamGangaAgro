@@ -94,13 +94,13 @@ export function PhotoReel({ views, label, hindi = false, hero = false, thumbnail
           </a>
         ))}
       </div>
-      {(thumbnails || product) && views.length > 1 && (
-        <div role="group" aria-label={product ? (hindi ? "तस्वीर चुनें" : "Choose a photograph") : hindi ? "गोवंश की तस्वीर चुनें" : "Choose a herd photograph"} className={product ? "mt-3 hidden gap-3 lg:flex" : "mt-3 flex gap-3"}>
+      {thumbnails && views.length > 1 && (
+        <div role="group" aria-label={hindi ? "गोवंश की तस्वीर चुनें" : "Choose a herd photograph"} className="mt-3 flex gap-3">
           {views.map((photo, i) => (
             <button key={photo.slot} type="button" onClick={() => select(i)}
               aria-label={photo.description} aria-pressed={index === i} disabled={loaded[i] === false}
-              className={"relative aspect-[4/3] min-h-11 cursor-pointer rounded-md bg-paper-raised aria-pressed:ring-2 aria-pressed:ring-green aria-pressed:ring-offset-2 " + (product ? "w-20" : "flex-1")}>
-              <Image src={"/farm-photo/" + photo.slot} alt="" unoptimized fill className={product ? "object-cover rounded-md" : "object-contain"} />
+              className="relative aspect-[4/3] min-h-11 cursor-pointer rounded-md bg-paper-raised aria-pressed:ring-2 aria-pressed:ring-green aria-pressed:ring-offset-2 flex-1">
+              <Image src={"/farm-photo/" + photo.slot} alt="" unoptimized fill className="object-contain" />
             </button>
           ))}
         </div>
@@ -110,7 +110,7 @@ export function PhotoReel({ views, label, hindi = false, hero = false, thumbnail
           {i === index && <i data-running={running} style={{ animationDuration: interval + "ms" }} />}
         </span>)}
       </div>}
-      <figcaption className="reel-caption">
+      <figcaption className={product ? "reel-caption product-controls" : "reel-caption"}>
         {views.length > 1 && <span className="reel-count" aria-hidden="true">
           {String(index + 1).padStart(2, "0")} / {String(views.length).padStart(2, "0")}
         </span>}

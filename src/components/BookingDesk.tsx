@@ -43,7 +43,7 @@ function PostageEstimate({ grams, hi }: { grams: number; hi: boolean }) {
   const [local, state, zone, other] = parcelRates(grams + 500);
   return (
     <details className="postage-details text-sm">
-      <summary className="cursor-pointer py-3 font-semibold">{hi ? "इंडिया पोस्ट से डिलीवरी का अनुमान" : "Estimated India Post postage"} · ₹{local}–₹{other} {hi ? "+ जीएसटी" : "+ GST"}</summary>
+      <summary className="cursor-pointer py-3 font-semibold">{hi ? "अनुमानित डाक खर्च" : "India Post estimate"} · ₹{local}–₹{other} {hi ? "+ जीएसटी" : "+ GST"}</summary>
       <p className="mt-1">
         {hi ? `स्थानीय ₹${local} · राजस्थान में अन्य जगह ₹${state} · दूसरे राज्य ₹${zone}–₹${other}`
           : `Local ₹${local} · Elsewhere in Rajasthan ₹${state} · Other states ₹${zone}–₹${other}`}
@@ -60,17 +60,24 @@ function PostageEstimate({ grams, hi }: { grams: number; hi: boolean }) {
 }
 
 export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, photos }: Props) {
-  const [crop, setCrop] = useState(initial);
-  const [size, setSize] = useState(initialSize);
+  const crop = initial;
+  const [size, setSize] = useState(() => {
+    const available = packs.filter(p => p.crop === initial && ready(p));
+    return available.some(p => p.grams === initialSize) ? initialSize : available[0]?.grams ?? initialSize;
+  });
   const [count, setCount] = useState(1);
   const [step, setStep] = useState(0);
   const [result, setResult] = useState<BookingResult>();
   const [pending, setPending] = useState(false);
   const [details, setDetails] = useState<Record<string, string>>({});
   const key = useRef("");
-  const head = useRef<HTMLHeadingElement>(null);
+  const head = useRef<HTMLDivElement>(null);
+  const addressForm = useRef<HTMLFormElement>(null);
   function focus() {
-    requestAnimationFrame(() => head.current?.focus());
+    requestAnimationFrame(() => {
+      head.current?.focus({ preventScroll: true });
+      head.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
   }
   const base = hi ? "/hi" : "";
   const lang = hi ? 1 : 0;
@@ -83,11 +90,14 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
   ).flatMap((slot) => photos.filter((p) => p.slot === slot));
   const selected = packs.find((p) => p.crop === crop && p.grams === size);
   const open = selected && ready(selected);
+  const browsing = !tracking && !row && step === 0;
+  const otherCrop = rice ? "wheat" : "raktshali-rice";
+  const alternative = packs.find(p => p.crop === otherCrop && ready(p));
   const subtotal = count * (selected?.price_paise ?? 0);
   const total = row ? bookingTotal(row) : open && selected.freight_paise !== null
     ? subtotal + selected.freight_paise : null;
   const priceSummary = open && !row && (
-    <div aria-live="polite" className="grid gap-3 tabular-nums">
+    <div aria-live="polite" className="booking-cost grid gap-2 tabular-nums">
       <div className="flex items-baseline justify-between gap-3">
         <span>{t("Grain subtotal", "अनाज की कीमत")} · {count * size / 1000} {hi ? "किलो" : "kg"}</span>
         <strong>{rupees(subtotal)}</strong>
@@ -171,13 +181,18 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
       type="button"
       className="text-link min-h-11"
       disabled={pending}
-      onClick={() => go(step - 1)}
+      onClick={() => {
+        if (step === 1 && addressForm.current) {
+          setDetails(Object.fromEntries(new FormData(addressForm.current)) as Record<string, string>);
+        }
+        go(step - 1);
+      }}
     >
       {t("Back", "पीछे जाएँ")}
     </button>
   );
   return (
-    <div className="grid items-start gap-3 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
+    <div className="booking-layout" data-browsing={browsing}>
       <div className={"booking-gallery min-w-0 lg:sticky lg:top-28 " + (tracking || step || row ? "hidden lg:block" : "")}>
         {views.length ? (
           <PhotoReel key={shown} views={views} hindi={hi} product label={t("From Mamoni", "मामोनी से")} />
@@ -187,37 +202,19 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
           </div>
         )}
       </div>
-      <div className="booking-panel min-w-0">
-        {!tracking && !row && <ol className="booking-steps">
+      <div className="booking-panel min-w-0 scroll-mt-28 focus:outline-none" ref={head} tabIndex={-1}>
+        {!tracking && !row && step > 0 && <ol className="booking-steps">
           {[t("Grain", "अनाज"), t("Delivery", "पता"), t("Review", "जाँचें")].map((item,i) =>
             <li key={item} aria-current={step===i ? "step" : undefined} data-complete={step>i}>{i+1}. {item}</li>)}
         </ol>}
-        {!tracking && !step && !row && (
-          <nav
-            aria-label={t("Choose grain", "अनाज चुनें")}
-            className="mb-4 flex gap-7 border-b border-line-strong"
-          >
-            {(Object.keys(grains) as Grain[]).map((g) => (
-              <button
-                key={g}
-                aria-pressed={crop === g}
-                className="min-h-12 cursor-pointer border-b-2 border-transparent pb-2 aria-pressed:border-green aria-pressed:font-semibold"
-                onClick={() => {
-                  setCrop(g);
-                  setSize(1000);
-                  setCount(1);
-                  setResult(undefined);
-                  window.history.replaceState(null, "", base + "/book?crop=" + g);
-                }}
-              >
-                {grains[g][lang]}
-              </button>
-            ))}
-          </nav>
-        )}
-        <h2 tabIndex={-1} ref={head} className="type-h2 scroll-mt-28 text-green focus:outline-none">
-          {title}
-        </h2>
+        {browsing && <div className="harvest-origin">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>
+          </svg>
+          {t("Mamoni, Baran · Rajasthan", "मामोनी, बारां · राजस्थान")}
+          {open && <span>{t("In stock", "उपलब्ध है")}</span>}
+        </div>}
+        <h1 className="type-h2 text-green">{title}</h1>
         {row ? (
           <section className="mt-5 grid gap-4" role="status">
             <p>
@@ -305,60 +302,45 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
           </form>
         ) : step === 0 ? (
           <>
-            <p className="mt-3 text-pretty text-ink-muted">
-              {rice
-                ? t(
-                    "We grow Raktshali paddy in Mamoni. Look closely at the grain and you’ll see shades of copper, tan and pale green.",
-                    "मामोनी में हम रक्तशाली धान उगाते हैं। चावल को क़रीब से देखिए। कुछ दाने ताँबई हैं, कुछ हल्के भूरे और कुछ हल्के हरे।",
-                  )
-                : t(
-                    "We grow wheat in Mamoni for the flour we use to make roti at home.",
-                    "घर की रोटी के लिए हम मामोनी में गेहूँ उगाते हैं।",
-                  )}
+            <p className="mt-2 text-pretty text-ink-muted">
+              {rice ? t("A traditional red rice we grow using natural farming methods.", "हमारे खेत में प्राकृतिक खेती से उगाया गया पारंपरिक लाल चावल।")
+                : t("Wheat grown on our fields in Mamoni.", "मामोनी में हमारे खेत का गेहूँ।")}
             </p>
-            <Link
-              className="text-link inline-flex min-h-11 items-center text-sm"
-              href={base + "/grow/" + crop}
-            >
-              {t("How we grow it", "हम इसे कैसे उगाते हैं")}
-            </Link>
-            <fieldset className="mt-2">
+            {packs.some(p => p.crop === crop && p.price_paise !== null) && <fieldset className="mt-5">
               <legend className="font-semibold">{t("Choose a pack", "पैकेट चुनें")}</legend>
-              <div className="mt-3 grid grid-cols-2 gap-3">
+              <div className="mt-2 grid grid-cols-2 gap-3">
                 {[500, 1000].map((g) => {
                   const p = packs.find((item) => item.crop === crop && item.grams === g);
+                  if (!p?.price_paise) return null;
                   return (
                     <button
                       key={g}
                       type="button"
                       aria-pressed={size === g}
                       onClick={() => {
+                        if (size === g) return;
+                        window.history.replaceState(null, "", base + "/book?crop=" + crop + "&size=" + g);
                         setSize(g);
                         setCount(1);
                       }}
                       className="pack-option"
                     >
-                      <span className="flex justify-between">
+                      <span className="flex items-center justify-between font-semibold">
                         {weight(g, hi)}
-                        {size === g && <span aria-hidden>✓</span>}
+                        <span className="pack-mark" aria-hidden="true" />
                       </span>
-                      <strong className="mt-2 block text-xl">
-                        {p?.price_paise
-                          ? rupees(p.price_paise)
-                          : t("Price pending", "भाव जल्द बताएँगे")}
-                      </strong>
-                      {p?.price_paise && (
-                        <small>
-                          {rupees((p.price_paise * 1000) / g)} / {hi ? "किलो" : "kg"}
-                        </small>
-                      )}
+                      <strong>{rupees(p.price_paise)}</strong>
+                      <small>
+                        {ready(p) ? rupees(p.price_paise * 1000 / g) + t(" per kg", " प्रति किलो")
+                          : t("Unavailable", "अभी उपलब्ध नहीं")}
+                      </small>
                     </button>
                   );
                 })}
               </div>
-            </fieldset>
+            </fieldset>}
             {open ? (
-              <div className="mt-6 grid gap-4">
+              <div className="mt-4 grid gap-3">
                 <div className="flex items-center justify-between">
                   <label htmlFor="pack-count">{quantity}</label>
                   <div className="pack-stepper">
@@ -377,15 +359,16 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                   </div>
                 </div>
                 {priceSummary}
-                <button className="btn btn-primary" onClick={() => go(1)}>
+                <button className="btn btn-primary gap-3" onClick={() => go(1)}>
                   {t("Enter delivery details", "डिलीवरी का पता भरें")}
+                  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
                 </button>
-                <p className="text-center text-sm">{t("No payment now", "अभी भुगतान नहीं करना है")}</p>
+                <p className="text-center text-sm">{t("No payment now. We’ll confirm the total with you.", "अभी भुगतान नहीं करना है। हम आपसे कुल रकम की पुष्टि करेंगे।")}</p>
               </div>
             ) : (
               <section className="mt-6 rounded-lg bg-green-soft p-5" aria-live="polite">
                 <h3 className="font-semibold">
-                  {t("Bookings haven’t opened for this pack", "इस पैकेट की बुकिंग अभी बंद है")}
+                  {t("Bookings are currently closed", "अभी बुकिंग बंद है")}
                 </h3>
                 <p className="mb-3 mt-1 text-sm">
                   {t(
@@ -398,9 +381,15 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                 </Link>
               </section>
             )}
+            <div className="mt-3 flex flex-wrap justify-between gap-x-4 text-sm">
+              <Link href={base + "/grow/" + crop} className="text-link inline-flex min-h-11 items-center">{t("How we grow it", "हम इसे कैसे उगाते हैं")}</Link>
+              {alternative && <Link className="text-link inline-flex min-h-11 items-center" href={base + "/book?crop=" + otherCrop}>
+                {rice ? t("See wheat packs", "गेहूँ के पैकेट देखें") : t("See rice packs", "चावल के पैकेट देखें")}
+              </Link>}
+            </div>
           </>
         ) : step === 1 ? (
-          <form key="address" className="mt-5 grid gap-4" onSubmit={submit}>
+          <form key="address" ref={addressForm} className="delivery-form mt-5 grid gap-4" onSubmit={submit}>
             <p>
               {grains[crop][lang]} · {count} × {weight(size, hi)}
             </p>
@@ -431,18 +420,6 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
               />
             </label>
             <label>
-              {t("Delivery address, town and state", "पूरा पता, शहर या गाँव और राज्य")}
-              <textarea
-                name="address"
-                minLength={8}
-                maxLength={320}
-                autoComplete="street-address"
-                required
-                defaultValue={details.address}
-                className="field-input"
-              />
-            </label>
-            <label>
               {t("Delivery PIN code", "पिन कोड")}
               <input
                 name="pin"
@@ -455,6 +432,18 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                 className="field-input"
               />
             </label>
+            <label>
+              {t("Delivery address, town and state", "पूरा पता, शहर या गाँव और राज्य")}
+              <textarea
+                name="address"
+                minLength={8}
+                maxLength={320}
+                autoComplete="street-address"
+                required
+                defaultValue={details.address}
+                className="field-input"
+              />
+            </label>
             <button className="btn btn-primary">{t("Review booking", "बुकिंग जाँचें")}</button>
             {back}
           </form>
@@ -464,7 +453,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
               {grains[crop][lang]} · {count} × {weight(size, hi)}
             </p>
             {priceSummary}
-            <p className="whitespace-pre-line break-words">
+            <p className="whitespace-pre-line break-words rounded-xl bg-green-soft p-4">
               {[details.name, details.address, details.pin, details.phone, details.email].join(
                 "\n",
               )}

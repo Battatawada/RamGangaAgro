@@ -17,8 +17,7 @@ export async function BookingPage({
   const base = hi ? "/hi" : "";
   const tracking = track === "1";
   return (
-    <div className="container-page booking-page pb-16 pt-3 sm:pt-5">
-      <h1 className="sr-only">{hi ? "घर के लिए अनाज" : "Grain for your home"}</h1>
+    <div className="container-page booking-page pb-12">
       {tracking && <Link href={base + "/book"} className="text-link mb-3 inline-flex min-h-11 items-center">
         {hi ? "नई बुकिंग" : "New booking"}
       </Link>}
@@ -36,22 +35,22 @@ export async function BookingPage({
           stock: gates.find((g) => g.crop === p.crop)?.accepting ? Math.min(20, p.stock) : 0,
         }))}
       />
-      <aside className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-2xl bg-green-soft p-6 sm:p-9">
+      <aside className="booking-wholesale flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
         <div>
           <h2 className="type-h3">
-            {hi ? "दुकान या संस्था के लिए चाहिए?" : "Buying for a business or centre?"}
+            {hi ? "दुकान या संस्था के लिए चाहिए?" : "Rice for your shop or kitchen?"}
           </h2>
           <p className="mt-1 text-sm">
             {hi
               ? "थोक ख़रीद के लिए मात्रा और डिलीवरी की जगह बताकर भाव पूछें।"
-              : "Tell us the quantity and destination for a separate wholesale quote."}
+              : "Share your quantity and delivery PIN for a wholesale quote."}
           </p>
         </div>
         <Link className="btn btn-quiet" href={base + "/wholesale"}>
-          {hi ? "थोक का भाव पूछें" : "Enquire about bulk supply"}
+          {hi ? "थोक का भाव पूछें" : "Request a quote"}
         </Link>
       </aside>
-      <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+      <div className="booking-support mt-4 flex flex-wrap gap-x-6 text-sm">
         <a className="text-link" href="mailto:orders@rgagro.me">orders@rgagro.me</a>
         <Link className="text-link" href={base + "/contact"}>
           {hi

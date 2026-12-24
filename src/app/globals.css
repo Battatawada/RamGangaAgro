@@ -42,6 +42,7 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
 
@@ -577,7 +578,51 @@ html:lang(hi) :is(.btn, .field-input) {
   .quote-sheet { border: 1px solid var(--color-line); box-shadow: 0 3px 8px rgb(28 51 40 / .03), 0 18px 60px rgb(28 51 40 / .06); }
   .harvest-entry > a > div:nth-child(2) { border: 0; padding-top: 0; }
   .harvest-entry .type-h2 { font-size: clamp(1.85rem,3vw,2.7rem); }
-  .booking-gallery .reel-window { aspect-ratio: 1.08; }
+  .site-masthead nav [aria-current=page] { box-shadow: inset 0 -2px var(--color-raktshali); }
+  .site-masthead nav a { white-space: nowrap; }
+  .mobile-shop { display: grid; place-items: center; width: 44px; height: 44px; color: var(--color-green); }
+  .booking-page { padding-top: clamp(16px, 3vw, 42px); }
+  .booking-layout { display: grid; gap: clamp(2rem, 5vw, 5rem); align-items: start; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  .booking-gallery .photo-reel { position: relative; }
+  .booking-gallery .reel-window { aspect-ratio: 1.04; outline: 1px solid oklch(0 0 0 / .1); outline-offset: -1px; }
+  .booking-gallery .reel-track { position: absolute; margin: 0; bottom: 0; inset-inline: 1.25rem; color: white; }
+  .booking-gallery .reel-track i { background: var(--color-paper-raised); }
+  .product-controls { padding: 0; position: absolute; inset: auto 1rem 1rem; pointer-events: none; }
+  .product-controls [aria-live] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .product-controls .reel-count, .product-controls .reel-controls {
+    background: color-mix(in srgb, var(--color-green) 90%, transparent);
+    color: white; border-radius: 2rem;
+  }
+  .product-controls .reel-count { padding: .4rem .8rem; }
+  .product-controls .reel-controls { pointer-events: auto; }
+  .product-controls :focus-visible { outline-color: white; }
+  .harvest-origin { display:flex; align-items:center; gap:.4rem; font-size:.875rem; color:var(--color-clay-deep); margin-bottom:.6rem; }
+  .harvest-origin span { margin-left:auto; font-size:.8rem; padding:.2rem .7rem; border-radius:2rem; background:var(--color-green-soft); color:var(--color-green); font-weight:600; }
+  .booking-cost > div > strong { font-size:1.35rem; color:var(--color-green); }
+  .booking-panel button:enabled { cursor: pointer; }
+  .booking-panel :is(button,select):enabled:active, .rice-packs a:active { scale:.96; }
+  .booking-panel :is(button,select), .rice-packs a { transition: background-color .15s, color .15s, border-color .15s, scale .15s; }
+  .booking-panel .btn { border-radius: .8rem; line-height:1.35; }
+  .booking-panel form label { font-size:.92rem; font-weight:500; min-width:0; }
+  .booking-panel form .field-input { margin-top:.35rem; font-size:1rem; font-weight:400; padding:.6rem .75rem; }
+  .booking-panel input[type=checkbox] { accent-color:var(--color-green); width:18px; height:18px; vertical-align:middle; }
+  .booking-wholesale { margin-top:clamp(2rem,4vw,4rem); padding:clamp(1.25rem,3vw,2.5rem); border-radius:1rem; background:var(--color-green); color:var(--color-paper-raised); }
+  main .booking-wholesale h2 { color:inherit; }
+  .booking-wholesale .btn { background:var(--color-paper-raised); color:var(--color-green); border-radius:2rem; }
+  .booking-wholesale .btn:hover { background:var(--color-grain); }
+  .booking-wholesale .btn:focus-visible { outline-color:white; }
+  .booking-support a { display:inline-flex; align-items:center; min-height:44px; }
+  @media(min-width:640px) {
+    .delivery-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .delivery-form > * { grid-column:1/-1; }
+    .delivery-form label:has([name=phone],[name=pin]) { grid-column:auto; }
+  }
+  @media(max-width: 380px) {
+    .site-masthead > div { padding-inline:10px; }
+    .site-masthead > div > div { gap:.25rem; }
+    .site-masthead img { width:38px; height:38px; }
+    header.site-masthead .font-display { max-width:5.4rem; font-size:.93rem; }
+  }
   .booking-panel .type-h2 { font-size: clamp(2rem,3.6vw,3.15rem); line-height: 1.14; }
   .booking-panel { font-size: 1rem; }
   .booking-steps { display: flex; gap: .45rem; margin-bottom: 1.15rem; color: var(--color-clay-deep); }
@@ -594,6 +639,10 @@ html:lang(hi) :is(.btn, .field-input) {
     line-height: 1.3;
     transition: background-color 150ms, border-color 150ms;
   }
+  .pack-option strong { display:block; font-size:1.45rem; letter-spacing:-.02em; margin:.15rem 0; }
+  .pack-option small { display:block; font-size:.82rem; color:var(--color-ink-muted); }
+  .pack-mark { display:block; width:18px; height:18px; border-radius:50%; border:1px solid var(--color-line-strong); }
+  .pack-option[aria-pressed=true] .pack-mark { border:5px solid var(--color-green); background:white; }
   .pack-option:hover { border-color: var(--color-green); }
   .pack-option[aria-pressed=true] {
     background: var(--color-green-soft);
@@ -611,11 +660,17 @@ html:lang(hi) :is(.btn, .field-input) {
   .booking-panel button.btn-primary { min-height: 54px; font-size: 1.02rem; }
   .booking-panel .field-input { background: white; }
   @media (max-width: 1023px) {
-    .booking-gallery .reel-window { aspect-ratio: 1.8; }
+    .booking-layout { grid-template-columns:minmax(0,1fr); gap:1.1rem; }
+    .booking-gallery .reel-window { aspect-ratio: 2; }
+    .booking-gallery .product-controls { inset:auto .65rem .65rem; }
     .booking-gallery .reel-caption [aria-live] { position:absolute; width:1px; height:1px; overflow:hidden; clip-path: inset(50%); }
     .booking-gallery .reel-caption { padding: 0; }
-    .booking-gallery .reel-track { margin-top: .5rem; }
+    .booking-panel .pack-option { padding:.7rem; }
     .booking-page { max-width: 680px; }
     .farm-service { font-size: .75rem; }
   }
 }
+  .trade-layout.container-page { padding-top: clamp(1rem, 2.5vw, 2.5rem); }
+  .trade-desk .type-h1 { font-size: clamp(2.3rem, 4.2vw, 4rem); }
+  .trade-sample { margin-top:1.2rem; border-left:3px solid var(--color-grain); padding-left:1rem; font-size:.96rem; }
+  .quote-sheet .field-input { border-radius:.6rem; font-size:1rem; min-height:48px; }

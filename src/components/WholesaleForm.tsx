@@ -74,7 +74,7 @@ export function WholesaleForm({ hindi = false, minimum, gstRequired, product = "
             {hindi ? "चावल या गेहूँ चुनें" : "Choose"}
           </option>
           <option value="raktshali-rice">{hindi ? "रक्तशाली चावल" : "Raktshali rice"}</option>
-          <option value="wheat">{hindi ? "गेहूँ" : "Wheat"}</option>
+          <option value="wheat">{hindi ? "गेहूँ (सिर्फ़ उपलब्धता की जानकारी)" : "Wheat (availability enquiry only)"}</option>
         </select>
       </FieldBlock>
 
