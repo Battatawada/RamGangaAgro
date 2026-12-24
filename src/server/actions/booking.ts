@@ -7,7 +7,8 @@ import { bucketsFor } from "../rate-limit-policy";
 import { getDb } from "../db";
 import { contentEnabled } from "../farm-content";
 import { createBooking, publicColumns } from "../bookings";
-import { deliverBookingMail } from "../booking-mail";
+import { deliverBookingMail, flushBookingMail } from "../booking-mail";
+import { after } from "next/server";
 import { findBooking, newBooking } from "../booking-rules";
 import type { Receipt } from "@/content/bookings";
 
@@ -30,10 +31,15 @@ export async function bookingAction(
       const parsed = findBooking.safeParse(input);
       if (!parsed.success) return { error: "invalid" };
       const { reference, email } = parsed.data;
-      const [receipt] = await getDb()
-        .execute<Receipt>(sql`select ${publicColumns} from harvest_bookings
+      const [match] = await getDb()
+        .execute<Receipt & {id: string; revision: number; mail_pending: boolean}>(sql`select ${publicColumns},id,revision,mail_pending from harvest_bookings
         where reference=${reference} and email=${email}`);
-      return receipt ? { receipt } : { error: "missing" };
+      if (!match) return { error: "missing" };
+      const { id, revision, mail_pending, ...receipt } = match;
+      if (mail_pending) {
+        after(async () => { await flushBookingMail({ id, revision }); });
+      }
+      return { receipt };
     }
     if (mode !== "book") return { error: "invalid" };
     const parsed = newBooking.safeParse(input);

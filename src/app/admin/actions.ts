@@ -9,7 +9,7 @@ import { adminActor } from "@/server/admin-access";
 import { getDb } from "@/server/db";
 import { auditLog } from "@/server/db/schema";
 import { InputError, mutate } from "@/server/admin-mutations";
-import { deliverBookingMail } from "@/server/booking-mail";
+import { flushBookingMail } from "@/server/booking-mail";
 
 export async function saveAdmin(form: FormData) {
   const actor = await adminActor();
@@ -49,7 +49,7 @@ export async function saveAdmin(form: FormData) {
       });
     });
   }
-  const mail = mailTarget ? await deliverBookingMail(mailTarget) : undefined;
+  const mail = mailTarget ? await flushBookingMail(mailTarget) : undefined;
   revalidatePath("/", "layout");
   return { saved: true, mail: mail?.complete, hindi: job?.review.phase, target: job ? job.kind + "-" + job.id : undefined };
 }

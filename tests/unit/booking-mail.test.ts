@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { bookingMessage } from "@/server/booking-message";
-import { sendStage } from "@/server/booking-mail";
+import { flushBookingMail, sendStage } from "@/server/booking-mail";
 import { stages, type Stage } from "@/content/bookings";
 
 const { relay, sendMail } = vi.hoisted(() => {
@@ -8,6 +8,8 @@ const { relay, sendMail } = vi.hoisted(() => {
   return { relay: vi.fn(() => ({ sendMail })), sendMail };
 });
 vi.mock("nodemailer", () => ({ createTransport: relay }));
+const execute = vi.hoisted(() => vi.fn());
+vi.mock("@/server/db", () => ({ getDb: () => ({ execute }) }));
 
 const row = {
   reference: "DEADBEEF01234567", crop: "raktshali-rice", grams: 500, packs: 2,
@@ -15,7 +17,31 @@ const row = {
   status: "requested", price_paise: 25000, freight_paise: null, tracking: "<b>tracking</b>",
 } as const;
 
-afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
+
+it("drains a delayed receipt before a later update and skips already accepted mail", async () => {
+  vi.stubEnv("BOOKING_SMTP_KEY", "mock");
+  vi.stubEnv("BOOKING_SMTP_LOGIN", "test@example.org");
+  vi.stubEnv("WHOLESALE_ALERT_EMAILS", "team@example.org");
+  execute.mockResolvedValueOnce([{ ...row, mail_sent: { customer: true } }])
+    .mockResolvedValueOnce([{ mail_pending: true }])
+    .mockResolvedValueOnce([{ ...row, status: "confirmed" }])
+    .mockResolvedValueOnce([{ mail_pending: false }]);
+  expect((await flushBookingMail({ id: "test", revision: 2 })).complete).toBe(true);
+  expect(sendMail.mock.calls.map(([m]) => m.to.address)).toEqual([
+    "team@example.org", "buyer@example.org", "team@example.org",
+  ]);
+  expect(sendMail.mock.calls[0][0].subject).toContain(stages.requested[0]);
+  expect(sendMail.mock.calls[1][0].subject).toContain(stages.confirmed[1]);
+});
+
+it("leaves an already claimed or finished queue alone", async () => {
+  vi.stubEnv("BOOKING_SMTP_KEY", "mock");
+  execute.mockResolvedValueOnce([]);
+  await flushBookingMail({ id: "test", revision: 2 });
+  expect(execute).toHaveBeenCalledTimes(1);
+  expect(sendMail).not.toHaveBeenCalled();
+});
 
 it("localises every stage and keeps tracking and contact details out of team mail", () => {
   for (const status of Object.keys(stages) as Stage[]) {

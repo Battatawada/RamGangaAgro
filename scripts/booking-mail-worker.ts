@@ -5,7 +5,7 @@ import { parseEnv } from "node:util";
 import { sql } from "drizzle-orm";
 import { assertProductionDatabase } from "../src/server/db/connection-policy";
 import { getDb, closeDbForTests } from "../src/server/db";
-import { deliverBookingMail } from "../src/server/booking-mail";
+import { flushBookingMail } from "../src/server/booking-mail";
 import { wholesaleRecipients } from "../src/server/actions/core/wholesale";
 
 async function main() {
@@ -27,12 +27,8 @@ async function main() {
   console.log("Pending bookings:", pending.length);
   if (process.argv[2] !== "--send") return;
   for (const target of pending) {
-    for (let i = 0; i < 6; i++) {
-      const result = await deliverBookingMail(target);
-      if (result.more) continue;
-      if (!result.complete) process.exitCode = 1;
-      break;
-    }
+    const result = await flushBookingMail(target);
+    if (!result.complete) process.exitCode = 1;
   }
 }
 

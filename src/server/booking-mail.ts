@@ -55,8 +55,19 @@ export async function sendStage(row: Row) {
   return { customer: results[0], complete: team.length > 0 && results.every(Boolean), accepted };
 }
 
+type MailTarget = { reference: string } | { id: string; revision: number };
+
+// A later status can be waiting behind an undelivered receipt. Never skip ahead.
+export async function flushBookingMail(target: MailTarget) {
+  let result = await deliverBookingMail(target);
+  for (let i = 1; i < 6 && result.more; i++) {
+    result = await deliverBookingMail(target);
+  }
+  return result;
+}
+
 // Claim the oldest event. A concurrent stage change can append but cannot replace it.
-export async function deliverBookingMail(target: { reference: string } | { id: string; revision: number }) {
+export async function deliverBookingMail(target: MailTarget) {
   if (!process.env.BOOKING_BREVO_API_KEY?.trim() && !process.env.BOOKING_SMTP_KEY?.trim())
     return { customer: false, complete: false };
   try {

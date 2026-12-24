@@ -91,7 +91,7 @@ function BookingRow({ row: r }: { row: Booking }) {
       )}
       {r.mail_pending && (
         <div className="my-4">
-          <p>Booking emails queued. The farm computer sends updates in order when online. Deleting this booking also removes unsent updates.</p>
+          <p>Some booking emails are still queued. A retry skips recipients already accepted for each update. Deleting the booking also deletes unsent updates.</p>
           {(process.env.BOOKING_BREVO_API_KEY || process.env.BOOKING_SMTP_KEY) &&
             <Editor operation="retry-booking-mail" id={r.id} revision={r.revision} label="Retry pending emails" />}
         </div>
