@@ -259,8 +259,8 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
             {result && "emailed" in result && result.emailed === false && (
               <p>
                 {t(
-                  "Your request is saved. No email was sent. Save this reference to track it.",
-                  "अनुरोध दर्ज हो गया है। ईमेल नहीं भेजा गया है। बुकिंग की स्थिति देखने के लिए यह नंबर सँभाल लें।",
+                  "Your request is saved. Your email may be delayed. Keep this reference and check the status here instead of booking again.",
+                  "आपका अनुरोध दर्ज हो गया है। ईमेल आने में देर हो सकती है। यह नंबर सँभाल लें और इसी से बुकिंग की स्थिति देखें। दोबारा अनुरोध भेजने की ज़रूरत नहीं है।",
                 )}
               </p>
             )}
