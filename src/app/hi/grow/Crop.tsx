@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RicePacks } from "@/components/RicePacks";
 import { RiceGallery } from "@/components/RiceGallery";
 import { FarmView } from "@/components/FarmView";
 import { hindiFarm, More, Trail } from "../shared";
@@ -21,7 +22,8 @@ export async function Crop({ wheat = false }: { wheat?: boolean }) {
         {wheat && farm.wheat && <p className="mt-4">किस्म · {farm.wheat}</p>}
         {season && <p className="mt-4">कटाई · {season}</p>}
         <p className="type-deck mt-5 text-ink-muted">{wheat ? "हम अपनी रोज़ की रोटी के लिए मामोनी में गेहूँ उगाते हैं।" : "हम मामोनी में रक्तशाली धान उगाते हैं। पैकेट का भाव और बुकिंग की जानकारी यहाँ देखें।"}</p>
-        <div className="mt-7 flex flex-wrap items-center gap-5">
+        {!wheat && <RicePacks hi />}
+          <div className="mt-7 flex flex-wrap items-center gap-5">
           <Link className="btn btn-primary" href={"/hi/book?crop="+slug}>{wheat ? "पैकेट और भाव देखें" : "चावल बुक करें"}</Link>
           <Link className="text-link" href={"/hi/wholesale?crop="+slug+"#quote"}>थोक का भाव पूछें</Link>
           <Link className="text-link" href="/hi/follow">फ़सल की ख़बर</Link>

@@ -4,6 +4,7 @@ import type { Photo } from "@/server/farm-content";
 import { HarvestStatus } from "@/components/HarvestStatus";
 import { type CropStatus, type CropTone } from "@/content/crops";
 import { flags } from "@/server/flags";
+import { RicePacks } from "./RicePacks";
 
 type Props = {
   hindi?: boolean;
@@ -35,7 +36,7 @@ export function CropEntry({
   const Title = titleAs;
 
   return (
-    <article>
+    <article className="harvest-entry">
       <Link
         href={href}
         className="group block no-underline"
@@ -62,6 +63,7 @@ export function CropEntry({
           ) : null}
         </div>
       </Link>
+      {href.endsWith("/raktshali-rice") && <RicePacks hi={hindi} />}
     </article>
   );
 }

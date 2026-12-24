@@ -37,13 +37,13 @@ const errors = {
     "हम पुष्टि नहीं कर पाए। यहीं फिर से कोशिश करें।",
   ],
 };
-type Props = { hi: boolean; tracking: boolean; initial: Grain; packs: Pack[]; photos: Photo[] };
+type Props = { hi: boolean; tracking: boolean; initial: Grain; initialSize?: number; packs: Pack[]; photos: Photo[] };
 
 function PostageEstimate({ grams, hi }: { grams: number; hi: boolean }) {
   const [local, state, zone, other] = parcelRates(grams + 500);
   return (
-    <div className="rounded-lg bg-green-soft p-4 text-sm">
-      <p className="font-semibold">{hi ? "इंडिया पोस्ट से डिलीवरी का अनुमान" : "Estimated India Post postage"}</p>
+    <details className="postage-details text-sm">
+      <summary className="cursor-pointer py-3 font-semibold">{hi ? "इंडिया पोस्ट से डिलीवरी का अनुमान" : "Estimated India Post postage"} · ₹{local}–₹{other} {hi ? "+ जीएसटी" : "+ GST"}</summary>
       <p className="mt-1">
         {hi ? `स्थानीय ₹${local} · राजस्थान में अन्य जगह ₹${state} · दूसरे राज्य ₹${zone}–₹${other}`
           : `Local ₹${local} · Elsewhere in Rajasthan ₹${state} · Other states ₹${zone}–₹${other}`}
@@ -55,13 +55,13 @@ function PostageEstimate({ grams, hi }: { grams: number; hi: boolean }) {
       <a className="text-link mt-2 inline-block" href="https://www.indiapost.gov.in/calculate-postage" target="_blank" rel="noopener noreferrer">
         {hi ? "पिन कोड 325217 से डाक खर्च जाँचें" : "Check postage from PIN 325217"}
       </a>
-    </div>
+    </details>
   );
 }
 
-export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
+export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, photos }: Props) {
   const [crop, setCrop] = useState(initial);
-  const [size, setSize] = useState(1000);
+  const [size, setSize] = useState(initialSize);
   const [count, setCount] = useState(1);
   const [step, setStep] = useState(0);
   const [result, setResult] = useState<BookingResult>();
@@ -177,21 +177,25 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
     </button>
   );
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
-      <div className={"min-w-0 " + (tracking || step || row ? "hidden lg:block" : "")}>
+    <div className="grid items-start gap-3 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
+      <div className={"booking-gallery min-w-0 lg:sticky lg:top-28 " + (tracking || step || row ? "hidden lg:block" : "")}>
         {views.length ? (
-          <PhotoReel key={shown} views={views} hindi={hi} label={t("From Mamoni", "मामोनी से")} />
+          <PhotoReel key={shown} views={views} hindi={hi} product label={t("From Mamoni", "मामोनी से")} />
         ) : (
           <div className="grid aspect-[3/1] place-items-center bg-green-soft lg:aspect-[4/3]">
             <Brand compact hindi={hi} />
           </div>
         )}
       </div>
-      <div className="min-w-0">
+      <div className="booking-panel min-w-0">
+        {!tracking && !row && <ol className="booking-steps">
+          {[t("Grain", "अनाज"), t("Delivery", "पता"), t("Review", "जाँचें")].map((item,i) =>
+            <li key={item} aria-current={step===i ? "step" : undefined} data-complete={step>i}>{i+1}. {item}</li>)}
+        </ol>}
         {!tracking && !step && !row && (
           <nav
             aria-label={t("Choose grain", "अनाज चुनें")}
-            className="mb-6 flex gap-7 border-b border-line-strong"
+            className="mb-4 flex gap-7 border-b border-line-strong"
           >
             {(Object.keys(grains) as Grain[]).map((g) => (
               <button
@@ -301,7 +305,7 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
           </form>
         ) : step === 0 ? (
           <>
-            <p className="mt-3 text-pretty">
+            <p className="mt-3 text-pretty text-ink-muted">
               {rice
                 ? t(
                     "We grow Raktshali paddy in Mamoni. Look closely at the grain and you’ll see shades of copper, tan and pale green.",
@@ -318,7 +322,7 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
             >
               {t("How we grow it", "हम इसे कैसे उगाते हैं")}
             </Link>
-            <fieldset className="mt-4">
+            <fieldset className="mt-2">
               <legend className="font-semibold">{t("Choose a pack", "पैकेट चुनें")}</legend>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 {[500, 1000].map((g) => {
@@ -332,7 +336,7 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
                         setSize(g);
                         setCount(1);
                       }}
-                      className="cursor-pointer rounded-lg border border-line-strong p-4 text-left tabular-nums transition-colors hover:border-green aria-pressed:border-green aria-pressed:bg-green aria-pressed:text-paper"
+                      className="pack-option"
                     >
                       <span className="flex justify-between">
                         {weight(g, hi)}
@@ -343,7 +347,7 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
                           ? rupees(p.price_paise)
                           : t("Price pending", "भाव जल्द बताएँगे")}
                       </strong>
-                      {g === 500 && p?.price_paise && (
+                      {p?.price_paise && (
                         <small>
                           {rupees((p.price_paise * 1000) / g)} / {hi ? "किलो" : "kg"}
                         </small>
@@ -357,6 +361,8 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
               <div className="mt-6 grid gap-4">
                 <div className="flex items-center justify-between">
                   <label htmlFor="pack-count">{quantity}</label>
+                  <div className="pack-stepper">
+                  <button type="button" disabled={count<=1} aria-label={t("Remove one pack","एक पैकेट घटाएँ")} onClick={()=>setCount(count-1)}>−</button>
                   <select
                     id="pack-count"
                     className="min-h-12 rounded-md border border-line-strong px-5"
@@ -367,6 +373,8 @@ export function BookingDesk({ hi, tracking, initial, packs, photos }: Props) {
                       <option key={i}>{i + 1}</option>
                     ))}
                   </select>
+                  <button type="button" disabled={count>=selected.stock} aria-label={t("Add one pack","एक पैकेट बढ़ाएँ")} onClick={()=>setCount(count+1)}>+</button>
+                  </div>
                 </div>
                 {priceSummary}
                 <button className="btn btn-primary" onClick={() => go(1)}>

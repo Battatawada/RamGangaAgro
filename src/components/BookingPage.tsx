@@ -3,12 +3,12 @@ import { publicFarm } from "@/server/farm-content";
 import { availability, retailPacks } from "@/server/bookings";
 import { BookingDesk } from "./BookingDesk";
 
-export type BookingPageProps = { searchParams: Promise<{ crop?: string; track?: string }> };
+export type BookingPageProps = { searchParams: Promise<{ crop?: string; track?: string; size?: string }> };
 export async function BookingPage({
   searchParams,
   hi = false,
 }: BookingPageProps & { hi?: boolean }) {
-  const [{ crop, track }, { photos, business }, gates, packs] = await Promise.all([
+  const [{ crop, track, size }, { photos, business }, gates, packs] = await Promise.all([
     searchParams,
     publicFarm(hi),
     availability(),
@@ -17,9 +17,9 @@ export async function BookingPage({
   const base = hi ? "/hi" : "";
   const tracking = track === "1";
   return (
-    <div className="container-page pb-20 pt-6 sm:pt-9">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:mb-9">
-        <h1 className="type-h2">{hi ? "घर के लिए अनाज" : "Grain for your home"}</h1>
+    <div className="container-page booking-page pb-16 pt-3 sm:pt-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:mb-6">
+        <h1 className="text-sm font-medium text-green">{hi ? "घर के लिए अनाज" : "Grain for your home"}</h1>
         <Link
           href={base + "/book" + (tracking ? "" : "?track=1")}
           className="text-link inline-flex min-h-11 items-center"
@@ -34,7 +34,8 @@ export async function BookingPage({
         </Link>
       </div>
       <BookingDesk
-        key={String(tracking) + crop}
+        key={String(tracking) + crop + size}
+        initialSize={size === "500" ? 500 : 1000}
         hi={hi}
         tracking={tracking}
         initial={crop === "wheat" ? "wheat" : "raktshali-rice"}
@@ -46,7 +47,7 @@ export async function BookingPage({
           stock: gates.find((g) => g.crop === p.crop)?.accepting ? Math.min(20, p.stock) : 0,
         }))}
       />
-      <aside className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-y border-line-strong py-7">
+      <aside className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-2xl bg-green-soft p-6 sm:p-9">
         <div>
           <h2 className="type-h3">
             {hi ? "दुकान या संस्था के लिए चाहिए?" : "Buying for a business or centre?"}
@@ -62,6 +63,7 @@ export async function BookingPage({
         </Link>
       </aside>
       <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+        <a className="text-link" href="mailto:orders@rgagro.me">orders@rgagro.me</a>
         <Link className="text-link" href={base + "/contact"}>
           {hi
             ? "बुकिंग बदलने या रद्द करने के लिए संपर्क करें"

@@ -78,7 +78,7 @@ export function useReel(count: number, hold = false) {
   return { index, playing, running, select, toggle, neighbor, imageEvents, loaded };
 }
 
-export function PhotoReel({ views, label, hindi = false, hero = false, thumbnails = false }: { views: Photo[]; hindi?: boolean; label: string; hero?: boolean; thumbnails?: boolean }) {
+export function PhotoReel({ views, label, hindi = false, hero = false, thumbnails = false, product = false }: { views: Photo[]; hindi?: boolean; label: string; hero?: boolean; thumbnails?: boolean; product?: boolean }) {
   const [focused, setFocused] = useState(false);
   const { index, playing, select, toggle, neighbor, imageEvents, running, loaded } = useReel(views.length, focused);
   if (!views.length) return null;
@@ -94,13 +94,13 @@ export function PhotoReel({ views, label, hindi = false, hero = false, thumbnail
           </a>
         ))}
       </div>
-      {thumbnails && views.length > 1 && (
-        <div role="group" aria-label={hindi ? "गोवंश की तस्वीर चुनें" : "Choose a herd photograph"} className="mt-3 flex gap-3">
+      {(thumbnails || product) && views.length > 1 && (
+        <div role="group" aria-label={product ? (hindi ? "तस्वीर चुनें" : "Choose a photograph") : hindi ? "गोवंश की तस्वीर चुनें" : "Choose a herd photograph"} className="mt-3 flex gap-3">
           {views.map((photo, i) => (
             <button key={photo.slot} type="button" onClick={() => select(i)}
               aria-label={photo.description} aria-pressed={index === i} disabled={loaded[i] === false}
               className="relative aspect-[4/3] min-h-11 flex-1 cursor-pointer rounded-sm bg-paper-raised aria-pressed:ring-2 aria-pressed:ring-green aria-pressed:ring-offset-2">
-              <Image src={"/farm-photo/" + photo.slot} alt="" unoptimized fill className="object-contain" />
+              <Image src={"/farm-photo/" + photo.slot} alt="" unoptimized fill className={product ? "object-cover rounded-md" : "object-contain"} />
             </button>
           ))}
         </div>

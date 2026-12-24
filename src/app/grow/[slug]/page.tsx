@@ -1,3 +1,4 @@
+import { RicePacks } from "@/components/RicePacks";
 import { RiceGallery } from "@/components/RiceGallery";
 import { publicFarm } from "@/server/farm-content";
 import { publishedPosts } from "@/server/farm-content";
@@ -87,6 +88,7 @@ export default async function CropPage({ params }: Params) {
           {wheat && farm.wheat && <p className="mt-4">Variety · {farm.wheat}</p>}
           {season && <p className="mt-4">Harvest · {season}</p>}
           <p className="type-deck mt-5 text-ink-muted">{crop.summary}</p>
+          {!wheat && <RicePacks />}
           <div className="mt-7 flex flex-wrap items-center gap-5">
             <Link className="btn btn-primary" href={"/book?crop="+crop.slug}>{wheat ? "View packs and prices" : "Book Raktshali rice"}</Link>
             <Link className="text-link" href={"/wholesale?crop=" + crop.slug + "#quote"}>Wholesale enquiry</Link>

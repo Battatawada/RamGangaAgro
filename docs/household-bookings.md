@@ -38,7 +38,7 @@ The Windows task Ram Ganga Naturals Booking Mail runs every two minutes while th
 
 Leave the website’s direct sending credentials unset while using the Windows queue. If moving delivery to an authorised hosted network, stop the Windows task first.
 
-Set BOOKING_SMTP_LOGIN and BOOKING_SMTP_KEY as server secrets for Brevo SMTP with STARTTLS on port 587. On a network approved for Brevo API access you can leave both blank and set BOOKING_BREVO_API_KEY instead. The app uses only one transport per delivery. Set WHOLESALE_ALERT_EMAILS to the approved comma-separated team list. Each request or change of stage sends one receipt or update in the buyer’s language and a separate alert to each team inbox. Replies go to wholesale@rgagro.me. No mailing list is created. Changes to notes alone are silent.
+Set BOOKING_SMTP_LOGIN and BOOKING_SMTP_KEY as server secrets for Brevo SMTP with STARTTLS on port 587. On a network approved for Brevo API access you can leave both blank and set BOOKING_BREVO_API_KEY instead. The app uses only one transport per delivery. Set WHOLESALE_ALERT_EMAILS to the approved comma-separated team list. Each request or change of stage sends one receipt or update in the buyer’s language and a separate alert to each team inbox. Replies go to orders@rgagro.me. No mailing list is created. Changes to notes alone are silent.
 
 Check pending mail in Bookings before advancing a stage. Review Brevo events first if a request was interrupted. Retry pending emails skips recorded acceptances for the current stage. A timeout can leave acceptance uncertain. Each status is queued with its own delivery charge and tracking details until sent. Deleting a booking also clears its queue. Acceptance does not guarantee inbox delivery.
 

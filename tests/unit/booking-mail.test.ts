@@ -52,7 +52,7 @@ it("isolates recipients, uses the branded alias and retries only a failed team a
   expect(mock).toHaveBeenCalledTimes(6);
   const body = JSON.parse(mock.mock.calls[5][1].body);
   expect(body.to).toEqual([{email:"a@example.org"}]);
-  expect(body.sender).toEqual({name:"Ram Ganga Naturals",email:"wholesale@rgagro.me"});
+  expect(body.sender).toEqual({name:"Ram Ganga Naturals",email:"orders@rgagro.me"});
   expect(body.replyTo).toEqual(body.sender);
   expect(body.htmlContent).toContain("tel:+919602286531");
   expect(body.textContent).toContain("https://rgagro.me");

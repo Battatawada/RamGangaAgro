@@ -35,7 +35,7 @@ const copy: Record<Stage, [string, string, string]> = {
 
 const escapeHtml = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 const site = "https://rgagro.me";
-const email = "wholesale@rgagro.me";
+const email = "orders@rgagro.me";
 export const bookingSender = "Ram Ganga Naturals <" + email + ">";
 
 export function bookingMessage(r: Receipt & { language: string }, team: boolean, test = false) {

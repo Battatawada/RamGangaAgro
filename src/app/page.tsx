@@ -28,7 +28,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <FieldHero views={views} />
+      <FieldHero views={views} rice={photos.find(p => p.slot === "rice")} />
       <section className="container-page section">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>

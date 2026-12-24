@@ -28,6 +28,7 @@ export async function SiteFooter({ hindi = false }: { hindi?: boolean }) {
               <p className="type-caption">GSTIN: {trustDetails.gstin}</p>
             ) : null}
             <p className="type-caption mt-4">{site.domain}</p>
+            <a className="mt-2 block break-all text-link" href="mailto:orders@rgagro.me">orders@rgagro.me</a>
             {trustDetails.email && <a className="mt-2 block break-all text-link" href={"mailto:" + trustDetails.email}>{trustDetails.email}</a>}
             {trustDetails.phone && <a className="mt-2 block text-link" href={"tel:" + trustDetails.phone.replace(/[^+0-9]/g,"")}>{trustDetails.phone}</a>}
             <p className="mt-4 flex flex-wrap gap-5">

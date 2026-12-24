@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PhotoReel } from "@/components/PhotoReel";
+import { FieldHero } from "@/components/FieldHero";
 import { HerdGallery } from "@/components/HerdGallery";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { HindiCrops } from "./grow/Crops";
@@ -11,21 +11,7 @@ export const metadata = hindiMeta("/");
 export default async function Home() {
   const [{ views, photos }, [latest]] = await Promise.all([hindiFarm(), hindiPosts()]);
   return <>
-    <section aria-label="मामोनी में राम गंगा नैचुरल्स" className="field-hero">
-      <div className="container-page field-spread">
-        <div className="field-intro">
-          <p className="field-place">ज़िला बारां, राजस्थान</p>
-          <h1>मामोनी के<br />खेतों से</h1>
-          <p className="field-copy">2021 में हमने तय किया कि घर में जो अनाज खाएँगे, उसे ख़ुद उगाएँगे। आज हम मामोनी में रक्तशाली धान और गेहूँ की प्राकृतिक खेती करते हैं।</p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href="/hi/book" className="btn">रक्तशाली चावल बुक करें</Link>
-            <Link href="/hi/our-farm/story" className="inline-flex min-h-11 items-center underline underline-offset-6">हमारी कहानी</Link>
-          </div>
-          <Link href="/hi/wholesale" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm lg:hidden">थोक का भाव पूछें ↗</Link>
-        </div>
-        <PhotoReel hindi views={views("farm","path","garden","light")} hero label="मामोनी के खेत" />
-      </div>
-    </section>
+    <FieldHero hi views={views("farm","path","garden","light")} rice={views("rice","grain")[0]} />
     <section className="container-page section">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <h2 className="type-h2">हम क्या उगाते हैं</h2>
