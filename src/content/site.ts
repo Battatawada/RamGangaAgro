@@ -61,10 +61,10 @@ export type NavLink = {
 export const primaryNav: NavLink[] = [
   { label: "Our Farm", href: "/our-farm" },
   { label: "What We Grow", href: "/grow" },
-  { label: "Shop rice", href: "/book" },
+  { label: "Shop", href: "/book" },
   { label: "Journal", href: "/journal" },
   { label: "Contact", href: "/contact" },
-  { label: "Shop", href: "/shop", flag: "STOREFRONT_ENABLED" },
+  { label: "Catalogue", href: "/shop", flag: "STOREFRONT_ENABLED" },
   { label: "Cart", href: "/cart", flag: "CHECKOUT_ENABLED" },
   { label: "Account", href: "/account", flag: "ACCOUNTS_ENABLED" },
 ];

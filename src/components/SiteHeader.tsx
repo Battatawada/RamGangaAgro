@@ -36,7 +36,7 @@ export async function SiteHeader({ hindi = false }: { hindi?: boolean }) {
         <Link href={hindi ? "/hi" : "/"} className="flex items-center no-underline"><Brand hindi={hindi} /></Link>
         <div className="flex items-center gap-2 xl:gap-4">
           <NavLinks hindi={hindi} links={links} cartCount={cartCount} />
-          <Link className="mobile-shop lg:hidden" aria-label={hindi ? "अनाज बुक करें" : "Shop rice"} href={hindi ? "/hi/book" : "/book"}>
+          <Link className="mobile-shop lg:hidden" aria-label={hindi ? "दुकान" : "Shop"} href={hindi ? "/hi/book" : "/book"}>
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" fill="none" strokeLinejoin="round">
               <path d="M5 7h14l1.5 14h-17zM9 10V6a3 3 0 0 1 6 0v4"/>
             </svg>

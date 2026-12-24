@@ -606,11 +606,23 @@ html:lang(hi) :is(.btn, .field-input) {
   .booking-panel form label { font-size:.92rem; font-weight:500; min-width:0; }
   .booking-panel form .field-input { margin-top:.35rem; font-size:1rem; font-weight:400; padding:.6rem .75rem; }
   .booking-panel input[type=checkbox] { accent-color:var(--color-green); width:18px; height:18px; vertical-align:middle; }
-  .booking-wholesale { margin-top:clamp(2rem,4vw,4rem); padding:clamp(1.25rem,3vw,2.5rem); border-radius:1rem; background:var(--color-green); color:var(--color-paper-raised); }
-  main .booking-wholesale h2 { color:inherit; }
-  .booking-wholesale .btn { background:var(--color-paper-raised); color:var(--color-green); border-radius:2rem; }
-  .booking-wholesale .btn:hover { background:var(--color-grain); }
-  .booking-wholesale .btn:focus-visible { outline-color:white; }
+  .booking-wholesale {
+    display:flex; align-items:center; gap:clamp(1rem,3vw,3rem);
+    margin-top:clamp(2rem,5vw,5rem); padding-block:clamp(1.5rem,3vw,3rem);
+    border-block:1px solid var(--color-line);
+  }
+  .booking-layout[data-browsing=false] + .booking-wholesale { display:none; }
+  .booking-wholesale img { width:23%; aspect-ratio:1.6; border-radius:.4rem; }
+  .booking-wholesale a {
+    display:inline-flex; align-items:center; gap:.8rem; margin-left:auto; min-height:44px;
+    font-weight:600; white-space:nowrap; color:var(--color-green); border-bottom:1px solid currentColor;
+  }
+  .booking-wholesale a:hover { color:var(--color-raktshali); }
+  @media(max-width:1023px) {
+    .booking-wholesale { flex-direction:column; align-items:start; }
+    .booking-wholesale img { width:100%; aspect-ratio:3; }
+    .booking-wholesale a { margin:0; }
+  }
   .booking-support a { display:inline-flex; align-items:center; min-height:44px; }
   @media(min-width:640px) {
     .delivery-form { grid-template-columns:repeat(2,minmax(0,1fr)); }

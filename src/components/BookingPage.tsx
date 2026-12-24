@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { publicFarm } from "@/server/farm-content";
 import { availability, retailPacks } from "@/server/bookings";
 import { BookingDesk } from "./BookingDesk";
@@ -16,6 +17,7 @@ export async function BookingPage({
   ]);
   const base = hi ? "/hi" : "";
   const tracking = track === "1";
+  const field = photos.find(p => p.slot === "rows") ?? photos.find(p => p.slot === "farm");
   return (
     <div className="container-page booking-page pb-12">
       {tracking && <Link href={base + "/book"} className="text-link mb-3 inline-flex min-h-11 items-center">
@@ -35,21 +37,24 @@ export async function BookingPage({
           stock: gates.find((g) => g.crop === p.crop)?.accepting ? Math.min(20, p.stock) : 0,
         }))}
       />
-      <aside className="booking-wholesale flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+      {!tracking && <aside className="booking-wholesale">
+        {field && <Image src={"/farm-photo/" + field.slot} alt={field.description}
+          width={400} height={260} unoptimized className="object-cover" />}
         <div>
           <h2 className="type-h3">
-            {hi ? "दुकान या संस्था के लिए चाहिए?" : "Rice for your shop or kitchen?"}
+            {hi ? "थोक में रक्तशाली चावल" : "Raktshali for trade"}
           </h2>
-          <p className="mt-1 text-sm">
+          <p className="mt-2 max-w-[50ch] text-ink-muted">
             {hi
-              ? "थोक ख़रीद के लिए मात्रा और डिलीवरी की जगह बताकर भाव पूछें।"
-              : "Share your quantity and delivery PIN for a wholesale quote."}
+              ? "अपनी दुकान या रसोई के लिए पहले चावल आज़माना चाहें तो हम नमूना भेज सकते हैं। आप मामोनी आकर हमारा खेत भी देख सकते हैं।"
+              : "Try a sample in your kitchen or visit us in Mamoni. For a delivered price, tell us how many kilos you need and where to send them."}
           </p>
         </div>
-        <Link className="btn btn-quiet" href={base + "/wholesale"}>
-          {hi ? "थोक का भाव पूछें" : "Request a quote"}
+        <Link href={base + "/wholesale"}>
+          {hi ? "थोक का भाव पूछें" : "Wholesale enquiry"}
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
         </Link>
-      </aside>
+      </aside>}
       <div className="booking-support mt-4 flex flex-wrap gap-x-6 text-sm">
         <a className="text-link" href="mailto:orders@rgagro.me">orders@rgagro.me</a>
         <Link className="text-link" href={base + "/contact"}>
