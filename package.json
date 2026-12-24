@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "prepare:hindi": "node scripts/prepare-hindi.mjs",
-    "build": "node scripts/check-production-flags.mjs && node scripts/check-indexable-placeholders.mjs && npm run prepare:hindi && next build",
+    "build": "node scripts/check-production-flags.mjs && node scripts/check-indexable-placeholders.mjs && npm run prepare:hindi && next build && node scripts/check-hindi-bundle.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

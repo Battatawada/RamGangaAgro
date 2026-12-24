@@ -57,7 +57,15 @@ export async function finishHindi(job: Job, translate: (value: string) => Promis
       const translated = (await translate(value)).trim();
       if (!translated || translated.length > 160000) throw new Error("No translation");
       draft[key] = translated;
-    } catch {
+    } catch (error) {
+      // Only log runtime codes, never the source text, draft or exception message.
+      if (phase !== "failed") {
+        const code = error instanceof Error && "code" in error ? String(error.code) : "";
+        console.error("Hindi translation failed", {
+          kind: job.kind, platform: process.platform, arch: process.arch,
+          code: /^(ERR_[A-Z_]+|MODULE_NOT_FOUND|ENOENT|EACCES)$/.test(code) ? code : "INFERENCE",
+        });
+      }
       // Keep translating the other fields. A retry only fills missing text.
       phase = "failed";
     }

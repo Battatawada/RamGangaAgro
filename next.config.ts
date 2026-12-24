@@ -16,7 +16,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@huggingface/transformers", "onnxruntime-node"],
   outputFileTracingIncludes: {
-    "/admin/**": [".translation-model/**/*", "node_modules/onnxruntime-node/bin/napi-v6/linux/x64/*"],
+    "/admin/**": [
+      ".translation-model/**/*",
+      // Transformers loads ONNX via createRequire, which Next's trace misses.
+      "node_modules/onnxruntime-node/package.json",
+      "node_modules/onnxruntime-node/dist/*.js",
+      "node_modules/onnxruntime-node/bin/napi-v6/linux/x64/*",
+      "node_modules/onnxruntime-common/dist/cjs/*.{js,json}",
+    ],
   },
   outputFileTracingExcludes: {
     "/*": [
