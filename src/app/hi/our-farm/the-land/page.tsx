@@ -11,7 +11,8 @@ export default async function Land() {
     <Trail path="/our-farm/the-land" />
     <div className="container-page section">
       <h1 className="type-h1">मामोनी, राजस्थान</h1>
-      <p className="type-deck my-6">मामोनी गाँव राजस्थान के बारां ज़िले की शाहबाद तहसील में है। इसी गाँव में हमने 2021 में खेती शुरू की।</p>
+      <p className="type-deck my-6 max-w-2xl">मेड़ से देखें तो पूरा खेत हरा दिखता है। ज़रा पास आइए। कतारों के बीच मिट्टी दिखने लगती है, फिर सिंचाई की नलियाँ। जहाँ थोड़ा पानी ठहरा है, वहाँ आसमान भी दिखता है।</p>
+      <p className="mb-6">मामोनी गाँव राजस्थान के बारां ज़िले की शाहबाद तहसील में है। यहीं हमने 2021 में खेती शुरू की।</p>
       {farm.size && <p className="mb-6">क्षेत्रफल · {farm.size}</p>}
       <div className="grid gap-8 md:grid-cols-2">
         {["rows","path","garden","light"].map(slot => <FarmView key={slot} photos={photos} slot={slot} />)}

@@ -43,16 +43,27 @@ type Props = {
   account?: boolean; profile?: { name: string; email: string };
 };
 
-function PostageEstimate({ grams, hi, subtotal }: { grams:number; hi:boolean; subtotal:number }) {
+function PostageEstimate({ grams, hi, subtotal, zone, onZone }: {
+  grams: number; hi: boolean; subtotal: number; zone: string; onZone: (zone: string) => void;
+}) {
   const rates = retailPostage(grams + 500);
   const l = hi ? 1 : 0;
-  const range = (base: number) => rupees(base + rates[0]) + " – " + rupees(base + rates[3]);
+  const range = (base: number) => zone === ""
+    ? rupees(base + rates[0]) + " – " + rupees(base + rates[3])
+    : rupees(base + rates[Number(zone)]);
   return <div className="rice-postage">
+    <label className="postage-zone">
+      {hi ? "डाक खर्च का अनुमान" : "Estimate delivery"}
+      <select value={zone} onChange={e => onZone(e.target.value)}>
+        <option value="">{hi ? "सभी क्षेत्र" : "All regions"}</option>
+        {parcelRegions.map((labels,i) => <option key={i} value={i}>{labels[l]}</option>)}
+      </select>
+    </label>
     <details>
       <summary><span>{hi ? "इंडिया पोस्ट से डिलीवरी" : "India Post delivery"}</span><span>{range(0)}</span></summary>
       <table>
         <thead><tr><th>{hi ? "क्षेत्र" : "Destination"}</th><th>{hi ? "डाक खर्च" : "Postage"}</th><th>{hi ? "कुल" : "Total"}</th></tr></thead>
-        <tbody>{rates.map((rate,i) => <tr key={i}>
+        <tbody>{rates.map((rate,i) => <tr key={i} data-selected={zone === String(i)}>
           <td>{parcelRegions[i][l]}</td><td>{rupees(rate)}</td><td>{rupees(subtotal + rate)}</td>
         </tr>)}</tbody>
       </table>
@@ -62,7 +73,7 @@ function PostageEstimate({ grams, hi, subtotal }: { grams:number; hi:boolean; su
       </a>
     </details>
     <div><span>{hi ? "अनुमानित कुल रकम" : "Estimated total"}</span><b>{range(subtotal)}</b></div>
-    <small>{hi ? "डाक खर्च पर जीएसटी शामिल है। आपकी सहमति के बाद ही बुकिंग पक्की होगी।" : "Includes GST on postage. You approve the final total before we confirm."}</small>
+    <small>{hi ? "पिन कोड के हिसाब से डाक खर्च तय होगा। आपकी सहमति के बाद ही बुकिंग पक्की होगी।" : "We’ll check postage for your PIN and confirm the total with you before booking."}</small>
   </div>;
 }
 
@@ -73,6 +84,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
     return available.some(p => p.grams === initialSize) ? initialSize : available[0]?.grams ?? initialSize;
   });
   const [count, setCount] = useState(1);
+  const [zone, setZone] = useState("");
   const [step, setStep] = useState(0);
   const [result, setResult] = useState<BookingResult>();
   const [pending, setPending] = useState(false);
@@ -96,6 +108,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
     tracking && !row ? ["farm", "path"] : rice ? ["rice", "grain"] : ["wheat", "rows", "farm"]
   ).flatMap((slot) => photos.filter((p) => p.slot === slot));
   const selected = packs.find((p) => p.crop === crop && p.grams === size);
+  const half = packs.find(p => p.crop === crop && p.grams === 500 && ready(p));
   const open = selected && ready(selected);
   const browsing = !tracking && !row && step === 0;
   const otherCrop = rice ? "wheat" : "raktshali-rice";
@@ -109,7 +122,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
         <span>{t("Grain subtotal", "अनाज की कीमत")} · {count * size / 1000} {hi ? "किलो" : "kg"}</span>
         <strong>{rupees(subtotal)}</strong>
       </div>
-      {selected.review_postage ? <PostageEstimate subtotal={subtotal} grams={count * size} hi={hi} /> : (
+      {selected.review_postage ? <PostageEstimate subtotal={subtotal} grams={count * size} hi={hi} zone={zone} onZone={setZone} /> : (
         <>
           <p>{t("Delivery", "डिलीवरी")} · {rupees(selected.freight_paise!)}</p>
           <strong>{t("Total", "कुल रकम")} · {rupees(total!)}</strong>
@@ -254,7 +267,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
             {total === null && row.price_paise !== null && row.status === "requested" && (
               <>
                 <strong>{t("Grain subtotal", "अनाज की कीमत")} · {rupees(row.price_paise * row.packs)}</strong>
-                <PostageEstimate subtotal={row.price_paise * row.packs} grams={row.grams * row.packs} hi={hi} />
+                <PostageEstimate subtotal={row.price_paise * row.packs} grams={row.grams * row.packs} hi={hi} zone={zone} onZone={setZone} />
               </>
             )}
             {row.tracking && (
@@ -316,7 +329,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
         ) : step === 0 ? (
           <>
             <p className="mt-2 text-pretty text-ink-muted">
-              {rice ? t("A traditional red rice we grow using natural farming methods.", "हमारे खेत में प्राकृतिक खेती से उगाया गया पारंपरिक लाल चावल।")
+              {rice ? t("We grow this traditional red rice in Mamoni using natural farming methods.", "हम मामोनी के अपने खेत में प्राकृतिक खेती से लाल धान की यह पारंपरिक किस्म उगाते हैं।")
                 : t("Wheat grown on our fields in Mamoni.", "मामोनी में हमारे खेत का गेहूँ।")}
             </p>
             {packs.some(p => p.crop === crop && p.price_paise !== null) && <fieldset className="mt-5">
@@ -325,6 +338,8 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                 {[500, 1000].map((g) => {
                   const p = packs.find((item) => item.crop === crop && item.grams === g);
                   if (!p?.price_paise) return null;
+                  const saving = g === 1000 && half?.price_paise && half.stock >= 2 && ready(p)
+                    ? 2 * half.price_paise - p.price_paise : 0;
                   return (
                     <button
                       key={g}
@@ -344,7 +359,8 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                       </span>
                       <strong>{rupees(p.price_paise)}</strong>
                       <small>
-                        {ready(p) ? rupees(p.price_paise * 1000 / g) + t(" per kg", " प्रति किलो")
+                        {saving > 0 ? <span className="pack-saving">{hi ? `दो आधे किलो के पैकेट से ${rupees(saving)} सस्ता` : `Save ${rupees(saving)} vs 2 × 500 g`}</span>
+                          : ready(p) ? rupees(p.price_paise * 1000 / g) + t(" per kg", " प्रति किलो")
                           : t("Unavailable", "अभी उपलब्ध नहीं")}
                       </small>
                     </button>
@@ -376,7 +392,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                   {t("Enter delivery details", "डिलीवरी का पता भरें")}
                   <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
                 </button>
-                <p className="text-center text-sm">{t("No payment now. We’ll confirm the total with you.", "अभी भुगतान नहीं करना है। हम आपसे कुल रकम की पुष्टि करेंगे।")}</p>
+                <p className="text-center text-sm">{t("No payment required today.", "अभी भुगतान नहीं करना है।")}</p>
               </div>
             ) : (
               <section className="mt-6 rounded-lg bg-green-soft p-5" aria-live="polite">

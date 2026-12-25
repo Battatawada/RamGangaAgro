@@ -33,7 +33,6 @@ export default async function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <h2 className="type-h2">What we grow</h2>
-            <p className="mt-3 text-ink-muted">Raktshali rice and wheat grown at Mamoni, Baran district, Rajasthan.</p>
           </div>
           <Link className="text-link" href="/wholesale">Ask about a bulk purchase</Link>
         </div>
@@ -45,8 +44,8 @@ export default async function HomePage() {
           <div>
             <h2 className="type-h2">{intro?.title}</h2>
             {intro?.paragraphs.map(text => <p key={text} className="mt-4 text-ink-muted">{text}</p>)}
-            <p className="mt-6"><Link className="text-link" href="/our-farm/practices">Natural farming.</Link></p>
-            <p className="mt-4"><Link className="text-link" href="/our-farm/story">How we began</Link></p>
+            <p className="mt-6 flex flex-wrap gap-x-6 gap-y-3"><Link className="text-link" href="/our-farm/practices">How we farm</Link>
+              <Link className="text-link" href="/our-farm/story">How we began</Link></p>
           </div>
         </div>
       </section>

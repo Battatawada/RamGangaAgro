@@ -49,9 +49,9 @@ export const storyChapters: StoryChapter[] = [
     page: "home",
     kind: "opening",
     eyebrow: "The farm",
-    title: "A place in the family",
+    title: "Our Gir herd",
     paragraphs: [
-      "We grow rice and wheat in Mamoni. To show you what we put into the soil, we’d like to take you inside our cowshed.",
+      "What does a cowshed have to do with a field of rice? We make the preparations we use on our soil here in Mamoni, with dung and urine from our own Gir cows.",
     ],
     status: "draft",
     href: "/our-farm/story",
@@ -119,7 +119,8 @@ export const storyChapters: StoryChapter[] = [
     kind: "from-the-land",
     title: "Mamoni, Rajasthan",
     paragraphs: [
-      "Our fields are in Mamoni, a village in Shahbad tehsil in the Baran district of Rajasthan. This is where we began growing grain in 2021.",
+      "From the boundary, the whole field looks green. Come a little closer and you can see the earth between the rows, the irrigation lines and, in the low spots, a little of the sky reflected in the water.",
+      "This is Mamoni, in Shahbad tehsil of Rajasthan’s Baran district. We’ve farmed here since 2021.",
     ],
     status: "draft",
     mediaId: "contours",
@@ -139,9 +140,9 @@ export const storyChapters: StoryChapter[] = [
     page: "practices",
     kind: "opening",
     eyebrow: "The practice",
-    title: "Natural farming.",
+    title: "Natural farming in Mamoni",
     paragraphs: [
-      "A crop has a season. Caring for our Gir herd is a year-round promise. Here in Mamoni, the two shape how we farm.",
+      "Sowing and harvest give the year its shape here. The morning after the last sack of grain comes in, there’s still fresh fodder to take to the cowshed.",
     ],
     status: "draft",
     mediaId: "seeds",
@@ -190,7 +191,7 @@ export const storyChapters: StoryChapter[] = [
     eyebrow: "Ram Ganga Naturals",
     title: "Our farm in Mamoni",
     paragraphs: [
-      "We grow rice and wheat here in Baran district. Follow the grain back to the fields and you’ll find another part of our family at work in the cowshed.",
+      "We began with a question about the grain we brought home from the market. Today we can show you where our rice and wheat grow, right down to the rows where the first shoots appear.",
     ],
     status: "draft",
   },
