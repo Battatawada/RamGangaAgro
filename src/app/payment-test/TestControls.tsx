@@ -5,6 +5,14 @@ import { useEffect, useState, useTransition } from "react";
 import type { TestState } from "@/content/payment-test";
 import { paymentStep } from "./actions";
 
+export function PrintReceipt({ hi }: { hi: boolean }) {
+  return (
+    <button type="button" className="btn btn-primary mt-5 w-full" onClick={() => window.print()}>
+      {hi ? "रसीद प्रिंट या सेव करें" : "Print or save receipt"}
+    </button>
+  );
+}
+
 export function TestControls({
   id,
   attempt,
@@ -81,9 +89,11 @@ export function TestControls({
               </button>
             )
           )}
-          <button className="text-link min-h-11" onClick={() => run("check")}>
-            {t("Check status", "स्थिति जाँचें")}
-          </button>
+          {!simulated && (
+            <button className="text-link min-h-11" onClick={() => run("check")}>
+              {t("Check status", "स्थिति जाँचें")}
+            </button>
+          )}
         </>
       ) : attempt < 3 ? (
         <button className="btn btn-primary" onClick={() => run("begin")}>

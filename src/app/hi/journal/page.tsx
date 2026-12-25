@@ -3,7 +3,9 @@ import { journalCovers } from "@/content/journal-covers";
 import { hindiPosts } from "./posts";
 import { hindiFarm, hindiMeta, Trail } from "../shared";
 
-export const metadata = hindiMeta("/journal");
+export async function generateMetadata() {
+  return hindiMeta("/journal", undefined, undefined, (await hindiPosts()).length > 0);
+}
 
 export default async function Journal() {
   const [posts, { photos }] = await Promise.all([hindiPosts(), hindiFarm()]);

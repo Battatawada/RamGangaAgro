@@ -6,11 +6,14 @@ import { JournalCard } from "@/components/JournalCard";
 import { JournalEmpty } from "@/components/JournalEmpty";
 import { publishedPosts, publicFarm } from "@/server/farm-content";
 
+import { hreflangAlternates } from "@/content/hreflang";
 import { metadataFor } from "@/content/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const base = metadataFor("/journal");
-  return (await publishedPosts()).length ? { ...base, robots: { index: true, follow: true } } : base;
+  if (!(await publishedPosts()).length) return base;
+  const translated = (await publishedPosts(undefined, true)).length > 0;
+  return { ...base, alternates: translated ? hreflangAlternates("/journal", true) : base.alternates, robots: { index: true, follow: true } };
 }
 
 export default async function JournalPage() {

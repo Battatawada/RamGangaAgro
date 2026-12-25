@@ -8,14 +8,18 @@ import { listCatalog } from "@/server/catalog";
 
 /** Paths that belong in the sitemap, robots discovery, and llms.txt together. */
 export async function listDiscoveryPaths(): Promise<string[]> {
-  const journalPosts = await publishedPosts();
+  const [journalPosts, translations] = await Promise.all([publishedPosts(), publishedPosts(undefined, true)]);
   const paths = [
     ...indexablePaths(),
     ...crops
       .map((crop) => `/grow/${crop.slug}`)
       .filter((path) => isPageSearchIndexable(path)),
-    ...(journalPosts.length ? ["/journal", ...journalPosts.map(post => "/journal/"+post.slug)] : []),
   ];
+  paths.push(...paths.map(path => path === "/" ? "/hi" : "/hi"+path));
+  paths.push(
+    ...(translations.length ? ["/hi/journal", ...translations.map(post => "/hi/journal/"+post.slug)] : []),
+    ...(journalPosts.length ? ["/journal", ...journalPosts.map(post => "/journal/"+post.slug)] : []),
+  );
 
   if (isEnabled("STOREFRONT_ENABLED")) {
     paths.push("/shop");

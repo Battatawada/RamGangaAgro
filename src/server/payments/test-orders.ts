@@ -37,9 +37,9 @@ export const testSetup = z.object({
   packs: z.coerce.number().int().min(1).max(20),
   freight: z
     .string()
-    .regex(/^\d{1,4}$/)
-    .transform(Number)
-    .pipe(z.number().max(1000)),
+    .regex(/^\d{1,4}(?:\.\d{1,2})?$/)
+    .transform(value => Math.round(Number(value) * 100))
+    .pipe(z.number().int().max(100000)),
   recipient: z.string(),
 });
 
@@ -53,7 +53,7 @@ export async function administerTest(tx: Tx, form: FormData, action: string) {
       throw new TestError("Select a team inbox for this test.");
     const [test] = await tx.execute<{ id: string }>(sql`insert into payment_tests
       (request_id,mode,language,grams,price,packs,freight,recipient,mail_queue)
-      select ${id},${data.mode},${data.language},grams,price_paise,${data.packs},${data.freight * 100},
+      select ${id},${data.mode},${data.language},grams,price_paise,${data.packs},${data.freight},
         ${data.recipient || null},${JSON.stringify(data.recipient ? [{ state: "ready", attempt: 0 }] : [])}::jsonb
       from retail_packs where crop='raktshali-rice' and grams=${Number(data.grams)} and price_paise>=100
       on conflict(request_id) do nothing returning id`);

@@ -1,3 +1,4 @@
+import { hreflangAlternates } from "@/content/hreflang";
 import { describe, expect, it } from "vitest";
 import { GET as llmsTxt } from "@/app/llms.txt/route";
 import sitemap from "@/app/sitemap";
@@ -6,25 +7,27 @@ import { isPageSearchIndexable, pageSearchIndex } from "@/content/search-index";
 import { metadataFor } from "@/content/seo";
 
 describe("per-page search indexing", () => {
-  it("noindexes placeholder farm, journal, and follow pages", () => {
-    const noindex = ["/our-farm", "/journal", "/follow"] as const;
+  it("keeps empty journals and private actions out of search", () => {
+    const noindex = ["/journal", "/unsubscribe", "/account", "/checkout"] as const;
     for (const path of noindex) {
       expect(isPageSearchIndexable(path)).toBe(false);
-      if (path === "/our-farm" || path === "/journal" || path === "/follow") {
-        expect(metadataFor(path).robots).toEqual({
-          index: false,
-          follow: true,
-        });
-      }
+      expect(metadataFor(path).robots).toEqual({
+        index: false,
+        follow: true,
+      });
     }
   });
 
-  it("keeps core pages and crop essays indexable", () => {
+  it("keeps core pages, the farm hub, the waitlist, and crop essays indexable", () => {
     expect(isPageSearchIndexable("/")).toBe(true);
     expect(isPageSearchIndexable("/contact")).toBe(true);
+    expect(isPageSearchIndexable("/our-farm")).toBe(true);
+    expect(isPageSearchIndexable("/follow")).toBe(true);
     expect(isPageSearchIndexable("/grow/raktshali-rice")).toBe(true);
     expect(isPageSearchIndexable("/grow/wheat")).toBe(true);
     expect(metadataFor("/").robots).toBeUndefined();
+    expect(metadataFor("/our-farm").robots).toBeUndefined();
+    expect(metadataFor("/follow").robots).toBeUndefined();
   });
 
   it("omits noindex paths from the sitemap", async () => {
@@ -32,12 +35,13 @@ describe("per-page search indexing", () => {
     const urls = entries.map((entry) => entry.url);
     expect(urls).toContain("https://rgagro.me");
     expect(urls).toContain("https://rgagro.me/contact");
-    expect(urls).not.toContain("https://rgagro.me/our-farm/practices");
+    expect(urls).toContain("https://rgagro.me/our-farm");
+    expect(urls).toContain("https://rgagro.me/follow");
+    expect(urls).toContain("https://rgagro.me/our-farm/practices");
     expect(urls).toContain("https://rgagro.me/grow/raktshali-rice");
     expect(urls).toContain("https://rgagro.me/grow/wheat");
-    expect(urls).not.toContain("https://rgagro.me/follow");
     expect(urls).not.toContain("https://rgagro.me/journal");
-    expect(urls).not.toContain("https://rgagro.me/wholesale");
+    expect(urls).toContain("https://rgagro.me/wholesale");
     expect(urls.every((url) => entryHasLastmod(url, entries))).toBe(true);
 
     for (const entry of entries) {
@@ -49,9 +53,17 @@ describe("per-page search indexing", () => {
     }
   });
 
-  it("does not emit hreflang while Hindi routes are noindex", () => {
-    expect(metadataFor("/").alternates?.languages).toBeUndefined();
-    expect(metadataFor("/contact").alternates?.languages).toBeUndefined();
+  it("uses self-canonicals and reciprocal language links on published pages", () => {
+    for (const path of ["/","/our-farm/practices","/book","/wholesale","/grow/raktshali-rice"]) {
+      const hi = path === "/" ? "/hi" : "/hi" + path;
+      const en = hreflangAlternates(path);
+      expect(en?.languages).toBeDefined();
+      expect(hreflangAlternates(hi)?.canonical).toBe("https://rgagro.me"+hi);
+      expect(hreflangAlternates(hi)?.languages).toEqual(en?.languages);
+    }
+    for (const path of ["/admin/payments","/payment-test/abc","/hi/account","/hi/journal/draft"]) {
+      expect(hreflangAlternates(path)).toBeUndefined();
+    }
   });
 
   it("lists the same paths in llms.txt as the sitemap", async () => {
@@ -61,10 +73,11 @@ describe("per-page search indexing", () => {
     const response = await llmsTxt();
     const text = await response.text();
 
-    expect(text).not.toContain("/follow");
-    expect(text).not.toContain("/our-farm");
+    expect(text).toContain("/our-farm");
+    expect(text).toContain("/follow");
+    expect(text).toContain("/our-farm/practices");
     expect(text).not.toContain("/journal");
-    expect(text).not.toContain("/wholesale");
+    expect(text).toContain("/wholesale");
 
     const linked = [...text.matchAll(/\]\((https:\/\/rgagro\.me[^)]*)\)/g)].map(
       (match) => match[1]!.replace(/\/$/, ""),

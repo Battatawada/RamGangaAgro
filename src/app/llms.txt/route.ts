@@ -1,5 +1,6 @@
 import { publicFarm } from "@/server/farm-content";
 import { publishedPosts } from "@/server/farm-content";
+import { hindiPages } from "@/content/language";
 import { crops } from "@/content/crops";
 import { farmLocation } from "@/content/contact-config";
 import { listDiscoveryPaths } from "@/content/discovery-paths";
@@ -34,9 +35,14 @@ export async function GET() {
   const {business} = await publicFarm();
   const journalPosts = await publishedPosts();
   const paths = await listDiscoveryPaths();
+  const hindi = await publishedPosts(undefined, true);
 
   const pageLinks = paths
     .map((path) => {
+      if (path === "/hi" || path.startsWith("/hi/")) {
+        const label = hindiPages.get(path.slice(3) || "/") ?? hindi.find(p => "/hi/journal/"+p.slug === path)?.title;
+        return label ? `- [${label}](${pageUrl(path)})` : null;
+      }
       const page = seoByPath.get(path as (typeof publicPageSeo)[number]["path"]);
       if (page) {
         return `- [${page.title}](${pageUrl(path)}): ${page.description}`;

@@ -1,75 +1,119 @@
 import { grains, rupees, weight } from "@/content/bookings";
-import { paymentStates, testRef, testTotal } from "@/content/payment-test";
+import { testRef, testTotal } from "@/content/payment-test";
 import { resumeTest, type PaymentTest } from "@/server/payments/test-orders";
-import { TestControls } from "./TestControls";
-import { Brand } from "@/components/Brand";
+import { TestControls, PrintReceipt } from "./TestControls";
+import Image from "next/image";
 
 export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) {
   const t = (en: string, hindi: string) => (hi ? hindi : en);
   const sim = row.mode === "simulator";
-  const lang = hi ? 1 : 0;
+  const amount = rupees(testTotal(row));
+  const done = row.state === "completed";
+  const status = {
+    ready: [
+      t("Review your payment", "रकम जाँच लें"),
+      sim
+        ? t(
+            "Choose a result on the next screen to see what a customer would receive.",
+            "अगले चरण में आप सफल या असफल भुगतान का अभ्यास कर सकते हैं।",
+          )
+        : t(
+            "Continue to PhonePe’s test checkout, then return here for confirmation.",
+            "PhonePe पर परीक्षण के बाद पुष्टि के लिए यहाँ लौटें।",
+          ),
+    ],
+    pending: [
+      t("Awaiting confirmation", "पुष्टि का इंतज़ार है"),
+      sim
+        ? t(
+            "Choose a result or leave this page open to keep the test pending.",
+            "नीचे नतीजा चुनें या पुष्टि के लिए इसे अभी खुला छोड़ दें।",
+          )
+        : t(
+            "We’re checking with PhonePe. Please don’t start another payment.",
+            "हम PhonePe से स्थिति जाँच रहे हैं। दोबारा भुगतान न करें।",
+          ),
+    ],
+    failed: [
+      t("Payment didn’t go through", "भुगतान नहीं हुआ"),
+      row.attempt < 3
+        ? t(
+            "Your pack and delivery details are saved. You can retry with the same total.",
+            "पैकेट और डिलीवरी की जानकारी सेव है। इसी रकम से दोबारा कोशिश करें।",
+          )
+        : t("No payment was collected.", "कोई रकम नहीं कटी।"),
+    ],
+    completed: [
+      t("Test payment successful", "परीक्षण सफल रहा"),
+      t(
+        "Your test receipt is ready. No money was collected or order placed.",
+        "परीक्षण की रसीद तैयार है। कोई पैसा नहीं कटा और कोई ऑर्डर दर्ज नहीं हुआ।",
+      ),
+    ],
+  }[row.state];
   return (
-    <div className="bg-paper px-4 py-10 sm:py-16">
-      <article className="mx-auto max-w-lg border-t-4 border-green bg-paper-raised p-6 sm:p-10">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 text-sm text-clay-deep">
-          <strong>
-            {sim ? t("Simulator · No gateway", "अभ्यास · बैंक से जुड़ा नहीं है") : "PhonePe · UAT"}
-          </strong>
-          <span>{testRef(row.id)}</span>
-        </div>
-        <h1 className="type-h2">{paymentStates[row.state][lang]}</h1>
-        <p className="my-4 text-raktshali">
-          {t(
-            "Test only. No money will move and no parcel will be sent. Never enter real payment details.",
-            "यह सिर्फ़ अभ्यास है। पैसे नहीं कटेंगे और पार्सल नहीं भेजा जाएगा। बैंक या कार्ड की असली जानकारी न भरें।",
-          )}
-        </p>
-        <dl className="my-6 grid gap-3 border-y border-line py-5 tabular-nums">
-          <div className="flex justify-between gap-3">
-            <dt>
-              {grains["raktshali-rice"][lang]} · {row.packs} × {weight(row.grams, hi)}
-            </dt>
-            <dd>{rupees(row.packs * row.price)}</dd>
+    <div className="pay-wrap" data-state={row.state}>
+      <article className="pay-sheet">
+        <section className="pay-bill">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">
+              {done ? t("Test receipt", "परीक्षण की रसीद") : t("Order summary", "बुकिंग का विवरण")}
+            </h2>
+            <span className="text-sm">{testRef(row.id)}</span>
           </div>
-          <div className="flex justify-between">
-            <dt>{t("Delivery", "डिलीवरी")}</dt>
-            <dd>{rupees(row.freight)}</dd>
+          <div className="pay-grain">
+            <Image src="/farm-photo/rice" alt="" width={84} height={84} unoptimized />
+            <div>
+              <h3>{grains["raktshali-rice"][hi ? 1 : 0]}</h3>
+              <p>
+                {row.packs} × {weight(row.grams, hi)} · {t("Mamoni, Rajasthan", "मामोनी, राजस्थान")}
+              </p>
+            </div>
           </div>
-          <div className="flex justify-between text-xl font-semibold">
-            <dt>{t("Total", "कुल रकम")}</dt>
-            <dd>{rupees(testTotal(row))}</dd>
-          </div>
-        </dl>
-        {row.state === "pending" && (
-          <p>
-            {sim
-              ? t(
-                  "Choose an outcome below, or leave this test pending.",
-                  "नीचे परिणाम चुनें या परीक्षण को अभी अधूरा छोड़ दें।",
-                )
-              : t(
-                  "Waiting for confirmation from PhonePe. Please don’t pay again.",
-                  "PhonePe से पुष्टि का इंतज़ार है। दोबारा भुगतान न करें।",
-                )}
+          <dl>
+            <div>
+              <dt>
+                {t("Rice", "चावल")} ({row.packs} × {rupees(row.price)})
+              </dt>
+              <dd>{rupees(row.packs * row.price)}</dd>
+            </div>
+            <div>
+              <dt>{t("Delivery", "डिलीवरी")}</dt>
+              <dd>{rupees(row.freight)}</dd>
+            </div>
+            <div>
+              <dt>{t("Test total", "परीक्षण की कुल रकम")}</dt>
+              <dd>{amount}</dd>
+            </div>
+          </dl>
+        </section>
+        <section className="pay-next" aria-live="polite">
+          <span className="test-mode">{sim ? t("Simulator", "अभ्यास") : "PhonePe Sandbox"}</span>
+          <h1 className="type-h2">{status[0]}</h1>
+          <p>{status[1]}</p>
+          <TestControls
+            id={row.id}
+            state={row.state}
+            attempt={row.attempt}
+            hi={hi}
+            mode={row.mode}
+            resume={!!resumeTest(row)}
+          />
+          {done && <PrintReceipt hi={hi} />}
+          <p className="pay-note">
+            {t(
+              "Test only. No charge or dispatch. Never use real payment details.",
+              "यह केवल परीक्षण है। न पैसे कटेंगे, न पार्सल भेजा जाएगा। बैंक या कार्ड की असली जानकारी न भरें।",
+            )}
           </p>
-        )}
-        {row.state === "completed" && (
-          <div className="flex items-center gap-4">
-            <Brand compact hindi={hi} />
-            <strong>
-              {t("Test receipt · No payment collected", "परीक्षण की रसीद · कोई भुगतान नहीं लिया गया")}
-            </strong>
-          </div>
-        )}
-        <TestControls
-          id={row.id}
-          state={row.state}
-          attempt={row.attempt}
-          hi={hi}
-          mode={row.mode}
-          resume={!!resumeTest(row)}
-        />
+        </section>
       </article>
+      <p className="pay-help">
+        {t("Questions about this test?", "परीक्षण से जुड़ा कोई सवाल है?")}{" "}
+        <a className="text-link" href="mailto:orders@rgagro.me">
+          orders@rgagro.me
+        </a>
+      </p>
     </div>
   );
 }

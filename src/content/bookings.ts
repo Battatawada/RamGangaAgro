@@ -42,6 +42,18 @@ export function bookingTotal(row: Receipt) {
   return row.price_paise * row.packs + row.freight_paise;
 }
 
+
+// Retail counter rates including 18% GST on postage, in paise. No contract discount.
+export function retailPostage(chargeableGrams: number) {
+  return parcelRates(chargeableGrams).map(rate => rate * 118);
+}
+
+export const parcelRegions = [
+  ["Local", "स्थानीय"],
+  ["Within Rajasthan", "राजस्थान में"],
+  ["Zone / metro", "ज़ोन या मेट्रो"],
+  ["Other states", "अन्य राज्य"],
+];
 export type Pack = {
   crop: Grain;
   review_postage?: boolean;

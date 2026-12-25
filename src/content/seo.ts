@@ -27,12 +27,12 @@ export const publicPageSeo = [
   },
   {
     path: "/our-farm",
-    title: "Our farm at Mamoni, Baran | Ram Ganga Naturals",
+    title: "Natural farming in Mamoni, Baran, Rajasthan | Ram Ganga Naturals",
     description: `Ram Ganga Naturals is a working farm at ${farmLocation}. Explore the land, natural farming and the grains we grow.`,
   },
   {
     path: "/our-farm/story",
-    title: "Our story | Ram Ganga Naturals",
+    title: "Why we started farming in 2021 | Ram Ganga Naturals",
     description: `Why we began farming in 2021 and how we grow rice and wheat in Mamoni, Rajasthan.`,
   },
   {
@@ -85,12 +85,12 @@ export const publicPageSeo = [
   },
   {
     path: "/book",
-    title: "Household grain bookings | Ram Ganga Naturals",
+    title: "Raktshali rice prices and bookings | Ram Ganga Naturals",
     description: `See household packs and availability for Raktshali rice and wheat from ${farmLocation}. Track an existing booking.`,
   },
   {
     path: "/wholesale",
-    title: "Wholesale enquiries | Ram Ganga Naturals",
+    title: "Wholesale Raktshali rice from Rajasthan | Ram Ganga Naturals",
     description: `Request a quote for Raktshali rice or wheat from Ram Ganga Naturals at ${farmLocation}. Check enquiry quantities and share your destination.`,
   },
   {
@@ -232,7 +232,7 @@ export function metadataForShopProduct(name: string, path: string): Metadata {
 
 export function cropTitle(slug: string, name: string): string {
   if (slug === "raktshali-rice") {
-    return `Raktshali (Rakthashali) from Baran, Rajasthan | Ram Ganga Naturals`;
+    return `Raktshali rice (Rakthashali) from Baran, Rajasthan | Ram Ganga Naturals`;
   }
   if (slug === "wheat") {
     return `Farm-grown wheat from Mamoni, Baran, Rajasthan | Ram Ganga Naturals`;

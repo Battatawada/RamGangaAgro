@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
+import { TestBasket, RefreshTests } from "./TestBasket";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { hasUat } from "@/server/payments/phonepe";
@@ -17,19 +17,22 @@ export default async function Payments() {
     retailPacks(),
   ]);
   return (
-    <div className="container-page section">
-      <h1 className="type-h2">Payment tests</h1>
+    <div className="container-page section payment-admin">
+      <header className="flex flex-wrap items-center gap-4">
+        <h1 className="type-h2">Payment tests</h1>
+        <span className="test-mode">Live payments off</span>
+      </header>
       <p className="mt-3 max-w-[65ch]">
-        Live payments are off. These sample bookings never reserve stock, enter the dispatch queue or
-        change a customer’s order.
+        Try both pack sizes and compare delivery costs. Test bookings never reserve stock or go to
+        dispatch.
       </p>
-      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[2fr_3fr]">
-        <section className="border-t-4 border-green bg-paper p-6">
+      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(390px,0.9fr)_1fr]">
+        <section className="test-form">
           <h2 className="type-h3">New test booking</h2>
           <p className="mb-5 mt-2 text-sm">
             {uat
               ? "PhonePe test credentials are configured."
-              : "PhonePe credentials are missing. The simulator runs without contacting PhonePe."}
+              : "Simulator only. PhonePe checkout will appear once you add your merchant test credentials."}
           </p>
           <Editor operation="payment-test" id={randomUUID()} label="Create test link">
             <label>
@@ -39,44 +42,11 @@ export default async function Payments() {
                 {uat && <option value="phonepe">PhonePe sandbox</option>}
               </select>
             </label>
-            <label>
-              Raktshali rice
-              <select name="grams" className="field-input" required>
-                {packs
-                  .filter((p) => p.crop === "raktshali-rice" && p.price_paise)
-                  .map((p) => (
-                    <option value={p.grams} key={p.grams}>
-                      {weight(p.grams)} · {rupees(p.price_paise!)}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              <label>
-                Packs
-                <input
-                  name="packs"
-                  className="field-input"
-                  type="number"
-                  defaultValue="1"
-                  min="1"
-                  max="20"
-                  required
-                />
-              </label>
-              <label>
-                Delivery (₹)
-                <input
-                  name="freight"
-                  className="field-input"
-                  type="number"
-                  defaultValue="60"
-                  min="0"
-                  max="1000"
-                  required
-                />
-              </label>
-            </div>
+            <TestBasket
+              packs={packs
+                .filter((p) => p.crop === "raktshali-rice" && p.price_paise)
+                .map((p) => ({ grams: p.grams, price: p.price_paise! }))}
+            />
             <label>
               Language
               <select name="language" className="field-input">
@@ -102,22 +72,31 @@ export default async function Payments() {
         <section className="min-w-0">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="type-h3">Recent tests</h2>
-            <Link className="text-link" prefetch={false} href="/admin/payments">
-              Refresh list
-            </Link>
+            <RefreshTests />
           </div>
           {!tests.length && (
-            <p className="mt-6 border-t border-line pt-5">
-              Create a test to preview the customer’s payment page.
-            </p>
+            <div className="test-empty">
+              <h3 className="type-h3">Try the customer journey</h3>
+              <ol className="mt-4 grid gap-3 list-decimal pl-5">
+                <li>Create a private link. Leave emails off for a quiet test.</li>
+                <li>Open it and simulate a failed attempt, then retry successfully.</li>
+                <li>
+                  Refresh this list to check the receipt status. Remove the test to retire its link.
+                </li>
+              </ol>
+            </div>
           )}
           {tests.map((row) => (
-            <article key={row.id} className="mt-6 grid gap-3 border-t border-line-strong pt-6">
+            <article
+              data-state={row.state}
+              key={row.id}
+              className="mt-6 grid gap-3 border-t border-line-strong pt-6"
+            >
               <div className="flex flex-wrap justify-between gap-2 text-green">
                 <strong>
                   {testRef(row.id)} · {row.mode === "phonepe" ? "PhonePe UAT" : "Simulator"}
                 </strong>
-                <strong>{paymentStates[row.state][0]}</strong>
+                <strong className="test-mode">{paymentStates[row.state][0]}</strong>
               </div>
               <p>
                 {row.packs} × {weight(row.grams)} · {rupees(testTotal(row))} including{" "}
@@ -135,7 +114,12 @@ export default async function Payments() {
               {row.provider_order && (
                 <p className="break-all text-sm">PhonePe order · {row.provider_order}</p>
               )}
-              <a href={testPath(row.id, row.language === "hi")} className="text-link py-2">
+              <a
+                href={testPath(row.id, row.language === "hi")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link py-2"
+              >
                 Open customer test page →
               </a>
               {row.mail_queue.length > 0 && (

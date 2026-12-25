@@ -13,7 +13,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const [post] = await hindiPosts(slug);
-  return hindiMeta("/journal/"+slug, post?.title);
+  return hindiMeta("/journal/"+slug, post?.title, post?.excerpt, !!post);
 }
 
 export default async function Article({ params }: Props) {

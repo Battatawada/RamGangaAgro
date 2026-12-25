@@ -44,7 +44,7 @@ async function create(mode = "simulator", recipient = buyer) {
     grams: "500",
     packs: "2",
     language: "hi",
-    freight: "60",
+    freight: "138.06",
     price: "1",
   }))
     form.set(key, value);
@@ -68,7 +68,7 @@ it("runs a test invoice through failure and retry without touching bookings, inv
   const id = await create();
   const row = (await findTest(id))!;
   expect(row.price).toBeGreaterThan(100);
-  expect(testTotal(row)).toBe(2 * row.price + 6000);
+  expect(testTotal(row)).toBe(2 * row.price + 13806);
   send.mockResolvedValueOnce(false);
   expect(await flushTestMail(id)).toBe(false);
   expect(send).toHaveBeenCalledTimes(5);

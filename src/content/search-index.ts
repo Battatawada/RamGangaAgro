@@ -4,27 +4,26 @@
  */
 export const pageSearchIndex = {
   "/": true,
-  "/our-farm": false,
-  "/our-farm/story": false,
-  "/our-farm/the-land": false,
-  "/our-farm/practices": false,
+  "/our-farm": true,
+  "/our-farm/story": true,
+  "/our-farm/the-land": true,
+  "/our-farm/practices": true,
   "/grow": true,
   "/grow/raktshali-rice": true,
   "/grow/wheat": true,
   "/journal": false,
   "/contact": true,
-  "/follow": false,
+  "/follow": true,
   "/privacy": true,
   "/terms": true,
-  "/wholesale": false,
-  "/hi": false,
-  "/hi/contact": false,
-  "/hi/grow/raktshali-rice": false,
-  "/hi/grow/wheat": false,
+  "/wholesale": true,
+  "/book": true,
 } as const satisfies Record<string, boolean>;
 
 export type SearchIndexPath = keyof typeof pageSearchIndex;
 
 export function isPageSearchIndexable(path: string): boolean {
+  if (path === "/hi") path = "/";
+  else if (path.startsWith("/hi/")) path = path.slice(3);
   return path in pageSearchIndex && pageSearchIndex[path as SearchIndexPath] === true;
 }

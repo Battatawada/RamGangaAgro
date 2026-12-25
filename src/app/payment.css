@@ -1,0 +1,61 @@
+/* Grain order, booking and test receipt */
+.rice-postage { font-size:.94rem; font-variant-numeric:tabular-nums; }
+.rice-postage summary,.rice-postage>div,.test-quote p,.pay-bill dl>div {
+  display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; flex-wrap:wrap;
+}
+.rice-postage summary { cursor:pointer; padding:.8rem 0; }
+.rice-postage summary span:first-child { text-decoration:underline; text-underline-offset:4px; }
+.rice-postage summary span:first-child::after { content:" +"; }
+.rice-postage details[open] summary span:first-child::after { content:" −"; }
+.rice-postage table { width:100%; text-align:right; font-size:clamp(.8rem,2vw,.91rem); }
+.rice-postage :is(th,td) { padding:.35rem 0; }
+.rice-postage :is(th,td):first-child { text-align:left; padding-right:.5rem; }
+.rice-postage tr { border-bottom:1px solid var(--color-line); }
+.rice-postage details p,.rice-postage small,.test-quote small { display:block; font-size:.84rem; line-height:1.5; color:#475748; margin-top:.65rem; }
+.rice-postage details a { display:inline-block; padding:.7rem 0; }
+.rice-postage>div { border-top:1px solid var(--color-line-strong); padding-top:.85rem; color:var(--color-green); font-weight:600; }
+.rice-postage b { font-size:1.12rem; }
+.delivery-review { border-block:1px solid var(--color-line-strong); padding:.35rem 0 1.2rem; }
+.pay-wrap { padding:clamp(1.25rem,6vw,5rem) 1rem; background:#edf1ec; }
+.pay-sheet { max-width:980px; margin:auto; display:grid; grid-template-columns:1fr 1fr; border-radius:16px; box-shadow:0 14px 45px #182f2010; overflow:hidden; background:white; }
+.pay-bill,.pay-next { min-width:0; padding:clamp(1.25rem,4vw,3.2rem); }
+.pay-bill { color:#fffdf6; background:#193c30; font-variant-numeric:tabular-nums; }
+.pay-grain { display:flex; align-items:center; gap:1.1rem; margin:2rem 0; }
+.pay-grain img { width:clamp(4rem,8vw,5.25rem); aspect-ratio:1; object-fit:cover; border-radius:10px; }
+.pay-grain h3 { font:480 clamp(1.4rem,2.4vw,1.9rem)/1.25 var(--font-display); color:inherit; }
+.pay-grain p,.pay-bill span { margin-top:.28rem; font-size:.87rem; color:#d2e1d5; }
+.pay-bill dl>div { padding-block:.42rem; }
+.pay-bill dl>div:last-child { border-top:1px dashed #ffffff70; margin-top:1rem; padding-top:1rem; font-size:1.1rem; }
+.pay-bill dl>div:last-child dd { font-size:1.8rem; font-weight:600; }
+.test-mode { display:inline-flex; align-items:center; padding:.32rem .7rem; gap:.48rem; background:#f5e9cf; color:#673e0e; border-radius:2rem; font-size:.82rem; font-weight:600; }
+.test-mode::before { content:""; background:currentColor; inline-size:.46rem; block-size:.46rem; border-radius:50%; }
+[data-state=completed] .test-mode { color:#15513c; background:#e4f2e6; }
+[data-state=failed] .test-mode { color:#842d22; background:#faeae6; }
+.pay-next .type-h2 { font-size:clamp(1.85rem,3.4vw,2.6rem); margin:1.15rem 0 .85rem; line-height:1.13; text-wrap:balance; }
+.pay-next .pay-note,.pay-help { font-size:.88rem; line-height:1.55; margin-top:1.25rem; color:#49594d; }
+.pay-help { text-align:center; }
+.pay-next .btn,.payment-admin .btn { border-radius:.5rem; cursor:pointer; }
+.pay-next .btn:disabled { cursor:wait; opacity:.7; }
+.pay-next [role=status]:empty { display:none; }
+.test-form { padding:clamp(1rem,3vw,2rem); background:white; border:1px solid var(--color-line); border-radius:14px; }
+.test-form :is(select,input) { width:100%; min-width:0; margin-top:.35rem; font-weight:400; }
+.test-form label { font-weight:600; font-size:.91rem; min-width:0; }
+.test-form fieldset { min-width:0; }
+.test-quote { border-radius:.7rem; padding:1rem; background:#edf3ec; }
+.test-quote p { margin-bottom:.35rem; }
+.test-quote p:nth-child(3) { border-top:1px solid #b8ccbc; padding-top:.55rem; font-size:1.15rem; }
+.test-empty { margin-top:1rem; padding:1.5rem; color:var(--color-green); background:#edf1ec; border-radius:12px; }
+.payment-admin article { background:white; padding:1rem 1.2rem; border:1px solid var(--color-line); border-radius:10px; }
+@media(max-width:760px) {
+  .pay-sheet { grid-template-columns:1fr; max-width:32rem; }
+  .pay-grain { margin:1rem 0; }
+  .pay-bill dl>div { padding-block:.15rem; }
+  .pay-bill dl>div:last-child { margin-top:.55rem; padding-top:.65rem; }
+  .pay-bill dl>div:last-child dd { font-size:1.45rem; }
+}
+@media print {
+  body:has(.pay-sheet) :is(header,footer,nav,.farm-service,button,.pay-help) { display:none!important; }
+  .pay-wrap,.pay-bill,.pay-grain p,.pay-bill span { background:white; color:black; }
+  .pay-sheet { display:block; box-shadow:none; }
+  .pay-bill,.pay-next { padding:1rem; }
+}

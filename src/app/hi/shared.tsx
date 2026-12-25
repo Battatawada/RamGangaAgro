@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { hreflangAlternates } from "@/content/hreflang";
 import { hindiPages } from "@/content/language";
 import { publicFarm } from "@/server/farm-content";
 
@@ -10,15 +11,35 @@ export async function hindiFarm() {
   return { ...data, photos, views };
 }
 
-export function hindiMeta(path: string, label = hindiPages.get(path)): Metadata {
-  const title = (label ?? "पन्ना नहीं मिला") + " | राम गंगा नैचुरल्स";
-  const description = "हम राजस्थान के बारां ज़िले में मामोनी गाँव के किसान हैं। यहाँ हम रक्तशाली धान और गेहूँ की प्राकृतिक खेती करते हैं।";
+const searchCopy: Record<string, [string,string]> = {
+  "/":["मामोनी में प्राकृतिक खेती","राजस्थान के बारां ज़िले में हम रक्तशाली धान और गेहूँ उगाते हैं। खेत की तस्वीरें देखें और चावल की बुकिंग के बारे में जानें।"],
+  "/our-farm":["मामोनी में हमारा खेत","बारां ज़िले में हमारा खेत, गिर की गायें और हमारी खेती के तौर-तरीके देखिए।"],
+  "/our-farm/story":["हमने खेती क्यों शुरू की","खाने में मिलावट की चिंता हमें 2021 में खेत तक कैसे ले आई और हमने प्राकृतिक खेती क्यों अपनाई।"],
+  "/our-farm/the-land":["मामोनी की ज़मीन","शाहबाद तहसील के मामोनी गाँव में हमारे खेत और वहाँ उगने वाली फ़सलों की झलक।"],
+  "/our-farm/practices":["गिर की गायें और प्राकृतिक खेती","हम सुभाष पालेकर की विधि से खेती कैसे करते हैं और खेत के लिए खाद और घोल कहाँ तैयार करते हैं।"],
+  "/grow":["हमारी फ़सलें","मामोनी के खेत में उगने वाले रक्तशाली धान और गेहूँ की पहचान और उपलब्धता जानें।"],
+  "/grow/raktshali-rice":["रक्तशाली लाल चावल","हमारे खेत के रक्तशाली चावल के दाने करीब से देखें। आधा किलो और एक किलो के पैकेट की जानकारी पाएँ।"],
+  "/grow/wheat":["बारां का गेहूँ","मामोनी में उगाए गए गेहूँ के बारे में जानें और अगली फ़सल की ख़बर के लिए अपना ईमेल दर्ज करें।"],
+  "/book":["रक्तशाली चावल का भाव और बुकिंग","पैकेट का वज़न चुनें, डाक खर्च का अनुमान देखें और घर के लिए चावल की बुकिंग का अनुरोध भेजें।"],
+  "/wholesale":["थोक में रक्तशाली चावल","दुकान या रसोई के लिए चावल का नमूना या थोक भाव जानने के लिए मात्रा और पिन कोड भेजें।"],
+  "/contact":["हमसे संपर्क करें","फ़सल, बुकिंग या खेत आने के बारे में मामोनी की हमारी टीम से बात करें।"],
+  "/follow":["नई फ़सल की ख़बर","चावल या गेहूँ की नई फ़सल उपलब्ध होने पर ईमेल से सूचना पाएँ।"],
+  "/privacy":["गोपनीयता नीति","संपर्क, बुकिंग और फ़सल की सूचना के लिए दी गई जानकारी का इस्तेमाल हम कैसे करते हैं।"],
+  "/terms":["वेबसाइट और बुकिंग की शर्तें","बुकिंग की पुष्टि, डिलीवरी और वेबसाइट के इस्तेमाल की शर्तें पढ़ें।"],
+  "/journal":["खेत की डायरी","मामोनी में खेती, फ़सलों और गिर की गायों के बारे में हमारे अनुभव पढ़ें।"],
+};
+
+export function hindiMeta(path: string, label?: string, excerpt?: string, publishedPair = false): Metadata {
+  const url = path === "/" ? "/hi" : "/hi" + path;
+  const title = (label ?? searchCopy[path]?.[0] ?? hindiPages.get(path) ?? "पन्ना नहीं मिला") + " | राम गंगा नैचुरल्स";
+  const description = excerpt || searchCopy[path]?.[1] || title;
+  const alternates = hreflangAlternates(url, publishedPair);
   return {
     title: { absolute: title }, description,
-    openGraph: { title, description, locale: "hi_IN", url: path === "/" ? "/hi" : "/hi" + path },
+    openGraph: { title, description, locale: "hi_IN", url },
     twitter: { title, description },
-    alternates: { canonical: path },
-    robots: { index: false, follow: true },
+    alternates: alternates ?? { canonical: url },
+    ...(!alternates && {robots:{index:false,follow:true}}),
   };
 }
 

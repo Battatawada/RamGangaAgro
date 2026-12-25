@@ -10,6 +10,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JournalEntry } from "@/components/story/StorySections";
+import { hreflangAlternates } from "@/content/hreflang";
 import { pageMeta } from "@/content/meta";
 import { articleStructuredData, jsonLd } from "@/content/structured-data";
 import { fileContent } from "@/content/source";
@@ -26,12 +27,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!post) {
     return { title: "Page not found", robots: { index: false, follow: true } };
   }
-  return pageMeta({
+  const meta = pageMeta({
     title: post.title,
     description: post.excerpt,
     path: `/journal/${post.slug}`,
     type: "article",
   });
+  if ((await publishedPosts(slug, true)).length) meta.alternates = hreflangAlternates(`/journal/${slug}`, true);
+  return meta;
 }
 
 export default async function JournalEntryPage({ params }: Params) {

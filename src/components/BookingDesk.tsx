@@ -5,7 +5,8 @@ import { useRef, useState, type FormEvent } from "react";
 import {
   bookingTotal,
   grains,
-  parcelRates,
+  retailPostage,
+  parcelRegions,
   ready,
   rupees,
   stages,
@@ -42,24 +43,27 @@ type Props = {
   account?: boolean; profile?: { name: string; email: string };
 };
 
-function PostageEstimate({ grams, hi }: { grams: number; hi: boolean }) {
-  const [local, state, zone, other] = parcelRates(grams + 500);
-  return (
-    <details className="postage-details text-sm">
-      <summary className="cursor-pointer py-3 font-semibold">{hi ? "अनुमानित डाक खर्च" : "India Post estimate"} · ₹{local}–₹{other} {hi ? "+ जीएसटी" : "+ GST"}</summary>
-      <p className="mt-1">
-        {hi ? `स्थानीय ₹${local} · राजस्थान में अन्य जगह ₹${state} · दूसरे राज्य ₹${zone}–₹${other}`
-          : `Local ₹${local} · Elsewhere in Rajasthan ₹${state} · Other states ₹${zone}–₹${other}`}
-      </p>
-      <p className="mt-2 text-ink-muted">
-        {hi ? "जीएसटी अलग से। अनुमान में 500 ग्राम तक की पैकिंग शामिल है। पिन कोड और पार्सल का वज़न व आकार जाँचकर हम आपको कुल रकम बताएँगे। आपकी सहमति के बाद ही बुकिंग पक्की होगी।"
-          : "GST extra. Assumes up to 500 g of packaging. We’ll check your PIN code, parcel weight and dimensions, then ask you to approve the final total before we confirm."}
-      </p>
-      <a className="text-link mt-2 inline-block" href="https://www.indiapost.gov.in/calculate-postage" target="_blank" rel="noopener noreferrer">
-        {hi ? "पिन कोड 325217 से डाक खर्च जाँचें" : "Check postage from PIN 325217"}
+function PostageEstimate({ grams, hi, subtotal }: { grams:number; hi:boolean; subtotal:number }) {
+  const rates = retailPostage(grams + 500);
+  const l = hi ? 1 : 0;
+  const range = (base: number) => rupees(base + rates[0]) + " – " + rupees(base + rates[3]);
+  return <div className="rice-postage">
+    <details>
+      <summary><span>{hi ? "इंडिया पोस्ट से डिलीवरी" : "India Post delivery"}</span><span>{range(0)}</span></summary>
+      <table>
+        <thead><tr><th>{hi ? "क्षेत्र" : "Destination"}</th><th>{hi ? "डाक खर्च" : "Postage"}</th><th>{hi ? "कुल" : "Total"}</th></tr></thead>
+        <tbody>{rates.map((rate,i) => <tr key={i}>
+          <td>{parcelRegions[i][l]}</td><td>{rupees(rate)}</td><td>{rupees(subtotal + rate)}</td>
+        </tr>)}</tbody>
+      </table>
+      <p>{hi ? "अनुमान में पैकिंग का वज़न 500 ग्राम तक और डाक खर्च पर 18% जीएसटी शामिल है। सही रकम पिन कोड, पार्सल के वज़न और आकार पर निर्भर है।" : "Includes 18% GST on postage and allows up to 500 g for packaging. Final postage depends on the PIN code, packed weight and dimensions."}</p>
+      <a className="text-link" href="https://www.indiapost.gov.in/calculate-postage" target="_blank" rel="noopener noreferrer">
+        {hi ? "पिन 325217 से डाक खर्च जाँचें" : "Check postage from 325217"}
       </a>
     </details>
-  );
+    <div><span>{hi ? "अनुमानित कुल रकम" : "Estimated total"}</span><b>{range(subtotal)}</b></div>
+    <small>{hi ? "डाक खर्च पर जीएसटी शामिल है। आपकी सहमति के बाद ही बुकिंग पक्की होगी।" : "Includes GST on postage. You approve the final total before we confirm."}</small>
+  </div>;
 }
 
 export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, photos, profile, account }: Props) {
@@ -105,7 +109,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
         <span>{t("Grain subtotal", "अनाज की कीमत")} · {count * size / 1000} {hi ? "किलो" : "kg"}</span>
         <strong>{rupees(subtotal)}</strong>
       </div>
-      {selected.review_postage ? <PostageEstimate grams={count * size} hi={hi} /> : (
+      {selected.review_postage ? <PostageEstimate subtotal={subtotal} grams={count * size} hi={hi} /> : (
         <>
           <p>{t("Delivery", "डिलीवरी")} · {rupees(selected.freight_paise!)}</p>
           <strong>{t("Total", "कुल रकम")} · {rupees(total!)}</strong>
@@ -250,7 +254,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
             {total === null && row.price_paise !== null && row.status === "requested" && (
               <>
                 <strong>{t("Grain subtotal", "अनाज की कीमत")} · {rupees(row.price_paise * row.packs)}</strong>
-                <PostageEstimate grams={row.grams * row.packs} hi={hi} />
+                <PostageEstimate subtotal={row.price_paise * row.packs} grams={row.grams * row.packs} hi={hi} />
               </>
             )}
             {row.tracking && (
@@ -463,17 +467,15 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
               {grains[crop][lang]} · {count} × {weight(size, hi)}
             </p>
             {priceSummary}
-            <p className="whitespace-pre-line break-words rounded-xl bg-green-soft p-4">
-              {[details.name, details.address, details.pin, details.phone, details.email].join(
-                "\n",
-              )}
-            </p>
-            <p>
-              {t(
-                "We confirm stock and delivery separately. No payment is collected here.",
-                "स्टॉक और डिलीवरी की पुष्टि हम अलग से करेंगे। यहाँ भुगतान नहीं लिया जाता।",
-              )}
-            </p>
+            <section className="delivery-review">
+              <div className="flex items-center justify-between">
+                <h2 className="font-semibold">{t("Deliver to", "डिलीवरी का पता")}</h2>
+                <button type="button" disabled={pending} className="text-link min-h-11" onClick={()=>go(1)}>{t("Edit details", "बदलें")}</button>
+              </div>
+              <p className="whitespace-pre-line break-words">{[details.name, details.address, details.pin].join("\n")}</p>
+              <p className="mt-2 text-sm break-words">{details.phone} · {details.email}</p>
+            </section>
+            <p>{t("No payment today. We’ll email your booking reference.", "अभी भुगतान नहीं करना है। हम बुकिंग नंबर ईमेल से भेजेंगे।")}</p>
             <label className="text-sm">
               <input type="checkbox" required name="consent" /> {t("I agree to the", "मैं")}{" "}
               <Link href={base + "/terms"} target="_blank" className="text-link">

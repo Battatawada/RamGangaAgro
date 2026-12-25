@@ -191,6 +191,13 @@ describe("search files", () => {
     const response = await get("/og?path=%2F");
     expect(response.status).toBe(200);
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+
+    for (const path of ["/opengraph-image", "/twitter-image"]) {
+      const image = await get(path);
+      expect(image.status).toBe(200);
+      expect(image.headers.get("content-type")).toContain("image/png");
+      expect(image.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    }
   });
 
   it("publishes a canonical sitemap and does not block the public site", async () => {
@@ -201,9 +208,11 @@ describe("search files", () => {
 
     const sitemap = await (await get("/sitemap.xml")).text();
     expect(sitemap).toContain("https://rgagro.me/grow");
+    expect(sitemap).toContain("https://rgagro.me/our-farm");
+    expect(sitemap).toContain("https://rgagro.me/follow");
     expect(sitemap).toContain("https://rgagro.me/grow/raktshali-rice");
     expect(sitemap).toContain("https://rgagro.me/grow/wheat");
-    expect(sitemap).not.toContain("https://rgagro.me/our-farm/practices");
+    expect(sitemap).toContain("https://rgagro.me/our-farm/practices");
     expect(sitemap).not.toContain("unsubscribe");
     expect(sitemap).not.toContain("vercel.app");
     expect(sitemap).not.toContain("/sign-in");

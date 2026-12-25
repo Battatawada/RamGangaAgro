@@ -5,27 +5,19 @@ import { readFile } from "node:fs/promises";
 
 const PLACEHOLDER = /\{\{[A-Z0-9_]+\}\}/;
 
-const indexablePaths = [
-  "/",
-  "/grow",
-  "/contact",
-  "/privacy",
-  "/terms",
-];
-
-const sources = [
-  { path: "/", files: ["src/app/page.tsx", "src/content/seo.ts"] },
-  { path: "/grow", files: ["src/app/grow/page.tsx", "src/content/seo.ts"] },
-  { path: "/contact", files: ["src/app/contact/page.tsx"] },
-  { path: "/privacy", files: ["src/app/privacy/page.tsx"] },
-  { path: "/terms", files: ["src/app/terms/page.tsx"] },
-];
+const paths = ["/", "/our-farm", "/our-farm/story", "/our-farm/the-land", "/our-farm/practices",
+  "/grow", "/contact", "/follow", "/privacy", "/terms", "/book", "/wholesale", "/journal"];
+const sources = paths.flatMap(path => ["","/hi"].map(prefix => {
+  const route = prefix + (path === "/" ? "" : path);
+  return {path:route || "/", files:["src/app"+route+"/page.tsx"]};
+}));
+sources.push({path:"Shared content", files:["src/content/seo.ts","src/content/story.ts",
+  "src/app/hi/shared.tsx","src/content/crops.ts","src/components/BookingDesk.tsx"]});
 
 async function main() {
   const failures = [];
 
   for (const { path, files } of sources) {
-    if (!indexablePaths.includes(path)) continue;
     for (const file of files) {
       const text = await readFile(file, "utf8");
       if (PLACEHOLDER.test(text)) {

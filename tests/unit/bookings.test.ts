@@ -1,8 +1,14 @@
 import { expect, it } from "vitest";
 import { newBooking, findBooking, updateProblem, packUpdate, stockGrams } from "@/server/booking-rules";
-import { bookingTotal, ready, parcelRates, type Pack } from "@/content/bookings";
+import { bookingTotal, ready, parcelRates, retailPostage, type Pack } from "@/content/bookings";
 import { wholesaleRecipients } from "@/server/actions/core/wholesale";
 
+it("uses packed weight and adds GST once, in paise", () => {
+  expect(retailPostage(501)).toEqual([5664,10738,12508,13452]);
+  expect(retailPostage(1000)).toEqual(retailPostage(550));
+  expect(retailPostage(1001)).toEqual([7080,13806,16756,20178]);
+  expect(retailPostage(5001)[1]).toBe(44132);
+});
 const pack: Pack = {
   crop: "raktshali-rice",
   grams: 500,

@@ -10,6 +10,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return paths.map((path) => ({
     url: path === "/" ? site.url : `${site.url}${path}`,
-    ...(path.startsWith("/journal") ? {} : { lastModified: siteContentLastModified }),
+    ...(/^\/(?:hi\/)?journal(?:\/|$)/.test(path) ? {} : { lastModified: siteContentLastModified }),
   }));
 }

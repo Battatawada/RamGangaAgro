@@ -46,7 +46,11 @@ export function Editor({
           try {
             const result = await save(data);
             if (result && "saved" in result) {
-              if (id === "new" || operation === "photo" || operation === "payment-test") form.reset();
+              if (operation === "payment-test") {
+                const inbox = form.elements.namedItem("recipient");
+                if (inbox instanceof HTMLSelectElement) inbox.value = "";
+              }
+              if (id === "new" || operation === "photo") form.reset();
               setReview(operation !== "hindi" && result.target ? result.target : "");
               setMessage(result.mail === false ? "Saved. Emails are queued for delivery."
                 : result.mail ? "Saved. Email provider accepted the customer and team updates."
