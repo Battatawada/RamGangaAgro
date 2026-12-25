@@ -359,7 +359,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                       </span>
                       <strong>{rupees(p.price_paise)}</strong>
                       <small>
-                        {saving > 0 ? <span className="pack-saving">{hi ? `दो आधे किलो के पैकेट से ${rupees(saving)} सस्ता` : `Save ${rupees(saving)} vs 2 × 500 g`}</span>
+                        {saving > 0 ? <span className="pack-saving">{hi ? `आधा किलो के दो पैकेट लेने से ${rupees(saving)} सस्ता` : <>Save {rupees(saving)} vs <span className="whitespace-nowrap">2 × 500 g</span></>}</span>
                           : ready(p) ? rupees(p.price_paise * 1000 / g) + t(" per kg", " प्रति किलो")
                           : t("Unavailable", "अभी उपलब्ध नहीं")}
                       </small>
