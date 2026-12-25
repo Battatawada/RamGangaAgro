@@ -1,8 +1,7 @@
 import { grains, rupees, weight } from "@/content/bookings";
 import { testRef, testTotal } from "@/content/payment-test";
 import { resumeTest, type PaymentTest } from "@/server/payments/test-orders";
-import { TestControls, PrintReceipt } from "./TestControls";
-import Image from "next/image";
+import { TestControls, PrintReceipt, RiceThumbnail } from "./TestControls";
 
 export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) {
   const t = (en: string, hindi: string) => (hi ? hindi : en);
@@ -62,7 +61,7 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
             <span className="text-sm">{testRef(row.id)}</span>
           </div>
           <div className="pay-grain">
-            <Image src="/farm-photo/rice" alt="" width={84} height={84} unoptimized />
+            <RiceThumbnail />
             <div>
               <h3>{grains["raktshali-rice"][hi ? 1 : 0]}</h3>
               <p>

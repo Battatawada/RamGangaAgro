@@ -1,9 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { useEffect, useState, useTransition } from "react";
 import type { TestState } from "@/content/payment-test";
 import { paymentStep } from "./actions";
+
+export function RiceThumbnail() {
+  const [fallback, setFallback] = useState(false);
+  return <Image src={fallback ? "/rg-logo.png" : "/farm-photo/rice"} alt="" width={84} height={84}
+    unoptimized onError={() => setFallback(true)} />;
+}
 
 export function PrintReceipt({ hi }: { hi: boolean }) {
   return (

@@ -21,7 +21,8 @@
 .pay-bill,.pay-next { min-width:0; padding:clamp(1.25rem,4vw,3.2rem); }
 .pay-bill { color:#fffdf6; background:#193c30; font-variant-numeric:tabular-nums; }
 .pay-grain { display:flex; align-items:center; gap:1.1rem; margin:2rem 0; }
-.pay-grain img { width:clamp(4rem,8vw,5.25rem); aspect-ratio:1; object-fit:cover; border-radius:10px; }
+.pay-grain img { width:clamp(4rem,8vw,5.25rem); height:auto; aspect-ratio:1; object-fit:cover; border-radius:10px; }
+.pay-grain img[src="/rg-logo.png"] { background:white; object-fit:contain; padding:.25rem; border-radius:50%; }
 .pay-grain h3 { font:480 clamp(1.4rem,2.4vw,1.9rem)/1.25 var(--font-display); color:inherit; }
 .pay-grain p,.pay-bill span { margin-top:.28rem; font-size:.87rem; color:#d2e1d5; }
 .pay-bill dl>div { padding-block:.42rem; }
