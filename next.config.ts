@@ -56,10 +56,8 @@ export default withSentryConfig(nextConfig, {
   project: "ram-ganga-agro",
   authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: !process.env.CI,
-  release: {
-    create: Boolean(process.env.SENTRY_AUTH_TOKEN),
-    finalize: Boolean(process.env.SENTRY_AUTH_TOKEN),
-  },
+  // Keep runtime instrumentation even when this build cannot upload a release.
+  useRunAfterProductionCompileHook: Boolean(process.env.SENTRY_AUTH_TOKEN),
   sourcemaps: {
     disable: !process.env.SENTRY_AUTH_TOKEN,
   },
