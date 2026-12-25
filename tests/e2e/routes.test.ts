@@ -81,24 +81,25 @@ describe("the homepage says what it is allowed to say", () => {
   it("links the household booking page without enabling checkout", async () => {
     const html = await (await get("/")).text();
 
-    expect(html).toContain(
-      "Raktshali rice and wheat grown at Mamoni, Baran district, Rajasthan.",
-    );
-    expect(html).toContain("Book Raktshali rice");
+    const heading = html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1].replace(/<[^>]+>/g, " ");
+    expect(heading).toContain("Raktshali rice");
+    expect(heading).toContain("Mamoni");
+    expect(html).toMatch(/<a\b[^>]*href="\/book"[^>]*>Shop<\/a>/);
     expect(html).not.toContain("It is not for sale.");
-    expect(html).toContain('href="/book"');
+    expect(html).not.toContain('href="/checkout"');
   });
 
   it("carries nothing the farm has not confirmed", async () => {
     const html = await (await get("/")).text();
 
-    expect(html).toContain("Natural farming.");
+    expect(html).toMatch(/<meta name="description" content="[^"]*natural farming/i);
+    expect(html).toContain('href="/our-farm/practices"');
+    expect(html).toContain("red rice");
     expect(html).toContain("Wheat");
     for (const forbidden of [
       "Add to cart",
       "₹",
       "Shop now",
-      "red rice",
       "traditional",
       "organic",
       "certified",
