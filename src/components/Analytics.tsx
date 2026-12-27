@@ -1,6 +1,7 @@
 "use client";
 
 import Script from "next/script";
+import { analyticsIgnorePages, isPrivateRoute } from "@/lib/private-routes";
 import { useCallback, useEffect, useState } from "react";
 
 const CONSENT_KEY = "rga_analytics_consent";
@@ -24,19 +25,26 @@ const pendingSimpleEvents: Array<[string, Record<string, string> | undefined]> =
 
 function readConsent(): Consent {
   if (typeof window === "undefined") return null;
-  const value = window.localStorage.getItem(CONSENT_KEY);
-  return value === "granted" || value === "denied" ? value : null;
+  try {
+    const value = window.localStorage.getItem(CONSENT_KEY);
+    return value === "granted" || value === "denied" ? value : null;
+  } catch {
+    return "denied";
+  }
 }
 
 function flushSimpleEvents() {
   const send = window.sa_event;
   if (typeof send !== "function") return;
-  for (const [name, metadata] of pendingSimpleEvents.splice(0)) {
+  const events = pendingSimpleEvents.splice(0);
+  if (isPrivateRoute(window.location.pathname)) return;
+  for (const [name, metadata] of events) {
     send(name, metadata);
   }
 }
 
 export function trackEvent(name: string, params?: Record<string, string>) {
+  if (typeof window === "undefined" || window.location.hostname !== "rgagro.me" || isPrivateRoute(window.location.pathname)) return;
   if (SIMPLE_ANALYTICS) {
     if (typeof window.sa_event === "function") {
       window.sa_event(name, params);
@@ -54,13 +62,18 @@ export function Analytics({ nonce, hindi = false }: { nonce?: string; hindi?: bo
   const [consent, setConsent] = useState<Consent>(null);
 
   useEffect(() => {
+    if (SIMPLE_ANALYTICS || !MEASUREMENT_ID) return;
     // Read after mount so the server render and the first client render match.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setConsent(readConsent());
   }, []);
 
   const applyConsent = useCallback((value: Exclude<Consent, null>) => {
-    window.localStorage.setItem(CONSENT_KEY, value);
+    try {
+      window.localStorage.setItem(CONSENT_KEY, value);
+    } catch {
+      // Browser storage is optional. Keep this choice in memory.
+    }
     setConsent(value);
     if (typeof window.gtag === "function") {
       window.gtag("consent", "update", {
@@ -73,7 +86,7 @@ export function Analytics({ nonce, hindi = false }: { nonce?: string; hindi?: bo
     return (
       <Script
         src={SIMPLE_SCRIPT}
-        data-ignore-pages="/admin*,/hi/admin*,/payment-test*,/hi/payment-test*,/account*,/hi/account*,/sign-in*,/sign-up*,/operator-setup*,/checkout*,/hi/checkout*,/hi/sign-in*,/hi/sign-up*"
+        data-ignore-pages={analyticsIgnorePages}
         strategy="afterInteractive"
         nonce={nonce}
         onLoad={flushSimpleEvents}

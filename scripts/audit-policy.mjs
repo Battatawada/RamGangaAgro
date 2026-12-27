@@ -35,8 +35,9 @@ async function main() {
 
   let stdout = "";
   try {
-    ({ stdout } = await run("npm", ["audit", "--json"], {
-      shell: process.platform === "win32",
+    const npmCli = process.env.npm_execpath;
+    const args = ["audit", "--json"];
+    ({ stdout } = await run(npmCli ? process.execPath : "npm", npmCli ? [npmCli, ...args] : args, {
       maxBuffer: 20 * 1024 * 1024,
     }));
   } catch (error) {

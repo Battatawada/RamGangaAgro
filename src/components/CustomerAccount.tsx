@@ -1,6 +1,6 @@
 import { Shipment } from "./Shipment";
 import Link from "next/link";
-import { SignIn, UserButton } from "@clerk/nextjs";
+import { SignIn, SignOutButton, UserButton } from "@clerk/nextjs";
 import { bookingTotal, grains, rupees, stages, weight } from "@/content/bookings";
 import type { customerHistory } from "@/server/customer";
 import { paymentStates, testPath, testRef, testTotal } from "@/content/payment-test";
@@ -13,7 +13,7 @@ export function CustomerAccount({ data: { customer, bookings, testOrders }, hi =
   const lang = hi ? 1 : 0;
   const date = new Intl.DateTimeFormat(hi ? "hi-IN" : "en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
   return (
-    <div className="account-layout">
+    <div className="account-layout" data-signed-in={!!customer}>
       <div>
         <h1 className="type-h2">{t("My account", "मेरा खाता")}</h1>
         {customer ? <div className="my-5 flex items-center gap-3">
@@ -25,7 +25,12 @@ export function CustomerAccount({ data: { customer, bookings, testOrders }, hi =
         </div> : <p className="my-5 max-w-[34ch]">
           {t("Sign in with the email you used to book. You can also track a guest booking with its reference.", "जिस ईमेल से बुकिंग की थी, उसी से साइन इन करें। बिना साइन इन किए भी आप बुकिंग नंबर से स्थिति देख सकते हैं।")}
         </p>}
-        <div className="flex flex-wrap items-center gap-5">
+        {customer && <div className="account-tools">
+          <SignOutButton redirectUrl={base || "/"}>
+            <button type="button" className="text-link">{t("Sign out", "साइन आउट करें")}</button>
+          </SignOutButton>
+        </div>}
+        <div className="account-links flex flex-wrap items-center gap-5">
           <Link className="btn btn-primary" href={base + "/book"}>{t("Shop", "दुकान")}</Link>
           <Link className="text-link" href={base + "/book?track=1"}>{t("Track booking", "बुकिंग देखें")}</Link>
         </div>
@@ -33,7 +38,17 @@ export function CustomerAccount({ data: { customer, bookings, testOrders }, hi =
       {!customer ? <SignIn routing="hash" fallbackRedirectUrl={base + "/account"} /> :
         <section className="min-w-0">
           <h2 className="type-h3">{t("My bookings", "मेरी बुकिंग")}</h2>
-          {customer.email && !bookings.length && !testOrders.length && <p className="mt-4">{t("No bookings yet for this email.", "इस ईमेल से अभी कोई बुकिंग नहीं हुई है।")}</p>}
+          {customer.email && !bookings.length && !testOrders.length && <div className="account-empty">
+            <svg aria-hidden="true" width="44" height="44" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round">
+              <path d="M3 9 16 2l13 7v14l-13 7-13-7zM3 9l13 7 13-7M16 16v14M9.5 5.5l13 7v5"/>
+            </svg>
+            <div>
+              <h3>{t("No bookings yet", "अभी कोई बुकिंग नहीं है")}</h3>
+              <p>{t("Use this email at checkout to see your bookings here. Used another email?", "इस ईमेल से की गई बुकिंग यहाँ दिखेगी। किसी दूसरे ईमेल से बुक किया था?")}{" "}
+                <Link className="text-link" href={base + "/book?track=1"}>{t("Track with a reference", "बुकिंग नंबर से देखें")}</Link>
+              </p>
+            </div>
+          </div>}
           {bookings.map(row => {
             const total = bookingTotal(row);
             return <article className="mt-5 border-t border-line pt-5" key={row.reference}>

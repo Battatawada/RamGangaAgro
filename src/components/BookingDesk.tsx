@@ -461,6 +461,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                   <strong>+ {rupees(fee)}</strong>
                 </div>}
                 {selected.review_postage && region != null && <PinOffice pin={pin} hi={hi} />}
+                <div className="checkout-bar">
                 <button type="button" disabled={busy} className="btn btn-primary shop-proceed" onClick={async () => {
                   if (!pin || validPin) {
                     if (pin && selected.review_postage) await verifyPin();
@@ -468,10 +469,13 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                   } else await verifyPin();
                 }}>
                   <span>{t("Checkout", "चेकआउट")}</span>
-                  <span>{total === null && <small>{t("Before delivery", "डाक खर्च अलग")}</small>}{rupees(total ?? subtotal)}
+                  <span><span className="shop-amount">{rupees(total ?? subtotal)}
+                    <small>{total === null ? t("Before delivery", "डाक खर्च अलग") : t("With delivery", "डिलीवरी सहित")}</small>
+                  </span>
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
                   </span>
                 </button>
+                </div>
                 <p className="pay-later">{payu
                   ? t("PayU test mode · Real bookings can be placed without payment.", "PayU का परीक्षण कर सकते हैं या बिना भुगतान के बुकिंग कर सकते हैं।")
                   : t("No payment required. We’ll confirm by email.", "अभी भुगतान नहीं करना है। हम ईमेल से पुष्टि करेंगे।")}</p>

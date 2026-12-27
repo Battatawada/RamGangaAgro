@@ -1,7 +1,8 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { apexUrl, indexingDecision } from "@/server/indexing";
-import { analyticsSources, applyDynamicSecurityHeaders } from "@/server/security-headers";
+import { clerkDirectives, applyDynamicSecurityHeaders } from "@/server/security-headers";
+import { isPrivateRoute } from "@/lib/private-routes";
 
 /**
  * Next.js 16 runs this file as the proxy. On Next.js 15 and below the same
@@ -25,17 +26,21 @@ export default clerkMiddleware((_auth, request) => {
   }
 
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-rga-private", /^\/(?:hi\/)?(?:payment-test|admin|account|sign-in|sign-up|operator-setup|checkout)(?:\/|$)/.test(request.nextUrl.pathname) ? "1" : "0");
-  requestHeaders.set("x-rga-test-link", /^\/(?:hi\/)?payment-test\//.test(request.nextUrl.pathname) ? "1" : "0");
+  const privatePage = isPrivateRoute(request.nextUrl.pathname);
+  requestHeaders.set("x-rga-private", privatePage ? "1" : "0");
   requestHeaders.set("x-rga-language", /^\/hi(?:\/|$)/.test(request.nextUrl.pathname) ? "hi" : "en");
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  if (decision === "noindex") {
+  if (decision === "noindex" || privatePage) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  if (privatePage) {
+    response.headers.set("Referrer-Policy", "no-referrer");
+    response.headers.set("Cache-Control", "private, no-store");
   }
   applyDynamicSecurityHeaders(response);
   return response;
 }, {
-  contentSecurityPolicy: { strict: true, directives: analyticsSources },
+  contentSecurityPolicy: { strict: true, directives: clerkDirectives },
 });
 
 export const config = {

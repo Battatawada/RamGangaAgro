@@ -33,6 +33,15 @@ body { font-size:1rem; line-height:1.62; }
 .site-masthead nav a:hover { color:var(--shop-action); text-decoration:underline; text-underline-offset:6px; }
 .mast-shop { margin-left:12px; background:var(--color-green); color:white; border-radius:99px; min-height:46px; gap:9px; padding:0 23px; font-weight:600; }
 .mast-shop:hover { background:#236242; }
+.account-layout[data-signed-in=true] { align-items:start; gap:clamp(24px,5vw,72px); }
+.account-tools { margin-top:-12px; margin-bottom:16px; font-size:.88rem; }
+.account-tools button { min-height:44px; cursor:pointer; }
+.account-links .btn { border-radius:36px; padding-inline:28px; }
+.account-layout .account-empty { display:flex; align-items:start; gap:18px; margin-top:20px; padding-top:24px; border-top:1px solid var(--color-line-strong); }
+.account-empty svg { flex:none; color:var(--color-green); }
+.account-empty h3 { font-weight:600; margin-bottom:6px; }
+.account-empty p { color:var(--color-ink-muted); font-size:.93rem; }
+.account-layout:has(.account-empty) .account-links > .text-link { display:none; }
 .mast-shop svg { width:19px; }
 @media(max-width:1150px) {
   .site-masthead nav ul { font-size:.88rem; gap:16px; }

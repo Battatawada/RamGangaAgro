@@ -90,7 +90,9 @@ export function PhotoReel({ views, label, hindi = false, hero = false, thumbnail
           <a key={photo.slot} href={"/farm-photo/" + photo.slot} aria-hidden={i !== index}
             tabIndex={i === index ? 0 : -1} className="reel-frame" onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
             {(i === index || requested === i || loaded[i] === true) && <Image src={farmImage(photo, hero ? 1200 : 800)} alt={photo.description} unoptimized fill
-              {...imageEvents(i)} loading={(hero || product) && i === 0 || requested === i ? "eager" : "lazy"} fetchPriority={(hero || product) && i === 0 ? "high" : "low"}
+              {...imageEvents(i)} {...((hero || product) && i === 0
+                ? { preload: true }
+                : { loading: requested === i ? "eager" as const : "lazy" as const, fetchPriority: "low" as const })}
               className={thumbnails ? "object-contain" : "object-cover"} />}
           </a>
         ))}

@@ -69,6 +69,14 @@ export const analyticsSources: Record<string, string[]> = {
   ],
 };
 
+// Clerk assembles the nonce-bearing policy after the middleware callback returns.
+export const clerkDirectives: Record<string, string[]> = {
+  ...analyticsSources,
+  "frame-ancestors": ["'none'"],
+  "base-uri": ["'self'"],
+  "object-src": ["'none'"],
+};
+
 function directiveName(part: string): string {
   return part.split(/\s+/)[0] ?? part;
 }
