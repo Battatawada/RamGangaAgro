@@ -3,15 +3,17 @@ import { TestBasket, RefreshTests } from "./TestBasket";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { hasUat } from "@/server/payments/phonepe";
+import { hasPayuTest } from "@/server/payments/payu-test";
 import { wholesaleRecipients } from "@/server/actions/core/wholesale";
 import { retailPacks } from "@/server/bookings";
 import type { PaymentTest } from "@/server/payments/test-orders";
-import { paymentStates, testPath, testRef, testTotal } from "@/content/payment-test";
+import { paymentStates, testPath, testProviders, testRef, testTotal } from "@/content/payment-test";
 import { rupees, weight } from "@/content/bookings";
 import { Editor } from "./Editor";
 
 export default async function Payments() {
   const uat = hasUat();
+  const payu = hasPayuTest();
   const [tests, packs] = await Promise.all([
     getDb().execute<PaymentTest>(sql`select * from payment_tests order by created_at desc limit 50`),
     retailPacks(),
@@ -30,14 +32,15 @@ export default async function Payments() {
         <section className="test-form">
           <h2 className="type-h3">New test booking</h2>
           <p className="mb-5 mt-2 text-sm">
-            {uat
-              ? "PhonePe test credentials are configured."
-              : "Simulator only. PhonePe checkout will appear once you add your merchant test credentials."}
+            {payu
+              ? "PayU test mode is configured. Use only test payment details."
+              : "Add PayU’s test merchant ID, client ID and client secret on the server to enable its sandbox."}
           </p>
           <Editor operation="payment-test" id={randomUUID()} label="Create test link">
             <label>
               Checkout
               <select className="field-input" name="mode">
+                {payu && <option value="payu">PayU sandbox</option>}
                 <option value="simulator">Simulator</option>
                 {uat && <option value="phonepe">PhonePe sandbox</option>}
               </select>
@@ -94,7 +97,7 @@ export default async function Payments() {
             >
               <div className="flex flex-wrap justify-between gap-2 text-green">
                 <strong>
-                  {testRef(row.id)} · {row.mode === "phonepe" ? "PhonePe UAT" : "Simulator"}
+                  {testRef(row.id)} · {testProviders[row.mode]}
                 </strong>
                 <strong className="test-mode">{paymentStates[row.state][0]}</strong>
               </div>
@@ -112,7 +115,7 @@ export default async function Payments() {
                   : "Emails off"}
               </p>
               {row.provider_order && (
-                <p className="break-all text-sm">PhonePe order · {row.provider_order}</p>
+                <p className="break-all text-sm">{testProviders[row.mode]} reference · {row.provider_order}</p>
               )}
               <a
                 href={testPath(row.id, row.language === "hi")}

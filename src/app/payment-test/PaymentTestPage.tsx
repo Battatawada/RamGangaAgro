@@ -1,11 +1,13 @@
 import { grains, rupees, weight } from "@/content/bookings";
-import { testRef, testTotal } from "@/content/payment-test";
+import Image from "next/image";
+import { testProviders, testRef, testTotal } from "@/content/payment-test";
 import { resumeTest, type PaymentTest } from "@/server/payments/test-orders";
 import { TestControls, PrintReceipt, RiceThumbnail } from "./TestControls";
 
 export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) {
   const t = (en: string, hindi: string) => (hi ? hindi : en);
   const sim = row.mode === "simulator";
+  const gateway = testProviders[row.mode];
   const amount = rupees(testTotal(row));
   const done = row.state === "completed";
   const status = {
@@ -17,8 +19,8 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
             "अगले चरण में आप सफल या असफल भुगतान का अभ्यास कर सकते हैं।",
           )
         : t(
-            "Continue to PhonePe’s test checkout, then return here for confirmation.",
-            "PhonePe पर परीक्षण के बाद पुष्टि के लिए यहाँ लौटें।",
+            `Check your total of ${amount}. After the ${gateway} test, you’ll return here for your receipt.`,
+            `कुल रकम ${amount} है। ${gateway} पर परीक्षण के बाद आप रसीद के लिए इसी पन्ने पर लौटेंगे।`,
           ),
     ],
     pending: [
@@ -29,8 +31,8 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
             "नीचे नतीजा चुनें या पुष्टि के लिए इसे अभी खुला छोड़ दें।",
           )
         : t(
-            "We’re checking with PhonePe. Please don’t start another payment.",
-            "हम PhonePe से स्थिति जाँच रहे हैं। दोबारा भुगतान न करें।",
+            `We’re checking with ${gateway}. Please don’t start another payment.`,
+            `हम ${gateway} से भुगतान की पुष्टि कर रहे हैं। कृपया दोबारा भुगतान न करें।`,
           ),
     ],
     failed: [
@@ -54,6 +56,10 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
     <div className="pay-wrap" data-state={row.state}>
       <article className="pay-sheet">
         <section className="pay-bill">
+          <div className="pay-brand">
+            <Image src="/rg-logo.png" width={54} height={54} alt="" unoptimized />
+            <strong>{t("Ram Ganga Naturals", "राम गंगा नैचुरल्स")}</strong>
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">
               {done ? t("Test receipt", "परीक्षण की रसीद") : t("Order summary", "बुकिंग का विवरण")}
@@ -87,7 +93,7 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
           </dl>
         </section>
         <section className="pay-next" aria-live="polite">
-          <span className="test-mode">{sim ? t("Simulator", "अभ्यास") : "PhonePe Sandbox"}</span>
+          <span className="test-mode">{sim ? t("Simulator", "अभ्यास") : gateway + t(" sandbox", " परीक्षण")}</span>
           <h1 className="type-h2">{status[0]}</h1>
           <p>{status[1]}</p>
           <TestControls
@@ -112,6 +118,7 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
         <a className="text-link" href="mailto:orders@rgagro.me">
           orders@rgagro.me
         </a>
+        {" · "}<a className="text-link" href="tel:+919602286531">+91 96022 86531</a>
       </p>
     </div>
   );

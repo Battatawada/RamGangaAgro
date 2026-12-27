@@ -1,18 +1,19 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
-import { testPath, testTotal, type TestState } from "@/content/payment-test";
+import { testPath, testTotal, type TestMode, type TestState } from "@/content/payment-test";
 import { getDb, type Database } from "../db";
 import { wholesaleRecipients } from "../actions/core/wholesale";
 import { checkoutUrl, hasUat, initiate, orderStatus } from "./phonepe";
+import { hasPayuTest, payuCheckoutUrl, payuReference, retirePayuTest, startPayuTest, verifyPayuTest } from "./payu-test";
 
 export type PaymentTest = {
   id: string;
-  mode: "simulator" | "phonepe";
+  mode: TestMode;
   state: TestState;
   attempt: number;
   language: "en" | "hi";
-  grams: number;
+  grams: 500 | 1000;
   price: number;
   packs: number;
   freight: number;
@@ -31,7 +32,7 @@ export class TestError extends Error {}
 
 export const testSetup = z.object({
   id: z.uuid(),
-  mode: z.enum(["simulator", "phonepe"]),
+  mode: z.enum(["simulator", "phonepe", "payu"]),
   language: z.enum(["en", "hi"]),
   grams: z.enum(["500", "1000"]),
   packs: z.coerce.number().int().min(1).max(20),
@@ -47,6 +48,8 @@ export async function administerTest(tx: Tx, form: FormData, action: string) {
   const id = z.uuid().parse(form.get("id"));
   if (action === "payment-test") {
     const data = testSetup.parse(Object.fromEntries(form));
+    if (data.mode === "payu" && !hasPayuTest())
+      throw new TestError("PayU test credentials are missing.");
     if (data.mode === "phonepe" && !hasUat())
       throw new TestError("PhonePe test credentials are missing.");
     if (data.recipient && !wholesaleRecipients().includes(data.recipient))
@@ -61,6 +64,15 @@ export async function administerTest(tx: Tx, form: FormData, action: string) {
     return test.id;
   }
   if (action === "delete-payment-test" && form.get("confirm") === "on") {
+    const [pending] = await tx.execute<PaymentTest>(sql`select * from payment_tests where id=${id}
+      and mode='payu' and state='pending' and (mail_until is null or mail_until < now()) for update`);
+    if (pending?.merchant_order && new Date(pending.updated_at).getTime() + 16 * 60000 > Date.now()) {
+      try {
+        await retirePayuTest(pending.merchant_order);
+      } catch {
+        throw new TestError("Couldn’t retire the PayU link. Retry after its 15-minute expiry.");
+      }
+    }
     const [deleted] = await tx.execute(sql`delete from payment_tests where id=${id}
       and (mail_until is null or mail_until < now()) returning id`);
     if (!deleted) throw new TestError("A test email is being sent or this test was already removed.");
@@ -90,8 +102,16 @@ export async function startTest(id: string, attempt: number) {
     state='pending', attempt=attempt+1,merchant_order=gen_random_uuid(),provider_order=null,
     checkout_url=null,checkout_until=null,updated_at=now(), mail_queue=${append("pending", 1)}
     where id=${id} and attempt=${attempt} and attempt<3 and state in ('ready','failed')
-    and (mode='simulator' or ${hasUat()}) returning *`);
+    and (mode='simulator' or (mode='phonepe' and ${hasUat()}) or (mode='payu' and ${hasPayuTest()})) returning *`);
   if (!row || row.mode === "simulator") return;
+  if (row.mode === "payu") {
+    const order = await startPayuTest(row, row.merchant_order!);
+    const [saved] = await getDb().execute(sql`update payment_tests set provider_order=${order.referenceId},
+      checkout_url=${order.checkoutUrl}, checkout_until=now()+interval '15 minutes'
+      where id=${id} and state='pending' and merchant_order=${row.merchant_order} returning id`);
+    if (saved) return order.checkoutUrl;
+    return;
+  }
   const order = await initiate(
     row.merchant_order!,
     testTotal(row),
@@ -111,6 +131,11 @@ export async function finishTest(row: PaymentTest, simulation?: "failed" | "comp
   if (row.mode === "simulator") {
     if (!simulation) return;
     state = simulation;
+  } else if (row.mode === "payu") {
+    if (simulation) throw new TestError("Only PayU can confirm a sandbox order.");
+    providerId = payuReference(row.merchant_order);
+    state = await verifyPayuTest(providerId, testTotal(row));
+    if (state === "pending") return;
   } else {
     if (simulation) throw new TestError("Only PhonePe can confirm a UAT order.");
     const result = await orderStatus(row.merchant_order, testTotal(row), providerId);
@@ -127,11 +152,11 @@ export async function finishTest(row: PaymentTest, simulation?: "failed" | "comp
 
 export function resumeTest(row: PaymentTest) {
   if (
-    row.mode === "phonepe" &&
+    row.mode !== "simulator" &&
     row.state === "pending" &&
     row.checkout_url &&
     row.checkout_until &&
     new Date(row.checkout_until).getTime() > Date.now()
   )
-    return checkoutUrl(row.checkout_url);
+    return row.mode === "payu" ? payuCheckoutUrl(row.checkout_url) : checkoutUrl(row.checkout_url);
 }

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useEffect, useState, useTransition } from "react";
-import type { TestState } from "@/content/payment-test";
+import { testProviders, type TestMode, type TestState } from "@/content/payment-test";
 import { paymentStep } from "./actions";
 
 export function RiceThumbnail() {
@@ -30,7 +30,7 @@ export function TestControls({
 }: {
   id: string;
   attempt: number;
-  mode: "phonepe" | "simulator";
+  mode: TestMode;
   state: TestState;
   hi: boolean;
   resume: boolean;
@@ -40,6 +40,7 @@ export function TestControls({
   const router = useRouter();
   const t = (en: string, hindi: string) => (hi ? hindi : en);
   const simulated = mode === "simulator";
+  const gateway = testProviders[mode];
   function run(intent: Parameters<typeof paymentStep>[2]) {
     if (busy) return;
     start(async () => {
@@ -57,7 +58,7 @@ export function TestControls({
     });
   }
   useEffect(() => {
-    if (state !== "pending" || mode !== "phonepe") return;
+    if (state !== "pending" || mode === "simulator") return;
     let active = true;
     const timers = [1500, 6000, 16000, 35000, 65000].map((delay) =>
       setTimeout(async () => {
@@ -92,7 +93,7 @@ export function TestControls({
           ) : (
             resume && (
               <button className="btn btn-primary" onClick={() => run("resume")}>
-                {t("Resume PhonePe test", "PhonePe परीक्षण जारी रखें")}
+                {t(`Resume ${gateway} test`, `${gateway} परीक्षण जारी रखें`)}
               </button>
             )
           )}
@@ -108,7 +109,7 @@ export function TestControls({
             ? t("Retry test", "फिर से कोशिश करें")
             : simulated
               ? t("Start simulation", "अभ्यास शुरू करें")
-              : t("Open PhonePe test checkout", "PhonePe परीक्षण खोलें")}
+              : t(`Continue to ${gateway}`, `${gateway} पर आगे बढ़ें`)}
         </button>
       ) : (
         <p>

@@ -27,6 +27,9 @@
 .pay-sheet { max-width:980px; margin:auto; display:grid; grid-template-columns:1fr 1fr; border-radius:16px; box-shadow:0 14px 45px #182f2010; overflow:hidden; background:white; }
 .pay-bill,.pay-next { min-width:0; padding:clamp(1.25rem,4vw,3.2rem); }
 .pay-bill { color:#fffdf6; background:#193c30; font-variant-numeric:tabular-nums; }
+.pay-brand { display:flex; align-items:center; gap:.8rem; padding-bottom:1rem; margin-bottom:1.25rem; border-bottom:1px solid #ffffff38; }
+.pay-brand img { width:54px; height:54px; background:#fffdf6; border-radius:50%; }
+.pay-brand strong { font:500 1.4rem/1.2 var(--font-display); }
 .pay-grain { display:flex; align-items:center; gap:1.1rem; margin:2rem 0; }
 .pay-grain img { width:clamp(4rem,8vw,5.25rem); height:auto; aspect-ratio:1; object-fit:cover; border-radius:10px; }
 .pay-grain img[src="/rg-logo.png"] { background:white; object-fit:contain; padding:.25rem; border-radius:50%; }

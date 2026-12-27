@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
-import { paymentStates, testPath, testRef, testTotal, type TestState } from "@/content/payment-test";
+import { paymentStates, testPath, testProviders, testRef, testTotal, type TestState } from "@/content/payment-test";
 import { grains, rupees, weight } from "@/content/bookings";
 import { wholesaleRecipients } from "../actions/core/wholesale";
 import { brandedMessage } from "../booking-message";
@@ -15,7 +15,8 @@ export function testMessage(row: PaymentTest, state: TestState, attempt: number,
   const ref = testRef(row.id);
   const site = "https://rgagro.me";
   const t = (en: string, hindi: string) => (hi ? hindi : en);
-  const source = row.mode === "phonepe" ? "PhonePe UAT" : t("Local simulation", "भुगतान का अभ्यास");
+  const source = row.mode === "simulator" ? t("Local simulation", "भुगतान का अभ्यास")
+    : testProviders[row.mode] + t(" sandbox", " परीक्षण");
   const intro = {
     ready: t("The sample amount is ready to review.", "उदाहरण के लिए तय की गई रकम देख लें।"),
     pending: t("Check the result before trying again.", "दोबारा कोशिश करने से पहले स्थिति जाँच लें।"),

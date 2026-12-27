@@ -8,6 +8,7 @@ import { administerTest, findTest, finishTest, startTest } from "@/server/paymen
 import { flushTestMail } from "@/server/payments/test-mail";
 import { paymentStep } from "@/app/payment-test/actions";
 import { POST } from "@/app/api/phonepe/uat/route";
+import { POST as payuReturn } from "@/app/api/payu/test/[attempt]/route";
 import { testTotal } from "@/content/payment-test";
 
 const send = vi.hoisted(() => vi.fn().mockResolvedValue(true));
@@ -155,4 +156,75 @@ it("uses the V2 sandbox only and verifies a signed notification against the prov
     mail_queue: [],
   });
   expect(fetcher).toHaveBeenCalledTimes(6);
+});
+
+it("verifies PayU returns, rejects stale attempts and sends each branded receipt just once", async () => {
+  vi.stubEnv("PAYU_TEST_CLIENT_ID", "");
+  await expect(create("payu")).rejects.toThrow("credentials");
+  vi.stubEnv("PAYU_TEST_CLIENT_ID", "sandbox");
+  vi.stubEnv("PAYU_TEST_CLIENT_SECRET", "dummy");
+  vi.stubEnv("PAYU_TEST_MERCHANT_ID", "12345");
+  send.mockClear();
+  const id = await create("payu");
+  const total = testTotal((await findTest(id))!) / 100;
+  const link = "https://dashboard-staging.payu.in/invoice/dummy/test";
+  let status = "pending";
+  let debit = total;
+  const fetcher = vi.fn(async (url: string, init: RequestInit) => {
+    if (url === "https://uat-accounts.payu.in/oauth/token")
+      return Response.json({access_token:"dummy-token",expires_in:7200});
+    const common = {currency:"INR",totalAmount:total,maxPaymentsAllowed:1,isPartialPaymentAllowed:false};
+    if (url === "https://uatoneapi.payu.in/payment-links") {
+      const payload = JSON.parse(String(init.body));
+      expect(payload.subAmount).toBe(total);
+      return Response.json({ status: 0, result: { ...common, invoiceNumber:payload.invoiceNumber, paymentLink: link, active:true } });
+    }
+    expect(url).toMatch(/^https:\/\/uatoneapi\.payu\.in\/payment-links\/RGN/);
+    return Response.json({ status: 0, result: {
+      ...common, merchantId:12345, invoiceNumber:url.split("/").pop(), isAmountFilledByCustomer:false,
+      totalAmountCollected:debit, active:status==="pending",status:status==="pending"?"active":"expired",
+      paymentStatus:status==="success"?"Paid":"Unpaid",amountStatus:status==="success"?"FULLY_PAID":null,
+    } });
+  });
+  vi.stubGlobal("fetch", fetcher);
+  const notify = (attempt: string) => payuReturn(
+    new Request("https://rgagro.me/api/payu/test/" + attempt, { method: "POST", body: "status=success" }),
+    { params: Promise.resolve({ attempt }) },
+  );
+  expect((await paymentStep(id, 0, "begin")).url).toBe(link);
+  const first = (await findTest(id))!.merchant_order!;
+  expect((await paymentStep(id, 1, "resume")).url).toBe(link);
+  expect((await paymentStep(id, 1, "completed")).error).toBe(true);
+  expect((await notify(first)).headers.get("location")).toBe("https://rgagro.me/hi/payment-test/" + id);
+  expect((await findTest(id))!.state).toBe("pending");
+  status = "failure";
+  debit = 0;
+  await notify(first);
+  expect((await findTest(id))!.state).toBe("failed");
+  expect((await paymentStep(id, 1, "begin")).url).toBe(link);
+  const second = (await findTest(id))!.merchant_order!;
+  expect(second).not.toBe(first);
+  expect((await notify(first)).status).toBe(404);
+  status = "success";
+  debit = total + 1;
+  await notify(second);
+  expect((await findTest(id))!.state).toBe("pending");
+  debit = total;
+  await Promise.all([notify(second), notify(second)]);
+  await flushTestMail(id);
+  await notify(second);
+  expect((await findTest(id))!).toMatchObject({ state: "completed", mail_queue: [], checkout_url: null });
+  expect(send).toHaveBeenCalledTimes(25);
+  const customer = send.mock.calls.filter(([address]) => address === buyer);
+  expect(customer).toHaveLength(10);
+  const receipt = send.mock.calls.find(([, message]) => message.subject.includes("परीक्षण सफल"))![1];
+  expect(receipt.html).toContain("PayU");
+  expect(receipt.html).toContain("rg-logo.png");
+  expect(receipt.html).toContain("orders@rgagro.me");
+  const form = new FormData();
+  form.set("id", id);
+  form.set("confirm", "on");
+  await getDb().transaction(tx => administerTest(tx, form, "delete-payment-test"));
+  expect(await findTest(id)).toBeUndefined();
+  expect((await notify(second)).status).toBe(404);
 });

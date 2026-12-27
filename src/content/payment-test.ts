@@ -6,6 +6,8 @@ export const paymentStates = {
 } as const;
 
 export type TestState = keyof typeof paymentStates;
+export const testProviders = { simulator: "Simulator", phonepe: "PhonePe", payu: "PayU" } as const;
+export type TestMode = keyof typeof testProviders;
 export const testTotal = (row: { price: number; packs: number; freight: number }) =>
   row.price * row.packs + row.freight;
 export const testRef = (id: string) => "TEST-" + id.slice(0, 8).toUpperCase();
