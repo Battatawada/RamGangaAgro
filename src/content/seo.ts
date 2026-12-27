@@ -85,13 +85,13 @@ export const publicPageSeo = [
   },
   {
     path: "/book",
-    title: "Raktshali rice prices and bookings | Ram Ganga Naturals",
-    description: `See household packs and availability for Raktshali rice and wheat from ${farmLocation}. Track an existing booking.`,
+    title: "Raktshali rice from Rajasthan | 500 g & 1 kg",
+    description: `Order Raktshali rice directly from our farm in Mamoni, Rajasthan. Compare pack prices, bulk rates and India Post delivery estimates before booking.`,
   },
   {
     path: "/wholesale",
     title: "Wholesale Raktshali rice from Rajasthan | Ram Ganga Naturals",
-    description: `Request a quote for Raktshali rice or wheat from Ram Ganga Naturals at ${farmLocation}. Check enquiry quantities and share your destination.`,
+    description: `See farm prices for Raktshali paddy and rice from Rajasthan. Ask about a cooking sample, a farm visit or a freight quote for your shop or kitchen.`,
   },
   {
     path: "/shop",

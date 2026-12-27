@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { parcelRegions, retailPostage, rupees, weight } from "@/content/bookings";
+import { packPrice, parcelRegions, retailPostage, rupees, weight } from "@/content/bookings";
 
 export function RefreshTests() {
   const router = useRouter();
@@ -13,12 +13,12 @@ export function RefreshTests() {
   );
 }
 
-export function TestBasket({ packs }: { packs: { grams: number; price: number }[] }) {
-  const [size, setSize] = useState(packs[0]?.grams);
-  const [quantity, setQuantity] = useState("1");
+export function TestBasket({ packs, example }: { packs: { grams: number; price: number }[]; example?: { grams: number; packs: number; freight: number; price: number } }) {
+  const [size, setSize] = useState(example?.grams ?? packs[0]?.grams);
+  const [quantity, setQuantity] = useState(String(example?.packs ?? 1));
   const [packaging, setPackaging] = useState("100");
-  const [destination, setDestination] = useState("1");
-  const [custom, setCustom] = useState("");
+  const [destination, setDestination] = useState(example ? "custom" : "1");
+  const [custom, setCustom] = useState(example ? (example.freight / 100).toFixed(2) : "");
   const [trial, setTrial] = useState("");
   const selected = packs.find((p) => p.grams === size);
   if (!selected) return <p role="alert">Set a rice pack price in Bookings before testing.</p>;
@@ -27,7 +27,7 @@ export function TestBasket({ packs }: { packs: { grams: number; price: number }[
   const charges = retailPostage(grams);
   const freight =
     destination === "custom" ? Math.round(Number(custom) * 100) : charges[Number(destination)];
-  const subtotal = selected.price * count;
+  const subtotal = packPrice("raktshali-rice", size, count, selected.price) * count;
   return (
     <>
       <label>
@@ -109,6 +109,7 @@ export function TestBasket({ packs }: { packs: { grams: number; price: number }[
         <input type="hidden" name="freight" value={(freight / 100).toFixed(2)} />
       )}
       <div className="test-quote tabular-nums" aria-live="polite">
+        {example && example.price * example.packs !== subtotal && <p>Original grain subtotal {rupees(example.price * example.packs)}. The test uses current prices.</p>}
         <p>
           Rice <b>{rupees(subtotal)}</b>
         </p>

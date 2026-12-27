@@ -1,3 +1,4 @@
+import { WholesaleRates } from "@/components/WholesaleRates";
 import { PhotoReel } from "@/components/PhotoReel";
 import { WholesaleForm } from "@/components/WholesaleForm";
 import { hindiFarm, hindiMeta, More, Reach, Trail } from "../shared";
@@ -14,6 +15,7 @@ export default async function Wholesale({ searchParams }: { searchParams: Promis
       <aside className="trade-desk">
         <h1 className="type-h1">थोक में रक्तशाली चावल</h1>
         <p className="mt-5">कितने किलो चावल चाहिए और कहाँ भेजना है, यह पिन कोड के साथ बताएँ। हम पैकिंग और भाड़ा जोड़कर भाव बताएँगे।</p>
+        <WholesaleRates hi />
         <p className="trade-sample">पहले चावल चखना चाहें तो नमूना माँगें। मामोनी में हमारा खेत देखने के लिए भी समय तय कर सकते हैं।</p>
         <a href="#quote" className="btn btn-primary mt-6 lg:hidden">भाव पूछें</a>
         <div className="mt-8"><PhotoReel hindi views={views("rice","farm","grain","path")} label="मामोनी के खेत और अनाज" /></div>

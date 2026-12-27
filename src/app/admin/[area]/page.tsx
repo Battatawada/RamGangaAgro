@@ -476,7 +476,7 @@ export default async function AdminArea({
   const actor = await adminActor();
   const { area } = await params;
   if (area === "bookings") return <Bookings searchParams={searchParams} />;
-  if (area === "payments") return <Payments />;
+  if (area === "payments") return <Payments reference={(await searchParams).ref} />;
   const page = Number((await searchParams).page ?? 1);
   if (
     !Object.hasOwn(titles, area) ||

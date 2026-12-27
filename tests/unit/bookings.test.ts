@@ -1,7 +1,16 @@
 import { expect, it } from "vitest";
 import { newBooking, findBooking, updateProblem, packUpdate, stockGrams } from "@/server/booking-rules";
-import { bookingTotal, ready, parcelRates, retailPostage, type Pack } from "@/content/bookings";
+import { packPrice, bookingTotal, ready, parcelRates, retailPostage, type Pack } from "@/content/bookings";
 import { wholesaleRecipients } from "@/server/actions/core/wholesale";
+
+it("applies the rice rate to every pack only above 6 kg, excluding packaging", () => {
+  expect(packPrice("raktshali-rice", 500, 12, 15000)).toBe(15000);
+  expect(packPrice("raktshali-rice", 500, 13, 15000) * 13).toBe(130000);
+  expect(packPrice("raktshali-rice", 1000, 6, 30000)).toBe(30000);
+  expect(packPrice("raktshali-rice", 1000, 7, 30000) * 7).toBe(140000);
+  expect(packPrice("wheat", 1000, 7, 30000)).toBe(30000);
+  expect(packPrice("raktshali-rice", 500, 20, 9900)).toBe(9900);
+});
 
 it("uses packed weight and adds GST once, in paise", () => {
   expect(retailPostage(501)).toEqual([5664,10738,12508,13452]);

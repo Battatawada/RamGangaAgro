@@ -8,7 +8,7 @@ import { footerLegalNav, primaryNav, site } from "@/content/site";
 import { flags } from "@/server/flags";
 
 export async function SiteFooter({ hindi = false }: { hindi?: boolean }) {
-  const { business: trustDetails } = await publicFarm();
+  const { business: trustDetails } = await publicFarm(hindi);
   const links = hindi ? hindiNav(primaryNav) : primaryNav.filter((link) => !link.flag || flags[link.flag]);
   const social = filledSocialProfiles(trustDetails);
 

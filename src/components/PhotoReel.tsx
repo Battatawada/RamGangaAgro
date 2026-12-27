@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { farmImage } from "@/content/farm-image";
 import { useEffect, useEffectEvent, useState } from "react";
 import type { Photo } from "@/server/farm-content";
 
@@ -75,12 +76,12 @@ export function useReel(count: number, hold = false) {
     setRequested(null);
     setPaused(playing);
   }
-  return { index, playing, running, select, toggle, neighbor, imageEvents, loaded };
+  return { index, requested, playing, running, select, toggle, neighbor, imageEvents, loaded };
 }
 
 export function PhotoReel({ views, label, hindi = false, hero = false, thumbnails = false, product = false }: { views: Photo[]; hindi?: boolean; label: string; hero?: boolean; thumbnails?: boolean; product?: boolean }) {
   const [focused, setFocused] = useState(false);
-  const { index, playing, select, toggle, neighbor, imageEvents, running, loaded } = useReel(views.length, focused);
+  const { index, requested, playing, select, toggle, neighbor, imageEvents, running, loaded } = useReel(views.length, focused);
   if (!views.length) return null;
   return (
     <figure aria-label={label} className={thumbnails ? "photo-reel min-w-0 herd-gallery" : "photo-reel min-w-0"}>
@@ -88,9 +89,9 @@ export function PhotoReel({ views, label, hindi = false, hero = false, thumbnail
         {views.map((photo, i) => (
           <a key={photo.slot} href={"/farm-photo/" + photo.slot} aria-hidden={i !== index}
             tabIndex={i === index ? 0 : -1} className="reel-frame" onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
-            <Image src={"/farm-photo/" + photo.slot} alt={photo.description} unoptimized fill
-              {...imageEvents(i)} loading={i === 0 || i === neighbor(1) ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "low"}
-              className={thumbnails ? "object-contain" : "object-cover"} />
+            {(i === index || requested === i || loaded[i] === true) && <Image src={farmImage(photo, hero ? 1200 : 800)} alt={photo.description} unoptimized fill
+              {...imageEvents(i)} loading={(hero || product) && i === 0 || requested === i ? "eager" : "lazy"} fetchPriority={(hero || product) && i === 0 ? "high" : "low"}
+              className={thumbnails ? "object-contain" : "object-cover"} />}
           </a>
         ))}
       </div>
@@ -100,7 +101,7 @@ export function PhotoReel({ views, label, hindi = false, hero = false, thumbnail
             <button key={photo.slot} type="button" onClick={() => select(i)}
               aria-label={photo.description} aria-pressed={index === i} disabled={loaded[i] === false}
               className="relative aspect-[4/3] min-h-11 cursor-pointer rounded-md bg-paper-raised aria-pressed:ring-2 aria-pressed:ring-green aria-pressed:ring-offset-2 flex-1">
-              <Image src={"/farm-photo/" + photo.slot} alt="" unoptimized fill className="object-contain" />
+              <Image src={farmImage(photo, 320)} alt="" unoptimized fill className="object-contain" />
             </button>
           ))}
         </div>

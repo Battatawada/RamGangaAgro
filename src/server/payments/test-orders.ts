@@ -1,4 +1,5 @@
 import "server-only";
+import { packPrice } from "@/content/bookings";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { testPath, testTotal, type TestMode, type TestState } from "@/content/payment-test";
@@ -54,11 +55,15 @@ export async function administerTest(tx: Tx, form: FormData, action: string) {
       throw new TestError("PhonePe test credentials are missing.");
     if (data.recipient && !wholesaleRecipients().includes(data.recipient))
       throw new TestError("Select a team inbox for this test.");
+    const grams = Number(data.grams);
+    const [pack] = await tx.execute<{ price_paise: number }>(sql`select price_paise
+      from retail_packs where crop='raktshali-rice' and grams=${grams} and price_paise>=100 for share`);
+    if (!pack) throw new TestError("Check the pack price.");
+    const price = packPrice("raktshali-rice", grams, data.packs, pack.price_paise);
     const [test] = await tx.execute<{ id: string }>(sql`insert into payment_tests
       (request_id,mode,language,grams,price,packs,freight,recipient,mail_queue)
-      select ${id},${data.mode},${data.language},grams,price_paise,${data.packs},${data.freight},
+      select ${id},${data.mode},${data.language},${grams},${price},${data.packs},${data.freight},
         ${data.recipient || null},${JSON.stringify(data.recipient ? [{ state: "ready", attempt: 0 }] : [])}::jsonb
-      from retail_packs where crop='raktshali-rice' and grams=${Number(data.grams)} and price_paise>=100
       on conflict(request_id) do nothing returning id`);
     if (!test) throw new TestError("Check the pack price or refresh to see the previous test.");
     return test.id;

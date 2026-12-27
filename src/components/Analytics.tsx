@@ -41,7 +41,7 @@ export function trackEvent(name: string, params?: Record<string, string>) {
     if (typeof window.sa_event === "function") {
       window.sa_event(name, params);
     } else {
-      pendingSimpleEvents.push([name, params]);
+      if (pendingSimpleEvents.length < 50) pendingSimpleEvents.push([name, params]);
     }
     return;
   }
@@ -73,6 +73,7 @@ export function Analytics({ nonce, hindi = false }: { nonce?: string; hindi?: bo
     return (
       <Script
         src={SIMPLE_SCRIPT}
+        data-ignore-pages="/admin*,/hi/admin*,/payment-test*,/hi/payment-test*,/account*,/hi/account*,/sign-in*,/sign-up*,/operator-setup*,/checkout*,/hi/checkout*,/hi/sign-in*,/hi/sign-up*"
         strategy="afterInteractive"
         nonce={nonce}
         onLoad={flushSimpleEvents}

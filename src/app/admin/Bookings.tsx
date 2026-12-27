@@ -4,6 +4,7 @@ import { getDb } from "@/server/db";
 import { availability, retailPacks } from "@/server/bookings";
 import {
   bookingTotal,
+  bulkRicePaise,
   grains,
   nextStages,
   rupees,
@@ -88,6 +89,11 @@ function BookingRow({ row: r }: { row: Booking }) {
       )}
       {total === null && r.price_paise !== null && r.status === "requested" && (
         <p className="font-semibold">Grain {rupees(r.price_paise * r.packs)} · Check India Post charges</p>
+      )}
+      {total !== null && r.crop === "raktshali-rice" && r.status !== "cancelled" && (
+        <Link className="text-link inline-flex min-h-11 items-center" href={"/admin/payments?ref=" + r.reference}>
+          Preview this order in PayU sandbox
+        </Link>
       )}
       {r.mail_pending && (
         <div className="my-4">
@@ -227,6 +233,7 @@ export default async function Bookings({
                   </select>
                 </label>
               </Editor>
+              {o.crop === "raktshali-rice" && <p className="mt-3 text-sm">Over 6 kg, all rice packs use the lower of the pack price and {rupees(bulkRicePaise)}/kg. Delivery is separate.</p>}
               {packs
                 .filter((p) => p.crop === o.crop)
                 .map((p) => (

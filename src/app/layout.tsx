@@ -75,10 +75,10 @@ export default async function RootLayout({
 }) {
   // Strict CSP needs a per-request nonce, so the tree renders on the request.
   await connection();
-  const { business } = await publicFarm();
-  const structuredData = jsonLd(publicStructuredData(filledSocialProfiles(business).map(p => p.href)));
   const requestHeaders = await headers();
   const hindi = requestHeaders.get("x-rga-language") === "hi";
+  const { business } = await publicFarm(hindi);
+  const structuredData = jsonLd(publicStructuredData(filledSocialProfiles(business).map(p => p.href)));
   const nonce = requestNonce(requestHeaders);
 
   return (
@@ -101,7 +101,7 @@ export default async function RootLayout({
             <main id="content">{children}</main>
             <SiteFooter hindi={hindi} />
           </div>
-          {requestHeaders.get("x-rga-test-link") !== "1" && <Analytics hindi={hindi} nonce={nonce} />}
+          {requestHeaders.get("x-rga-private") !== "1" && requestHeaders.get("host") === "rgagro.me" && <Analytics hindi={hindi} nonce={nonce} />}
         </ClerkRoot>
       </body>
     </html>

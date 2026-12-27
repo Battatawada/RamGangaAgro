@@ -2,7 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { getDb, type Database } from "./db";
 import { contentEnabled } from "./farm-content";
-import type { Pack, Grain, Receipt } from "@/content/bookings";
+import { packPrice, type Pack, type Grain, type Receipt } from "@/content/bookings";
 import type { newBooking } from "./booking-rules";
 import type { z } from "zod";
 
@@ -33,10 +33,11 @@ export async function createBooking(
       const [pack] =
         await tx.execute<Pick<Pack, "price_paise" | "freight_paise">>(sql`select price_paise,freight_paise from retail_packs where crop=${d.crop} and grams=${d.grams}
         and revision=${d.revision} and price_paise is not null and (freight_paise is not null or review_postage) for share`);
-      if (pack) {
+      if (pack && pack.price_paise !== null) {
+        const unit = packPrice(d.crop, d.grams, d.packs, pack.price_paise);
         const [created] = await tx.execute<Receipt>(sql`
         insert into harvest_bookings(request_key,crop,grams,packs,name,email,phone,pin,language,address,price_paise,freight_paise,mail_pending,mail_queue)
-        values(${d.key},${d.crop},${d.grams},${d.packs},${d.name},${d.email},${d.phone},${d.pin},${d.language},${d.address},${pack.price_paise},${pack.freight_paise},true,
+        values(${d.key},${d.crop},${d.grams},${d.packs},${d.name},${d.email},${d.phone},${d.pin},${d.language},${d.address},${unit},${pack.freight_paise},true,
           ${JSON.stringify([{status:"requested", freight:pack.freight_paise, tracking:""}])}::jsonb)
         on conflict(request_key) do nothing returning ${publicColumns}`);
         if (created) return { created: true, receipt: created };

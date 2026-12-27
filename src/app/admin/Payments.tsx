@@ -11,7 +11,13 @@ import { paymentStates, testPath, testProviders, testRef, testTotal } from "@/co
 import { rupees, weight } from "@/content/bookings";
 import { Editor } from "./Editor";
 
-export default async function Payments() {
+export default async function Payments({ reference }: { reference?: string }) {
+  const [example] = reference && /^[A-F0-9]{16}$/.test(reference)
+    ? await getDb().execute<{ grams: number; packs: number; freight: number; price: number }>(sql`
+      select grams, packs, freight_paise as freight, price_paise as price from harvest_bookings
+      where reference=${reference} and crop='raktshali-rice' and status!='cancelled'
+      and freight_paise is not null and price_paise is not null`)
+    : [];
   const uat = hasUat();
   const payu = hasPayuTest();
   const [tests, packs] = await Promise.all([
@@ -45,7 +51,8 @@ export default async function Payments() {
                 {uat && <option value="phonepe">PhonePe sandbox</option>}
               </select>
             </label>
-            <TestBasket
+            {example && <p>Copied pack size, quantity and delivery only. Check the current shop total before testing. No customer details are sent to PayU.</p>}
+            <TestBasket key={reference} example={example}
               packs={packs
                 .filter((p) => p.crop === "raktshali-rice" && p.price_paise)
                 .map((p) => ({ grams: p.grams, price: p.price_paise! }))}

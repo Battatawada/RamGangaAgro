@@ -11,7 +11,7 @@ export type SettingsRow = {
   revision: number;
   modified: string;
 };
-export type Photo = { slot: string; description: string };
+export type Photo = { slot: string; description: string; version?: string };
 export type PostRow = {
   id: string;
   slug: string;
@@ -32,7 +32,8 @@ export function contentEnabled() {
   );
 }
 
-export const publicFarm = cache(async (hindi = false) => {
+export const publicFarm = (hindi = false) => readFarm(hindi);
+const readFarm = cache(async (hindi: boolean) => {
   const result = {
     business: { ...defaults.business },
     farm: { ...defaults.farm },
@@ -51,7 +52,7 @@ export const publicFarm = cache(async (hindi = false) => {
       to_char(updated_at at time zone 'Asia/Kolkata','DD FMMonth YYYY') as modified
       from farm_settings where section in ('business','farm','policy')`),
     db.execute<Photo>(
-      sql`select slot, ${hindi ? sql`coalesce(hindi->'approved'->>'description','मामोनी के खेत की तस्वीर')` : sql`description`} as description from farm_photos order by slot`,
+      sql`select slot, (extract(epoch from updated_at)*1000)::bigint::text as version, ${hindi ? sql`coalesce(hindi->'approved'->>'description','मामोनी के खेत की तस्वीर')` : sql`description`} as description from farm_photos order by slot`,
     ),
   ]);
   for (const row of settings) {

@@ -1,3 +1,4 @@
+import { WholesaleRates } from "@/components/WholesaleRates";
 import { PhotoReel } from "@/components/PhotoReel";
 import { publicFarm } from "@/server/farm-content";
 import type { Metadata } from "next";
@@ -20,6 +21,7 @@ export default async function WholesalePage({ searchParams }: { searchParams: Pr
         <aside className="trade-desk">
           <h1 className="type-h1">Raktshali rice in bulk</h1>
           <p className="mt-5">We grow our rice in {farmLocation}. Send us your quantity and delivery PIN for a quote including packing and freight.</p>
+          <WholesaleRates />
           <p className="trade-sample">If you’d like to cook a trial batch, ask for a sample. You’re welcome to visit the farm too.</p>
           <a href="#quote" className="btn btn-primary mt-6 lg:hidden">Request a quote</a>
           <div className="mt-8"><PhotoReel views={views} label="Grain and fields in Mamoni" /></div>

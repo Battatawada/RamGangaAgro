@@ -58,7 +58,8 @@ const CSP_DIRECTIVES_TO_ENSURE = [
 ] as const;
 
 /** Hosts the app may call. The script still loads only when its env flag is set. */
-const CSP_SOURCES_TO_ADD: Record<string, readonly string[]> = {
+export const analyticsSources: Record<string, string[]> = {
+  "img-src": ["https://queue.simpleanalyticscdn.com"],
   "script-src": ["https://scripts.simpleanalyticscdn.com"],
   "connect-src": [
     "https://queue.simpleanalyticscdn.com",
@@ -81,14 +82,14 @@ export function augmentContentSecurityPolicy(csp: string): string {
   const seen = new Set(parts.map(directiveName));
 
   const withSources = parts.map((part) => {
-    const extra = CSP_SOURCES_TO_ADD[directiveName(part)];
+    const extra = analyticsSources[directiveName(part)];
     if (!extra) return part;
     const have = new Set(part.split(/\s+/).slice(1));
     const missing = extra.filter((source) => !have.has(source));
     return missing.length === 0 ? part : `${part} ${missing.join(" ")}`;
   });
 
-  for (const [name, sources] of Object.entries(CSP_SOURCES_TO_ADD)) {
+  for (const [name, sources] of Object.entries(analyticsSources)) {
     if (seen.has(name)) continue;
     withSources.push(`${name} ${sources.join(" ")}`);
     seen.add(name);

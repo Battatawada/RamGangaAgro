@@ -1,4 +1,10 @@
+import { headers } from "next/headers";
+import { requestNonce } from "@/server/request-nonce";
+import { jsonLd } from "@/content/structured-data";
+import { site } from "@/content/site";
+import { ready } from "@/content/bookings";
 import Link from "next/link";
+import { farmImage } from "@/content/farm-image";
 import Image from "next/image";
 import { publicFarm } from "@/server/farm-content";
 import { availability, retailPacks } from "@/server/bookings";
@@ -20,9 +26,26 @@ export async function BookingPage({
   ]);
   const base = hi ? "/hi" : "";
   const tracking = track === "1";
+  const nonce = requestNonce(await headers());
+  const rice = photos.find(p => p.slot === "rice" || p.slot === "grain");
+  const offers = packs.filter(p => p.crop === "raktshali-rice" && ready(p) && gates.some(g => g.crop === p.crop && g.accepting));
   const field = photos.find(p => p.slot === "rows") ?? photos.find(p => p.slot === "farm");
   return (
     <div className="container-page booking-page pb-12">
+      {nonce && !tracking && crop !== "wheat" && rice && offers.length > 0 && (
+        <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+          "@context": "https://schema.org", "@type": "Product",
+          name: hi ? "रक्तशाली चावल" : "Raktshali red rice",
+          image: site.url + farmImage(rice, 800),
+          brand: { "@type": "Brand", name: site.name },
+          offers: offers.map(pack => ({
+            "@type": "Offer", priceCurrency: "INR", price: pack.price_paise! / 100,
+            name: hi ? pack.grams + " ग्राम" : pack.grams + " g",
+            url: site.url + base + "/book?size=" + pack.grams,
+            availability: "https://schema.org/InStock",
+          })),
+        }) }} />
+      )}
       {tracking && <Link href={base + "/book"} className="text-link mb-3 inline-flex min-h-11 items-center">
         {hi ? "नई बुकिंग" : "New booking"}
       </Link>}
@@ -43,7 +66,7 @@ export async function BookingPage({
         }))}
       />
       {!tracking && <aside className="booking-wholesale">
-        {field && <Image src={"/farm-photo/" + field.slot} alt={field.description}
+        {field && <Image src={farmImage(field, 320)} alt={field.description}
           width={400} height={260} unoptimized className="object-cover" />}
         <div>
           <h2 className="type-h3">

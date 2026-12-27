@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
 
 const PORT = Number(process.env.E2E_PORT ?? 3111);
 export const baseUrl = `http://127.0.0.1:${PORT}`;
@@ -25,12 +26,13 @@ export async function setup() {
     throw new Error("Run `npm run build` before `npm run test:e2e`.");
   }
 
-  server = spawn("npx", ["next", "start", "--port", String(PORT)], {
+  const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
+  server = spawn(process.execPath, [next, "start", "--port", String(PORT)], {
     // The server's own output is not inherited: on Windows an inherited pipe
     // outlives the run and the test command appears to hang.
     stdio: "ignore",
     detached: process.platform !== "win32",
-    shell: process.platform === "win32",
+    windowsHide: true,
     env: {
       ...process.env,
       NODE_ENV: "production",
@@ -54,10 +56,7 @@ export async function teardown() {
   if (!server?.pid) return;
 
   if (process.platform === "win32") {
-    // `shell: true` means the child is a shell, so the whole tree goes.
-    spawn("taskkill", ["/pid", String(server.pid), "/f", "/t"], {
-      stdio: "ignore",
-    });
+    server.kill();
   } else {
     process.kill(-server.pid, "SIGTERM");
   }

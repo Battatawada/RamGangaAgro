@@ -42,6 +42,15 @@ export function bookingTotal(row: Receipt) {
   return row.price_paise * row.packs + row.freight_paise;
 }
 
+// The bulk rate applies to the entire net grain weight. Postage is separate.
+export const bulkThresholdGrams = 6000;
+export const bulkRicePaise = 20000;
+export const paddyPaise = 15000;
+export function packPrice(crop: Grain, grams: number, packs: number, basePaise: number) {
+  if (crop !== "raktshali-rice" || grams * packs <= bulkThresholdGrams) return basePaise;
+  return Math.min(basePaise, bulkRicePaise * grams / 1000);
+}
+
 
 // Retail counter rates including 18% GST on postage, in paise. No contract discount.
 export function retailPostage(chargeableGrams: number) {
