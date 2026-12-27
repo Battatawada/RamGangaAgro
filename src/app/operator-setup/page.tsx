@@ -1,4 +1,5 @@
-import { ClerkProvider, SignOutButton, UserProfile } from "@clerk/nextjs";
+import { ClerkRoot } from "@/components/ClerkRoot";
+import { SignOutButton, UserProfile } from "@clerk/nextjs";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
 import { flags } from "@/server/flags";
@@ -39,9 +40,5 @@ export default async function OperatorSetup() {
       <UserProfile routing="hash" />
     </div>
   );
-  return flags.ACCOUNTS_ENABLED || flags.CHECKOUT_ENABLED ? (
-    setup
-  ) : (
-    <ClerkProvider dynamic>{setup}</ClerkProvider>
-  );
+  return <ClerkRoot>{setup}</ClerkRoot>;
 }

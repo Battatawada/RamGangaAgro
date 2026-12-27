@@ -1,15 +1,6 @@
-"use client";
-
 import { ClerkProvider } from "@clerk/nextjs";
 import type { ReactNode } from "react";
 
-export function ClerkRoot({
-  enabled,
-  children,
-}: {
-  enabled: boolean;
-  children: ReactNode;
-}) {
-  if (!enabled) return children;
+export function ClerkRoot({ children }: { children: ReactNode }) {
   return <ClerkProvider dynamic>{children}</ClerkProvider>;
 }

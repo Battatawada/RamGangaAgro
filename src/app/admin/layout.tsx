@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ClerkProvider, SignOutButton } from "@clerk/nextjs";
+import { ClerkRoot } from "@/components/ClerkRoot";
+import { SignOutButton } from "@clerk/nextjs";
 import { flags } from "@/server/flags";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -44,9 +45,5 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       {children}
     </>
   );
-  return flags.ACCOUNTS_ENABLED || flags.CHECKOUT_ENABLED ? (
-    body
-  ) : (
-    <ClerkProvider dynamic>{body}</ClerkProvider>
-  );
+  return <ClerkRoot>{body}</ClerkRoot>;
 }

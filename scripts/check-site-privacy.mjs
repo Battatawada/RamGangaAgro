@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 
 for (const [path, status, privatePage] of [
   ["/", 200, false],
+  ["/wholesale", 200, false],
+  ["/hi/wholesale", 200, false],
   ["/book", 200, false],
   ["/hi/book", 200, false],
   ["/account", 200, true],
@@ -24,6 +26,9 @@ for (const [path, status, privatePage] of [
   const html = await response.text();
   const analytics = html.includes("scripts.simpleanalyticscdn.com/latest.js");
   assert.equal(analytics, !privatePage, path + " analytics");
+  if (status === 200) {
+    assert.equal(html.includes("/npm/@clerk/clerk-js@"), path.endsWith("/account"), path + " Clerk script");
+  }
   if (privatePage) {
     assert.ok(header("cache-control").includes("no-store"), path + " cache");
     assert.ok(header("x-robots-tag").includes("noindex"), path + " indexing");

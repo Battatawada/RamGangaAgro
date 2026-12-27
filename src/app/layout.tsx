@@ -6,13 +6,11 @@ import { connection } from "next/server";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { Analytics } from "@/components/Analytics";
-import { ClerkRoot } from "@/components/ClerkRoot";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SkipLink } from "@/components/SkipLink";
 import { jsonLd, publicStructuredData } from "@/content/structured-data";
 import { site } from "@/content/site";
-import { flags } from "@/server/flags";
 import { indexingDecision } from "@/server/indexing";
 import { requestNonce } from "@/server/request-nonce";
 import "./globals.css";
@@ -96,15 +94,13 @@ export default async function RootLayout({
             dangerouslySetInnerHTML={{ __html: structuredData }}
           />
         ) : null}
-        <ClerkRoot enabled={flags.ACCOUNTS_ENABLED || flags.CHECKOUT_ENABLED}>
-          <SkipLink hindi={hindi} />
-          <div id="app-shell">
-            <SiteHeader hindi={hindi} />
-            <main id="content">{children}</main>
-            <SiteFooter hindi={hindi} />
-          </div>
-          {requestHeaders.get("x-rga-private") !== "1" && requestHeaders.get("host") === "rgagro.me" && <Analytics hindi={hindi} nonce={nonce} />}
-        </ClerkRoot>
+        <SkipLink hindi={hindi} />
+        <div id="app-shell">
+          <SiteHeader hindi={hindi} />
+          <main id="content">{children}</main>
+          <SiteFooter hindi={hindi} />
+        </div>
+        {requestHeaders.get("x-rga-private") !== "1" && requestHeaders.get("host") === "rgagro.me" && <Analytics hindi={hindi} nonce={nonce} />}
       </body>
     </html>
   );
