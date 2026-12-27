@@ -1,4 +1,5 @@
 import { grains, rupees, weight } from "@/content/bookings";
+import { CheckoutSteps } from "@/components/CheckoutSteps";
 import Image from "next/image";
 import { testProviders, testRef, testTotal } from "@/content/payment-test";
 import { resumeTest, type PaymentTest } from "@/server/payments/test-orders";
@@ -39,8 +40,8 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
       t("Payment didn’t go through", "भुगतान नहीं हुआ"),
       row.attempt < 3
         ? t(
-            "Your pack and delivery details are saved. You can retry with the same total.",
-            "पैकेट और डिलीवरी की जानकारी सेव है। इसी रकम से दोबारा कोशिश करें।",
+            "You can retry with the same packs and delivery charge.",
+            "उन्हीं पैकेटों और डाक खर्च के साथ दोबारा कोशिश करें।",
           )
         : t("No payment was collected.", "कोई रकम नहीं कटी।"),
     ],
@@ -93,6 +94,7 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
           </dl>
         </section>
         <section className="pay-next" aria-live="polite">
+          {row.mode === "payu" && !row.recipient && <CheckoutSteps hi={hi} payu stage={done ? 3 : 2} />}
           <span className="test-mode">{sim ? t("Simulator", "अभ्यास") : gateway + t(" sandbox", " परीक्षण")}</span>
           <h1 className="type-h2">{status[0]}</h1>
           <p>{status[1]}</p>

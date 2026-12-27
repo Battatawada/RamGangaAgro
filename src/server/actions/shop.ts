@@ -9,8 +9,9 @@ import { contentEnabled } from "../farm-content";
 import { getRateLimiter } from "../rate-limit";
 import { bucketsFor } from "../rate-limit-policy";
 import { hasPayuTest } from "../payments/payu-test";
+import { findTest, resumeTest, startTest } from "../payments/test-orders";
 import { retailRegion } from "@/content/postal-region";
-import { parcelQuote, postalSandboxEnabled, sandboxPackRate } from "../postal";
+import { parcelQuote } from "../postal";
 import { getClientIp } from "./request-context";
 
 export async function deliveryRegion(pin: string) {
@@ -34,14 +35,10 @@ export async function shopTest(input: unknown) {
       if (!await getRateLimiter().check("demo:" + b.key,b.limit,b.windowSeconds))
         return { error:"busy" } as const;
     }
-    let tariff = pin ? parcelQuote(pin,grams*packs) : null;
-    // Only single-pack dimensions are known, and these are provisional sandbox values.
-    if (pin && postalSandboxEnabled() && packs === 1) {
-      tariff = await sandboxPackRate(pin, grams)
-        .catch(() => tariff);
-    }
+    // Match the displayed retail tariff. A carrier sandbox quote may differ from it.
+    const tariff = pin ? parcelQuote(pin,grams*packs) : null;
     if (pin && tariff === null) return {error:"pin"} as const;
-    return await getDb().transaction(async tx => {
+    const result = await getDb().transaction(async tx => {
       const [pack] = await tx.execute<{price_paise:number; freight_paise:number|null; review_postage:boolean}>(sql`
         select p.price_paise,p.freight_paise,p.review_postage from retail_packs p
         join booking_availability a using(crop)
@@ -56,13 +53,26 @@ export async function shopTest(input: unknown) {
         insert into payment_tests (request_id,mode,language,grams,price,packs,freight)
         values (${key},'payu',${language},${grams},${price},${packs},${freight})
         on conflict(request_id) do nothing returning id`);
-      if (test) return {path:testPath(test.id,language==="hi")};
+      if (test) return test;
       const [existing] = await tx.execute<{id:string}>(sql`
         select id from payment_tests where request_id=${key} and mode='payu' and recipient is null
         and language=${language} and grams=${grams} and price=${price} and packs=${packs}
         and freight=${freight}`);
-      return existing ? {path:testPath(existing.id,language==="hi")} : {error:"closed"} as const;
+      return existing ?? {error:"closed"} as const;
     });
+    if ("error" in result) return result;
+    // Commit before contacting PayU. Only the first request can claim attempt zero.
+    const { id } = result;
+    const receipt = testPath(id, language === "hi");
+    try {
+      const url = await startTest(id, 0);
+      if (url) return { path: url };
+      const row = await findTest(id);
+      return { path: row ? resumeTest(row) ?? receipt : receipt };
+    } catch {
+      // The gateway may have created an invoice already. Recover on the same receipt.
+      return { path: receipt };
+    }
   } catch {
     return {error:"failed"} as const;
   }
