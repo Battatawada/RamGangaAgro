@@ -130,9 +130,14 @@
 @media(max-width:600px) and (min-height:620px) {
   .checkout-bar {
     position:sticky; bottom:0; z-index:2; padding:10px 0 max(10px,env(safe-area-inset-bottom));
-    background:var(--color-paper-raised); box-shadow:0 -8px 12px -10px #103f3138;
+    background:var(--color-paper-raised);
   }
-  .purchase-controls:focus-within .checkout-bar:not(:focus-within) { position:static; box-shadow:none; }
+  .checkout-bar::before {
+    content:""; position:absolute; bottom:100%; height:20px; inset-inline:0; pointer-events:none;
+    background:linear-gradient(transparent,var(--color-paper-raised));
+  }
+  .purchase-controls:has(.pin-form:focus-within) .checkout-bar { position:static; }
+  .purchase-controls:has(.pin-form:focus-within) .checkout-bar::before { display:none; }
   .purchase-controls :is(input,select,button) { scroll-margin-block:100px; }
 }
 .booking-page:has([data-checkout=true]) :is(.shop-nav,.booking-wholesale) { display:none; }

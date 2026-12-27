@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     // A storage failure returns 500 so Clerk retries the delivery.
     console.error("clerk webhook failed", {
       type: event.type,
-      message: error instanceof Error ? error.message : "unknown",
+      errorType: error instanceof Error ? error.name : "unknown",
     });
     return new Response(null, { status: 500 });
   }

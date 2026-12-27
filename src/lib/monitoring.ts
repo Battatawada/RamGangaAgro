@@ -15,11 +15,12 @@ export function sanitizeEvent<T extends Event>(event: T): T {
   const url = event.request?.url ??
     (typeof window === "undefined" ? undefined : window.location.pathname);
   const location = url && safeLocation(url);
+  const privateTransaction = event.transaction && isPrivateRoute(event.transaction.replace(/^[A-Z]+ /, ""));
   delete event.user;
   delete event.extra;
   delete event.breadcrumbs;
   if (event.request) event.request = { method: event.request.method, url: location };
-  if (location === "/[private]") {
+  if (location === "/[private]" || privateTransaction) {
     event.transaction = "/[private]";
     delete event.spans;
     delete event.contexts;
@@ -38,6 +39,8 @@ export function sanitizeEvent<T extends Event>(event: T): T {
 
 export const monitoringPrivacy = {
   sendDefaultPii: false,
+  // The streaming SDK sends spans before beforeSendTransaction can redact them.
+  traceLifecycle: "static" as const,
   beforeSend: sanitizeEvent,
   beforeSendTransaction<T extends Event>(event: T) {
     const clean = sanitizeEvent(event);

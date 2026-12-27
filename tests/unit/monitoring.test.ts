@@ -27,6 +27,12 @@ describe("deployed checkout privacy", () => {
     expect(sanitizeEvent(event)).toEqual({ request:{ method:"POST", url:"/hi/book" } });
   });
 
+  it("runs the transaction filter before sending spans even when no request URL is present", () => {
+    expect(monitoringPrivacy.traceLifecycle).toBe("static");
+    expect(monitoringPrivacy.beforeSendTransaction({ transaction: "GET /hi/account/orders/123" })).toBeNull();
+    expect(monitoringPrivacy.beforeSendTransaction({ transaction: "/book" })).toEqual({ transaction:"/book" });
+  });
+
   it("removes private request details and drops private traces", () => {
     const event = (): Event => ({
       request: { url:"https://rgagro.me/api/payu/test/private-id" },
