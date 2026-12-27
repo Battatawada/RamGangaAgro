@@ -9,7 +9,8 @@ import { contentEnabled } from "../farm-content";
 import { getRateLimiter } from "../rate-limit";
 import { bucketsFor } from "../rate-limit-policy";
 import { hasPayuTest } from "../payments/payu-test";
-import { parcelQuote, retailRegion, postalSandboxEnabled, sandboxPackRate } from "../postal";
+import { retailRegion } from "@/content/postal-region";
+import { parcelQuote, postalSandboxEnabled, sandboxPackRate } from "../postal";
 import { getClientIp } from "./request-context";
 
 export async function deliveryRegion(pin: string) {

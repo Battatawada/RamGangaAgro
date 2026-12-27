@@ -23,6 +23,9 @@ import type { Photo } from "@/server/farm-content";
 import { PhotoReel } from "./PhotoReel";
 import { Brand } from "./Brand";
 
+// Start the download on focus. Fall back to the server action if the chunk is unavailable.
+const loadPostalDirectory = () => import("@/content/postal-region").catch(() => null);
+
 const errors = {
   invalid: [
     "Check your details, including your PIN, mobile and email.",
@@ -116,7 +119,9 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
     setChecking(true);
     setDeliveryError("");
     try {
-      const found = await deliveryRegion(pin);
+      // Only the public directory is loaded here. The server recalculates postage at checkout.
+      const directory = await loadPostalDirectory();
+      const found = directory ? directory.retailRegion(pin) : await deliveryRegion(pin);
       setChecked({pin, region:found});
       if (found !== null) return true;
       setDeliveryError(t("PIN not found. Check it or request a booking for manual confirmation.", "पिन कोड नहीं मिला। नंबर जाँचें या बुकिंग भेजें। हम डाक खर्च की पुष्टि करेंगे।"));
@@ -180,6 +185,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
     </div>
   );
   const pinInput = <input ref={pinField} id="delivery-pin" name="pin" inputMode="numeric" autoComplete="postal-code"
+    onFocus={() => { void loadPostalDirectory(); }}
     className="field-input" placeholder={t("6-digit PIN code","6 अंकों का पिन कोड")} aria-label={t("Delivery PIN code","पिन कोड")}
     maxLength={6} value={pin} onChange={e=>updatePin(e.target.value)} readOnly={busy} required pattern="[1-8][0-9]{5}" />;
   const issue = deliveryError && <p role="alert" className="field-error">{deliveryError}</p>;
