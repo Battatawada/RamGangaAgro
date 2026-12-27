@@ -1,3 +1,4 @@
+import { parcelQuote } from "@/server/postal";
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
@@ -117,7 +118,7 @@ function BookingRow({ row: r }: { row: Booking }) {
               </select>
             </label>
             {r.status === "requested" && total === null && r.price_paise !== null && (
-              <ConfirmPostage subtotal={r.price_paise * r.packs} pin={r.pin} />
+              <ConfirmPostage quote={parcelQuote(r.pin, r.grams * r.packs)} subtotal={r.price_paise * r.packs} pin={r.pin} />
             )}
             {r.status === "requested" && (
               <label className="sm:col-span-3">
@@ -131,6 +132,7 @@ function BookingRow({ row: r }: { row: Booking }) {
                 className="field-input"
                 maxLength={120}
                 name="tracking"
+                placeholder="India Post · enter the 13-character article number"
                 defaultValue={r.tracking}
               />
             </label>

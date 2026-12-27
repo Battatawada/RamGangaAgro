@@ -1,3 +1,7 @@
+import { adminActor } from "@/server/admin-access";
+import { postalSandboxEnabled, sandboxTracking } from "@/server/postal";
+import { getRateLimiter } from "@/server/rate-limit";
+import { PostalCheck } from "./PostalCheck";
 import { randomUUID } from "node:crypto";
 import { TestBasket, RefreshTests } from "./TestBasket";
 import { sql } from "drizzle-orm";
@@ -10,6 +14,20 @@ import type { PaymentTest } from "@/server/payments/test-orders";
 import { paymentStates, testPath, testProviders, testRef, testTotal } from "@/content/payment-test";
 import { rupees, weight } from "@/content/bookings";
 import { Editor } from "./Editor";
+
+async function checkArticle(_: string, form: FormData) {
+  "use server";
+  await adminActor();
+  const article = String(form.get("article")).trim().toUpperCase();
+  if (!postalSandboxEnabled()) return "India Post sandbox access is missing.";
+  try {
+    if (!await getRateLimiter().check("postal:admin", 20, 60)) return "Please wait one minute.";
+    const state = await sandboxTracking(article);
+    return state ? "Sandbox · " + state : "No tracking status returned for this test article.";
+  } catch {
+    return "Check the test article number and sandbox credentials, then try again.";
+  }
+}
 
 export default async function Payments({ reference }: { reference?: string }) {
   const [example] = reference && /^[A-F0-9]{16}$/.test(reference)
@@ -78,6 +96,14 @@ export default async function Payments({ reference }: { reference?: string }) {
               share the link with testers.
             </p>
           </Editor>
+          <details className="mt-6 border-t pt-4">
+            <summary className="cursor-pointer font-semibold">India Post sandbox</summary>
+            {postalSandboxEnabled() ? <>
+              <p className="mt-2 text-sm">Use test numbers only. Tracking here never changes a booking.</p>
+              <PostalCheck check={checkArticle} />
+            </> : <p className="mt-2 text-sm">Using published parcel rates. Add sandbox API credentials from the{" "}
+              <a className="text-link" href="https://app.indiapost.gov.in/developer-portal/overview">India Post Developer Portal</a> to test tariffs and tracking.</p>}
+          </details>
         </section>
         <section className="min-w-0">
           <div className="flex flex-wrap items-baseline justify-between gap-3">

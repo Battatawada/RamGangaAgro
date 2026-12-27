@@ -17,6 +17,7 @@ import { indexingDecision } from "@/server/indexing";
 import { requestNonce } from "@/server/request-nonce";
 import "./globals.css";
 import "./payment.css";
+import "./shop.css";
 
 const fraunces = Fraunces({
   subsets: ["latin"],

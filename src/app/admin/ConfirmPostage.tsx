@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { rupees } from "@/content/bookings";
 
-export function ConfirmPostage({ subtotal, pin }: { subtotal: number; pin: string }) {
+export function ConfirmPostage({ subtotal, pin, quote }: { quote: number | null; subtotal: number; pin: string }) {
   const [fee, setFee] = useState("");
   return (
     <div className="grid gap-3 rounded-lg bg-green-soft p-4 sm:col-span-3">
+      {quote !== null && <p>India Post retail for {pin} with 100 g packing · <strong>{rupees(quote)}</strong></p>}
       <p>
         <a className="text-link" href="https://www.indiapost.gov.in/calculate-postage" target="_blank" rel="noopener noreferrer">
           Check India Post postage

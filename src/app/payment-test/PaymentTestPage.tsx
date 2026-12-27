@@ -114,6 +114,7 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
         </section>
       </article>
       <p className="pay-help">
+        <a className="text-link" href={(hi ? "/hi" : "") + "/book?size=" + row.grams}>{t("Back to shop", "दुकान पर लौटें")}</a> ·{" "}
         {t("Questions about this test?", "परीक्षण से जुड़ा कोई सवाल है?")}{" "}
         <a className="text-link" href="mailto:orders@rgagro.me">
           orders@rgagro.me

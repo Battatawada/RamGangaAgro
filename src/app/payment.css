@@ -1,52 +1,18 @@
 /* Grain order, booking and test receipt */
-.rice-postage { font-size:.94rem; font-variant-numeric:tabular-nums; }
-.postage-zone { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; }
-.postage-zone select { background:white; border:1px solid var(--color-line-strong); border-radius:.35rem; color:var(--color-green); padding:.45rem .65rem; min-height:44px; max-width:100%; }
-.rice-postage tr[data-selected=true] { background:var(--color-green-soft); font-weight:600; }
-.pack-saving { color:var(--color-raktshali); font-weight:600; display:block; text-wrap:balance; }
-.booking-cost { padding:1rem 1.15rem; border-radius:var(--radius-control); background:var(--color-green-soft); }
-.booking-cost .bulk-credit { color:var(--color-green); font-size:.92rem; font-weight:600; }
-.bulk-hint { font-size:.9rem; color:var(--color-raktshali); text-wrap:pretty; }
-.booking-steps { list-style:none; padding:0; }
-.booking-layout[data-checkout=true] .booking-gallery { grid-column:2; grid-row:1; }
-.booking-layout[data-checkout=true] .booking-panel { grid-column:1; grid-row:1; }
-.booking-layout[data-checkout=true] .reel-window { aspect-ratio:2.65; }
-.order-recap { margin-bottom:1.3rem; }
-.order-recap h2 { font:500 1.7rem/1.35 var(--font-display); color:var(--color-green); }
-.order-recap > div { margin-top:1rem; }
-.order-recap button { cursor:pointer; }
 .trade-prices { margin-block:1.4rem; padding:1.2rem 1.35rem; background:var(--color-green); color:white; border-radius:var(--radius-control); }
 .trade-prices h2 { font:480 1.45rem/1.35 var(--font-display); margin-bottom:.6rem; }
 .trade-prices dl > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem; border-bottom:1px solid #ffffff33; padding-block:.6rem; }
 .trade-prices dd { font-variant-numeric:tabular-nums; font-weight:600; }
 .trade-prices p { margin-top:.8rem; font-size:.9rem; color:var(--color-green-soft); }
 @media(max-width:480px) {
-  .booking-cost, .trade-prices { padding: .85rem; }
+  .trade-prices { padding: .85rem; }
   .trade-prices dl { font-size:.94rem; }
   .booking-panel .booking-steps { margin-bottom:.75rem; }
 }
-@media (min-width:1024px) {
-  .booking-layout[data-checkout=true] { grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); }
-  .booking-layout[data-checkout=true] .booking-panel { padding-right:clamp(1.5rem,4vw,4rem); border-right:1px solid var(--color-line); }
-}
-.booking-panel .pack-option { display:flex; flex-direction:column; align-items:stretch; }
-.booking-panel .pack-option strong { font:600 1.45rem/1.35 var(--font-sans); color:var(--color-green); }
-.rice-postage summary,.rice-postage>div,.test-quote p,.pay-bill dl>div {
+.test-quote p,.pay-bill dl>div {
   display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; flex-wrap:wrap;
 }
-.rice-postage summary { cursor:pointer; padding:.8rem 0; }
-.rice-postage summary span:first-child { text-decoration:underline; text-underline-offset:4px; }
-.rice-postage summary span:first-child::after { content:" +"; }
-.rice-postage details[open] summary span:first-child::after { content:" −"; }
-.rice-postage table { width:100%; text-align:right; font-size:clamp(.8rem,2vw,.91rem); }
-.rice-postage :is(th,td) { padding:.35rem 0; }
-.rice-postage :is(th,td):first-child { text-align:left; padding-right:.5rem; }
-.rice-postage tr { border-bottom:1px solid var(--color-line); }
-.rice-postage details p,.rice-postage small,.test-quote small { display:block; font-size:.84rem; line-height:1.5; color:#475748; margin-top:.65rem; }
-.rice-postage details a { display:inline-block; padding:.7rem 0; }
-.rice-postage>div { border-top:1px solid var(--color-line-strong); padding-top:.85rem; color:var(--color-green); font-weight:600; }
-.rice-postage b { font-size:1.12rem; }
-.delivery-review { border-block:1px solid var(--color-line-strong); padding:.35rem 0 1.2rem; }
+.test-quote small { display:block; font-size:.84rem; line-height:1.5; color:#475748; margin-top:.65rem; }
 .pay-wrap { padding:clamp(1.25rem,6vw,5rem) 1rem; background:#edf1ec; }
 .pay-sheet { max-width:980px; margin:auto; display:grid; grid-template-columns:1fr 1fr; border-radius:16px; box-shadow:0 14px 45px #182f2010; overflow:hidden; background:white; }
 .pay-bill,.pay-next { min-width:0; padding:clamp(1.25rem,4vw,3.2rem); }

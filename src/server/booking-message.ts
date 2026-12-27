@@ -1,3 +1,4 @@
+import { articleNumber, postalTrackingUrl } from "@/content/shipment";
 import { bookingTotal, grains, rupees, stages, weight, type Receipt, type Stage } from "@/content/bookings";
 
 const copy: Record<Stage, [string, string, string]> = {
@@ -57,8 +58,10 @@ export function bookingMessage(r: Receipt & { language: string }, team: boolean,
       : (hi ? "डिलीवरी " : "Delivery ") + rupees(r.freight_paise));
     if (total !== null) details.push((hi ? "कुल रकम " : "Total ") + rupees(total));
   }
-  if (!team && r.tracking && ["dispatched", "delivered"].includes(r.status))
+  if (!team && r.tracking && ["dispatched", "delivered"].includes(r.status)) {
     details.push((hi ? "पार्सल की जानकारी " : "Tracking ") + r.tracking);
+    if (articleNumber(r.tracking)) details.push((hi ? "इंडिया पोस्ट पर ट्रैक करें " : "Track on India Post ") + postalTrackingUrl);
+  }
   const subject = (test ? "[TEST] " : "") + (team ? "Farm team · " : "") + title + " · " + r.reference + " · " + brand;
   const banner = test ? "TEST ONLY · No parcel or payment. Please ignore." : "";
   const heading = team ? "Farm team · Household booking" : hi ? "आपकी बुकिंग" : "Your farm booking";

@@ -1,3 +1,4 @@
+import { hasPayuTest } from "@/server/payments/payu-test";
 import { headers } from "next/headers";
 import { requestNonce } from "@/server/request-nonce";
 import { jsonLd } from "@/content/structured-data";
@@ -50,6 +51,7 @@ export async function BookingPage({
         {hi ? "नई बुकिंग" : "New booking"}
       </Link>}
       <BookingDesk
+        payu={hasPayuTest()}
         account={flags.ACCOUNTS_ENABLED}
         profile={identity?.email ? { name: identity.name, email: identity.email } : undefined}
         key={String(tracking) + crop + size}

@@ -95,6 +95,15 @@ export function PhotoReel({ views, label, hindi = false, hero = false, thumbnail
           </a>
         ))}
       </div>
+      {product && views.length > 1 && <div className="shop-photos" role="group" aria-label={hindi ? "तस्वीर चुनें" : "Product photographs"}>
+        {views.map((photo,i)=><button type="button" key={photo.slot} onClick={()=>select(i)}
+          aria-label={photo.description} aria-pressed={i===index} disabled={loaded[i]===false}>
+          <Image src={farmImage(photo,320)} alt="" unoptimized width={104} height={80} loading="lazy" />
+        </button>)}
+        <button type="button" onClick={toggle} aria-label={hindi ? (playing ? "तस्वीरें रोकें" : "तस्वीरें चलाएँ") : playing ? "Pause slideshow" : "Play slideshow"}>
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" fill="currentColor"><path d={playing ? "M5 3h3v14H5zm7 0h3v14h-3z" : "M5 3v14l12-7z"} /></svg>
+        </button>
+      </div>}
       {thumbnails && views.length > 1 && (
         <div role="group" aria-label={hindi ? "गोवंश की तस्वीर चुनें" : "Choose a herd photograph"} className="mt-3 flex gap-3">
           {views.map((photo, i) => (
@@ -106,17 +115,17 @@ export function PhotoReel({ views, label, hindi = false, hero = false, thumbnail
           ))}
         </div>
       )}
-      {views.length > 1 && <div aria-hidden="true" className="reel-track">
+      {!product && views.length > 1 && <div aria-hidden="true" className="reel-track">
         {views.map((view, i) => <span key={view.slot}>
           {i === index && <i data-running={running} style={{ animationDuration: interval + "ms" }} />}
         </span>)}
       </div>}
-      <figcaption className={product ? "reel-caption product-controls" : "reel-caption"}>
+      <figcaption className={product ? "sr-only" : "reel-caption"}>
         {views.length > 1 && <span className="reel-count" aria-hidden="true">
           {String(index + 1).padStart(2, "0")} / {String(views.length).padStart(2, "0")}
         </span>}
         <span aria-live={playing ? "off" : "polite"} className="min-w-32 flex-1">{views[index].description}</span>
-        {views.length > 1 && <div className="reel-controls">
+        {!product && views.length > 1 && <div className="reel-controls">
           <button type="button" onClick={toggle} aria-label={hindi ? (playing ? "तस्वीरें रोकें" : "तस्वीरें चलाएँ") : playing ? "Pause slideshow" : "Play slideshow"}>
             <svg aria-hidden="true" viewBox="0 0 20 20" width="17" fill="currentColor">
               <path d={playing ? "M5 3h3v14H5zm7 0h3v14h-3z" : "M5 3v14l12-7z"} />

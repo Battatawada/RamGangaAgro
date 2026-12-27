@@ -1,3 +1,4 @@
+import { Shipment } from "./Shipment";
 import Link from "next/link";
 import { SignIn, UserButton } from "@clerk/nextjs";
 import { bookingTotal, grains, rupees, stages, weight } from "@/content/bookings";
@@ -43,7 +44,7 @@ export function CustomerAccount({ data: { customer, bookings }, hi = false }: Pr
               <p>{t("Delivery PIN", "पिन कोड")} {row.pin}</p>
               {total !== null ? <p>{t("Total with delivery", "डिलीवरी सहित कुल रकम")} · {rupees(total)}</p>
                 : row.price_paise !== null && <p>{t("Before delivery", "डिलीवरी से पहले की रकम")} · {rupees(row.price_paise * row.packs)}</p>}
-              {row.tracking && <p className="break-words">{t("Shipment", "पार्सल")} · {row.tracking}</p>}
+              {row.tracking && <Shipment tracking={row.tracking} hi={hi} />}
               <div className="mt-2 flex flex-wrap gap-x-6">
                 <Link className="text-link inline-flex min-h-11 items-center" href={base + "/book?crop=" + row.crop + "&size=" + row.grams}>{t("Book again", "फिर से बुक करें")}</Link>
                 <a className="text-link inline-flex min-h-11 items-center" href={"mailto:orders@rgagro.me?subject=" + row.reference}>{t("Ask about this booking", "इस बुकिंग के बारे में पूछें")}</a>
