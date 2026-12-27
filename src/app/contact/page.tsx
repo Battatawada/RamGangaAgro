@@ -16,10 +16,10 @@ export default async function ContactPage() {
   return (
     <>
       <Breadcrumbs items={[{ label: "Contact" }]} path="/contact" />
-      <div className="container-page section">
+      <div className="contact-page container-page section">
         <h1 className="type-h1">Contact</h1>
         <p className="type-deck prose-measure mt-6 text-ink-muted">
-          Write about Raktshali rice, wheat, or wholesale from {farmLocation}. Include your question and an email address where the farm can reach you.
+          Have a question about the rice, your delivery or a visit to {farmLocation}? Write to us here.
         </p>
 
         <ContactChannels phone={business.phone} email={business.email} responseTime={business.responseTime} />

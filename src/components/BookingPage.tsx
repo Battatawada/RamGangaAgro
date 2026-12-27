@@ -47,6 +47,10 @@ export async function BookingPage({
           })),
         }) }} />
       )}
+      {!tracking && <div className="shop-nav">
+        <Link href={base + "/grow"}>{hi ? "हमारी फ़सलें" : "Our crops"}</Link>
+        <Link href={base + "/book?track=1"}>{hi ? "बुकिंग देखें" : "Track booking"}</Link>
+      </div>}
       {tracking && <Link href={base + "/book"} className="text-link mb-3 inline-flex min-h-11 items-center">
         {hi ? "नई बुकिंग" : "New booking"}
       </Link>}
@@ -68,7 +72,7 @@ export async function BookingPage({
         }))}
       />
       {!tracking && <aside className="booking-wholesale">
-        {field && <Image src={farmImage(field, 320)} alt={field.description}
+        {field && <Image src={farmImage(field, 800)} alt={field.description}
           width={400} height={260} unoptimized className="object-cover" />}
         <div>
           <h2 className="type-h3">
@@ -77,7 +81,7 @@ export async function BookingPage({
           <p className="mt-2 max-w-[50ch] text-ink-muted">
             {hi
               ? "अपनी दुकान या रसोई के लिए पहले चावल आज़माना चाहें तो हम नमूना भेज सकते हैं। आप मामोनी आकर हमारा खेत भी देख सकते हैं।"
-              : "Try a sample in your kitchen or visit us in Mamoni. For a delivered price, tell us how many kilos you need and where to send them."}
+              : "Tell us how much rice you need and where to send it. We can arrange a sample or a visit to our farm."}
           </p>
         </div>
         <Link href={base + "/wholesale"}>

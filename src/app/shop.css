@@ -1,23 +1,3 @@
-/* The product spread and the payment sheet share the same receipt type and controls. */
-body:has(.booking-page,.pay-sheet) {
-  --color-ink:#142337;
-  --color-ink-muted:#516177;
-  --color-green:#123e34;
-  --color-line:#dce4ea;
-  --color-line-strong:#bdcbd6;
-  --color-green-soft:#edf7f3;
-  --color-paper-raised:white;
-  --shop-action:#10634d;
-  background:#fff;
-}
-body:has(.booking-page,.pay-sheet) .site-masthead > div { height:70px }
-body:has(.booking-page,.pay-sheet) .site-masthead img { width:48px; height:48px }
-body:has(.booking-page,.pay-sheet) .site-masthead .font-display,
-.booking-page :is(h1,h2,h3), .pay-sheet :is(h1,h2,h3,.pay-brand strong) {
-  font-family:var(--font-sans);
-  font-weight:650;
-  letter-spacing:-.035em;
-}
 .booking-page { padding-top:clamp(24px,3vw,46px); font-size:1rem; line-height:1.52; }
 .booking-layout { gap:clamp(2.6rem,6vw,5.5rem); grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); }
 .booking-panel { font-variant-numeric:tabular-nums; }
@@ -64,12 +44,12 @@ body:has(.booking-page,.pay-sheet) .site-masthead .font-display,
 .booking-panel button:disabled { cursor:default; }
 .pay-later { margin-top:7px; text-align:center; }
 .shop-demo { border-top:1px solid var(--color-line); margin-top:14px; padding-top:7px; flex-wrap:wrap; row-gap:0; }
-.shop-demo button { color:#1056ad; font-size:.91rem; font-weight:600; min-height:44px; gap:7px; }
+.shop-demo button { color:var(--shop-action); font-size:.91rem; font-weight:600; min-height:44px; gap:7px; }
 .booking-page .text-link { color:var(--color-green); }
 .booking-wholesale { margin-top:clamp(28px,5vw,64px); }
 .booking-wholesale h2 { font-size:1.45rem; }
 .booking-layout[data-checkout=true] { grid-template-columns:minmax(0, .84fr) minmax(0,1.16fr); gap:0; margin-inline:auto; max-width:990px; border-radius:18px; border:1px solid var(--color-line); box-shadow:0 12px 44px #1e38520e; align-items:stretch; overflow:hidden; }
-.booking-layout[data-checkout=true] .booking-gallery { position:static; background:#123e34; color:white; }
+.booking-layout[data-checkout=true] .booking-gallery { position:static; background:var(--color-green); color:white; }
 .booking-layout[data-checkout=true] :is(.booking-panel,.order-recap) { padding:clamp(24px,3vw,44px); }
 .order-recap h2 { font-size:1.45rem; color:inherit; }
 .order-recap button { text-decoration:underline; font-size:.85rem; min-height:44px; cursor:pointer; }
@@ -84,8 +64,8 @@ body:has(.booking-page,.pay-sheet) .site-masthead .font-display,
 .delivery-review { padding:8px 16px 16px; border-radius:10px; background:#f3f6f9; overflow-wrap:anywhere; }
 .booking-panel form .field-input { border-radius:8px; }
 .booking-page:has([data-checkout=true]) .booking-support { max-width:990px; margin-inline:auto; }
-.pay-wrap { background:#f4f7fa; }
-.pay-bill { background:#123e34; }
+.pay-wrap { background:var(--color-paper); }
+.pay-bill { background:var(--color-green); }
 .pay-bill .pay-brand strong { font-size:1.15rem; }
 .pay-grain h3 { font-size:1.3rem; }
 :lang(hi):is(.booking-page,.pay-sheet) :is(h1,h2,h3) { letter-spacing:normal; line-height:1.36; }
@@ -118,3 +98,63 @@ body:has(.booking-page,.pay-sheet) .site-masthead .font-display,
 @media (prefers-reduced-motion:reduce) {
   .booking-page :is(button,select,a), .pay-sheet button { transition:none; }
 }
+
+/* The shop and the booking summary keep pack choices in the same order. */
+.booking-page { padding-top:0; }
+.shop-nav { display:flex; justify-content:space-between; margin-block:12px; font-size:.9rem; }
+.shop-nav a { display:flex; align-items:center; min-height:44px; gap:.65rem; color:var(--color-green); }
+.shop-nav a:first-child::before {
+  content:""; width:9px; height:9px; border:solid currentColor; border-width:0 0 1.5px 1.5px; transform:rotate(45deg);
+}
+.shop-nav a:last-child { text-decoration:underline; text-underline-offset:4px; }
+.booking-layout[data-browsing=true] { gap:clamp(32px,5vw,78px); }
+.booking-page .booking-panel h1 { font:480 clamp(2.3rem,4.2vw,4.4rem)/1.07 var(--font-display); color:var(--color-green); }
+.booking-gallery .reel-window { aspect-ratio:1.03; border-radius:18px; }
+.booking-gallery .shop-photos { gap:14px; }
+.booking-gallery .shop-photos button[aria-pressed=true] { box-shadow:0 0 0 3px var(--color-paper-raised),0 0 0 5px var(--shop-action); }
+.harvest-origin { margin-bottom:14px; }
+.shop-size .pack-option { padding:15px 18px; border-radius:12px; }
+.shop-size .pack-option[aria-pressed=true] { background:var(--color-green-soft); }
+.shop-size .pack-option strong { font-size:1.55rem; }
+.pack-stepper,.pack-stepper button { border-radius:48px; }
+.bulk-hint { font-size:.91rem; margin-block:15px; }
+.shop-test { margin-top:14px; font-size:.88rem; border-top:1px solid var(--color-line); }
+.shop-test summary { cursor:pointer; color:var(--color-ink-muted); padding-block:13px; }
+.shop-test .shop-demo { margin:0; border:0; padding:0; }
+.booking-panel .shop-proceed { min-height:58px; padding-inline:24px; border-radius:50px; }
+.booking-panel .order-amounts { padding:18px; background:var(--color-paper); border-radius:12px; }
+.order-amounts .postal-place { flex-wrap:wrap; font-size:.86rem; gap:4px 10px; }
+.postal-place a { text-decoration:underline; text-underline-offset:3px; display:inline-flex; align-items:center; min-height:44px; }
+.booking-layout[data-checkout=true] { background:white; margin-bottom:32px; box-shadow:0 10px 36px #16382609; }
+.booking-layout[data-checkout=true] .booking-panel h1 { font-size:clamp(2rem,3vw,2.75rem); }
+.booking-layout[data-checkout=true] .booking-gallery { background:var(--color-green); }
+.booking-layout[data-browsing=false]:not([data-checkout=true]) { max-width:1020px; margin:22px auto 54px; }
+.booking-layout[data-browsing=false]:not([data-checkout=true]) .booking-panel { align-self:center; }
+.booking-wholesale { background:var(--color-green-soft); padding:0 34px 0 0; border:none; border-radius:16px; overflow:hidden; }
+.booking-wholesale img { width:28%; align-self:stretch; min-height:220px; }
+.booking-wholesale > div { padding-block:24px; }
+.booking-wholesale h2 { font:480 clamp(1.75rem,2.8vw,2.55rem)/1.2 var(--font-display); color:var(--color-green); }
+.booking-wholesale a { border:1px solid var(--color-green); padding:10px 18px; border-radius:32px; }
+.booking-wholesale a:hover { background:var(--color-green); color:white; }
+@media(max-width:1023px){
+  .booking-page .shop-nav { margin-block:4px; }
+  .booking-layout[data-browsing=true] { gap:4px; }
+  .booking-gallery .reel-window { aspect-ratio:1.8; border-radius:14px; }
+  .booking-wholesale { padding:0 0 24px; gap:0; }
+  .booking-wholesale img { width:100%; min-height:0; aspect-ratio:3; }
+  .booking-wholesale a { margin-left:22px; }
+  .booking-wholesale > div { padding:22px; }
+}
+@media(max-width:600px){
+  .booking-page .booking-panel h1 { font-size:clamp(2.15rem,9.6vw,2.85rem); }
+  .booking-gallery .shop-photos { gap:10px; }
+  .booking-gallery .reel-window { aspect-ratio:1.72; }
+  .shop-size .pack-option { padding:10px 13px; }
+  .shop-size .pack-option strong { font-size:1.25rem; }
+  .booking-panel .shop-proceed { padding-inline:16px; }
+  .booking-panel .order-amounts { padding:13px; }
+  .booking-layout[data-checkout=true] .booking-panel { padding:18px; }
+  .booking-page .pin-control button { padding-inline:8px; }
+  .harvest-origin { margin-bottom:6px; }
+}
+.booking-page:lang(hi) .booking-panel h1 { font-family:var(--font-devanagari); line-height:1.32; }

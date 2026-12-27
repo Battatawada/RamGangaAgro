@@ -74,7 +74,7 @@ export type Pack = {
   revision: number;
 };
 export function weight(grams: number, hi = false) {
-  return grams === 500 ? (hi ? "500 ग्राम" : "500 g") : hi ? "1 किलो" : "1 kg";
+  return grams === 500 ? (hi ? "500 ग्राम" : "500 g") : grams / 1000 + (hi ? " किलो" : " kg");
 }
 export function ready(p: Pack) {
   return p.price_paise !== null && (p.freight_paise !== null || p.review_postage === true) && p.stock > 0;

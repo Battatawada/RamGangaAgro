@@ -11,15 +11,15 @@ export const metadata = hindiMeta("/");
 export default async function Home() {
   const [{ views, photos }, [latest]] = await Promise.all([hindiFarm(), hindiPosts()]);
   return <>
-    <FieldHero hi views={views("farm","path","garden","light")} rice={views("rice","grain")[0]} />
-    <section className="container-page section">
+    <FieldHero hi views={views("farm","path","garden","light")} />
+    <section className="container-page section home-grains">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <h2 className="type-h2">हम क्या उगाते हैं</h2>
         <Link className="text-link" href="/hi/wholesale">थोक का भाव पूछें</Link>
       </div>
       <HindiCrops home />
     </section>
-    <section className="bg-green-soft">
+    <section className="farm-herd">
       <div className="container-page section family-spread">
         <HerdGallery hindi photos={photos} />
         <div>
@@ -29,7 +29,7 @@ export default async function Home() {
         </div>
       </div>
     </section>
-    <section className="container-page section grid items-start gap-16 lg:grid-cols-2">
+    <section className="home-notes container-page section grid items-start gap-16 lg:grid-cols-2">
       <div>
         <p className="type-eyebrow mb-5 text-green">डायरी से</p>
         {latest ? <article><h2 className="type-h2"><Link href={"/hi/journal/"+latest.slug}>{latest.title}</Link></h2><p className="mt-4">{latest.excerpt}</p></article> : <p>अभी कोई लेख प्रकाशित नहीं हुआ है।</p>}

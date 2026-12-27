@@ -2,6 +2,7 @@
 
 import { deliveryRegion, shopTest } from "@/server/actions/shop";
 import { Shipment } from "./Shipment";
+import { PinOffice } from "./PinOffice";
 import { trackEvent } from "./Analytics";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
@@ -166,17 +167,21 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
     } finally { setTesting(false); }
   }
   const demo = payu && open && rice && !row && !tracking && (
-    <div className="shop-demo">
+    <details className="shop-test">
+      <summary>{t("Test checkout with PayU", "PayU का परीक्षण")}</summary>
+      <div className="shop-demo">
       <button type="button" onClick={tryPayu} disabled={busy}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20m-16 5h5"/></svg>
         {testing ? t("Opening test…","खुल रहा है…") : t("Try PayU checkout","PayU पर भुगतान आज़माएँ")}
       </button>
       <span>{t("Test only. No charge or order.", "सिर्फ़ परीक्षण। न पैसे कटेंगे, न ऑर्डर होगा।")}</span>
-    </div>
+      </div>
+    </details>
   );
   const priceSummary = open && !row && (
     <div aria-live="polite" className="order-amounts">
-      <div><span>{grains[crop][lang]} ({count * size / 1000} {hi ? "किलो" : "kg"})</span><strong>{rupees(subtotal)}</strong></div>
+      {selected.review_postage && region != null && <PinOffice pin={pin} hi={hi} />}
+      <div><span>{grains[crop][lang]} ({weight(count * size, hi)})</span><strong>{rupees(subtotal)}</strong></div>
       {bulk && <div className="saving">{t("Bulk savings included", "थोक भाव से बचत")}<span>{rupees(count * basePrice - subtotal)}</span></div>}
       <div><span>{selected.review_postage ? t("India Post", "इंडिया पोस्ट") : t("Delivery", "डिलीवरी")}{fee !== null && pin && " · " + pin}</span>
         <strong>{fee === null ? (pin && validPin ? t("To confirm", "पुष्टि बाकी है") : t("Enter PIN", "पिन कोड भरें")) : rupees(fee)}</strong></div>
@@ -391,7 +396,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
         ) : step === 0 ? (
           <>
             <p className="shop-description">
-              {rice ? t("Traditional red rice, grown on our family farm in Baran.", "हम मामोनी के अपने खेत में प्राकृतिक खेती से लाल धान की यह पारंपरिक किस्म उगाते हैं।")
+              {rice ? t("Red rice from our family farm in Baran. Choose a pack and enter your PIN to see the delivery charge.", "हम मामोनी के अपने खेत में प्राकृतिक खेती से लाल धान की यह पारंपरिक किस्म उगाते हैं।")
                 : t("Wheat grown on our fields in Mamoni.", "मामोनी में हमारे खेत का गेहूँ।")}
             </p>
             {packs.some(p => p.crop === crop && p.price_paise !== null) && <fieldset className="shop-size" disabled={busy}>

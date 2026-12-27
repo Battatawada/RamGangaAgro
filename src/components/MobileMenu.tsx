@@ -83,12 +83,12 @@ export function MobileMenu({
       <button
         ref={buttonRef}
         type="button"
-        className="btn btn-quiet px-3 lg:hidden"
+        className="menu-trigger lg:hidden" aria-label={hindi ? "मेनू" : "Menu"}
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        {hindi ? "मेनू" : "Menu"}
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg>
       </button>
 
       {/* The panel only exists after a click, so document is available. */}
@@ -109,7 +109,7 @@ export function MobileMenu({
                 </button>
               </div>
               <nav aria-label={hindi ? "मुख्य मेनू" : "Primary"} className="container-page py-10">
-                <ul className="flex flex-col gap-6">
+                <ul className="flex flex-col gap-3">
                   {links.map((link) => (
                     <li key={link.href}>
                       <Link

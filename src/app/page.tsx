@@ -20,7 +20,7 @@ export default async function HomePage() {
     const update = wheat ? farm.wheatStatus : farm.riceStatus;
     return {
       ...crop,
-      summary: update || (!wheat && hasRicePhoto ? "Look closely at the copper, honey and pale green grains in our photographs." : wheat ? "We grow wheat for the flour that goes into an everyday roti." : crop.summary),
+      summary: update || (!wheat && hasRicePhoto ? "Our red rice has copper and honey-coloured grains, with a few pale green ones in the mix." : wheat ? "We grow wheat for the flour that goes into an everyday roti." : crop.summary),
       status: update ? null : crop.status,
     };
   });
@@ -28,17 +28,17 @@ export default async function HomePage() {
 
   return (
     <>
-      <FieldHero views={views} rice={photos.find(p => p.slot === "rice")} />
-      <section className="container-page section">
+      <FieldHero views={views} />
+      <section className="container-page section home-grains">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <h2 className="type-h2">What we grow</h2>
           </div>
-          <Link className="text-link" href="/wholesale">Ask about a bulk purchase</Link>
+          <Link className="text-link" href="/wholesale">Wholesale enquiries</Link>
         </div>
         <CropIndex crops={crops} photos={photos} />
       </section>
-      <section className="bg-green-soft">
+      <section className="farm-herd">
         <div className="container-page section family-spread">
           <HerdGallery photos={photos} />
           <div>
@@ -50,7 +50,7 @@ export default async function HomePage() {
         </div>
       </section>
       <section className="border-t border-line">
-        <div className="container-page section grid items-start gap-16 lg:grid-cols-2 lg:gap-20">
+        <div className="home-notes container-page section grid items-start gap-16 lg:grid-cols-2 lg:gap-20">
           <div>
             <p className="type-eyebrow mb-5 text-green">From the farm</p>
             {latest ? <article><h2 className="type-h2"><Link href={"/journal/"+latest.slug}>{latest.title}</Link></h2><p className="mt-4">{latest.excerpt}</p></article> : <JournalEmpty />}

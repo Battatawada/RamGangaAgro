@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { articleNumber } from "@/content/shipment";
-import { parcelQuote, sandboxPostage, sandboxTracking, sandboxPackRate, postalIssue } from "@/server/postal";
+import { sandboxBulk, sandboxOffices, parcelQuote, sandboxPostage, sandboxTracking, sandboxPackRate, postalIssue } from "@/server/postal";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -63,4 +63,31 @@ it("renews an expired sandbox token once and uses the larger parcel dimensions",
   expect(send.mock.calls[3][1].headers.Authorization).toBe("Bearer new");
   expect(await sandboxTracking("RM019388105IN").catch(postalIssue)).toBe("No sandbox tracking record for this article.");
   expect(postalIssue(new Error("secret"))).not.toContain("secret");
+});
+
+it("keeps only matching test article events, PIN offices and merchandise rates",async ()=>{
+  vi.stubEnv("INDIA_POST_TEST_USERNAME","office-test");
+  vi.stubEnv("INDIA_POST_TEST_PASSWORD","dummy");
+  const article="RM019388105IN";
+  const scan={article_number:article,events:[{event_date:"12 May",office_name:"Jaipur",event_description:"Arrived",recipient:"Private"}]};
+  const send=vi.fn();
+  for (const payload of [
+    {data:{access_token:"dummy",expires_in:500}},
+    {data:[{pincode:302001,officename:"Jaipur GPO"},{pincode:110001,officename:"Delhi"}]},
+    {data:scan},
+    {data:[scan,{article_number:"AA123456789IN",status:"Unrelated"}]},
+    {product_code:"SP",weight:600,currency:"INR",final_amount:120,is_document:false},
+    {product_code:"SP",weight:600,currency:"INR",final_amount:50,is_document:true},
+  ]) send.mockResolvedValueOnce(Response.json({success:true,...payload}));
+  vi.stubGlobal("fetch",send);
+  expect(await sandboxOffices("302001")).toBe("Jaipur GPO");
+  expect(await sandboxTracking(article)).toBe("12 May · Jaipur · Arrived");
+  expect(await sandboxBulk([article,"EB126023474IN"])).toBe(article+"\n12 May · Jaipur · Arrived\n\nEB126023474IN\nNo matching sandbox scans.");
+  expect(send.mock.calls[3][1].method).toBe("POST");
+  expect(await sandboxPackRate("302001",500,true)).toBe(12000);
+  expect(send.mock.calls[4][0]).toContain("/speed-post/tariffs?product-code=SP");
+  await expect(sandboxPackRate("302001",500,true)).rejects.toThrow("Document");
+  await expect(sandboxBulk([article,"../../"])).rejects.toThrow();
+  await expect(sandboxOffices("bad")).rejects.toThrow();
+  expect(send).toHaveBeenCalledTimes(6);
 });

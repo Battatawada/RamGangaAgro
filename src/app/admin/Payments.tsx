@@ -1,5 +1,5 @@
 import { adminActor } from "@/server/admin-access";
-import { postalSandboxEnabled, sandboxTracking, postalIssue, sandboxPackRate, parcelQuote } from "@/server/postal";
+import { postalSandboxEnabled, sandboxTracking, sandboxOffices, sandboxBulk, postalIssue, sandboxPackRate, parcelQuote } from "@/server/postal";
 import { getRateLimiter } from "@/server/rate-limit";
 import { PostalCheck } from "./PostalCheck";
 import { randomUUID } from "node:crypto";
@@ -24,16 +24,20 @@ async function checkPostalService(_: string, form: FormData) {
     if (form.has("pin")) {
       const pin = String(form.get("pin")).trim();
       if (!/^[1-8]\d{5}$/.test(pin)) return "Enter a six-digit destination PIN.";
+      if (form.get("service") === "offices") return sandboxOffices(pin).catch(postalIssue);
+      const speed = form.get("service") === "speed";
       const rows = [];
       for (const grams of [500, 1000] as const) {
         const retail = parcelQuote(pin, grams);
-        const rate = await sandboxPackRate(pin, grams).then(rupees, postalIssue);
-        rows.push(weight(grams) + " · Sandbox API: " + rate + "\nPublished retail: " +
+        const rate = await sandboxPackRate(pin, grams, speed).then(rupees, postalIssue);
+        rows.push(weight(grams) + (speed ? " · Speed Post sandbox: " : " · Parcel sandbox: ") + rate + "\nParcel retail: " +
           (retail === null ? "PIN not in directory" : rupees(retail)));
       }
       return "325217 → " + pin + "\n" + rows.join("\n\n");
     }
     const article = String(form.get("article")).trim().toUpperCase();
+    const numbers = article.split(/[\s,]+/);
+    if (numbers.length > 1) return await sandboxBulk(numbers);
     const state = await sandboxTracking(article);
     return state ? article + " · Sandbox · " + state : "No tracking status returned for this test article.";
   } catch (error) {

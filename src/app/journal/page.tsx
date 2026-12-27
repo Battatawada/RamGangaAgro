@@ -22,7 +22,7 @@ export default async function JournalPage() {
     <>
       <Breadcrumbs items={[{ label: "Journal" }]} path="/journal" />
       <div className="container-page section">
-        <h1 className="type-h1">The journal.</h1>
+        <h1 className="type-h1">Farm journal</h1>
         <p className="type-deck prose-measure mt-6 text-ink-muted">
           Family stories and field notes from Mamoni, Rajasthan.
         </p>

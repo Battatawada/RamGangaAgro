@@ -18,6 +18,7 @@ import { requestNonce } from "@/server/request-nonce";
 import "./globals.css";
 import "./payment.css";
 import "./shop.css";
+import "./farm.css";
 
 const fraunces = Fraunces({
   subsets: ["latin"],

@@ -8,7 +8,7 @@ export default async function Contact() {
   const { business } = await hindiFarm();
   return <>
     <Trail path="/contact" />
-    <div className="container-page section">
+    <div className="contact-page container-page section">
       <h1 className="type-h1">हमसे संपर्क करें</h1>
       <div className="mt-6 grid gap-12 lg:grid-cols-2">
         <div>
