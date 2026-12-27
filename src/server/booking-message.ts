@@ -58,29 +58,36 @@ export function bookingMessage(r: Receipt & { language: string }, team: boolean,
       : (hi ? "डिलीवरी " : "Delivery ") + rupees(r.freight_paise));
     if (total !== null) details.push((hi ? "कुल रकम " : "Total ") + rupees(total));
   }
+  let postalArticle: string | undefined;
   if (!team && r.tracking && ["dispatched", "delivered"].includes(r.status)) {
+    postalArticle = articleNumber(r.tracking);
     details.push((hi ? "पार्सल की जानकारी " : "Tracking ") + r.tracking);
-    if (articleNumber(r.tracking)) details.push((hi ? "इंडिया पोस्ट पर ट्रैक करें " : "Track on India Post ") + postalTrackingUrl);
   }
   const subject = (test ? "[TEST] " : "") + (team ? "Farm team · " : "") + title + " · " + r.reference + " · " + brand;
   const banner = test ? "TEST ONLY · No parcel or payment. Please ignore." : "";
   const heading = team ? "Farm team · Household booking" : hi ? "आपकी बुकिंग" : "Your farm booking";
-  return brandedMessage({ hi,subject,banner,heading,title,intro,details,hint,label,link });
+  return brandedMessage({ hi,subject,banner,heading,title,intro,details,hint,label,link,postalArticle });
 }
 
-export function brandedMessage({ hi,subject,banner,heading,title,intro,details,hint,label,link }: {
+export function brandedMessage({ hi,subject,banner,heading,title,intro,details,hint,label,link,postalArticle }: {
   hi: boolean; subject: string; banner: string; heading: string; title: string; intro: string;
-  details: string[]; hint: string; label: string; link: string;
+  details: string[]; hint: string; label: string; link: string; postalArticle?: string;
 }) {
   const brand = hi ? "राम गंगा नैचुरल्स" : "Ram Ganga Naturals";
   const location = hi ? "मामोनी, शाहबाद, बारां, राजस्थान 325217" : "Mamoni, Shahbad, Baran, Rajasthan 325217";
-  const text = [banner, heading, title, intro, details.join("\n"), hint, label, link, brand, "+91 96022 86531", email, site, location].filter(Boolean).join("\n\n");
+  const trackLabel = hi ? "इंडिया पोस्ट पर ट्रैक करें" : "Track on India Post";
+  const instructions = hi
+    ? "इंडिया पोस्ट पर यह नंबर पेस्ट करें और कैप्चा भरें।"
+    : "Paste this number on India Post and enter the CAPTCHA to see tracking updates.";
+  const tracking = postalArticle ? [trackLabel, postalArticle, instructions, postalTrackingUrl].join("\n") : "";
+  const text = [banner, heading, title, intro, details.join("\n"), tracking, hint, label, link, brand, "+91 96022 86531", email, site, location].filter(Boolean).join("\n\n");
   const html = `<!doctype html><html lang="${hi ? "hi" : "en"}"><body style="margin:0;background:#f6f3eb;color:#1b392d;font:16px/1.6 Arial,sans-serif">
     <div style="max-width:550px;margin:20px auto;background:white;border-top:6px solid #204637;padding:26px">
     ${banner ? "<strong>" + banner + "</strong><br>" : ""}
     <strong style="color:#785522;font-size:14px">${heading}</strong>
     <h1 style="font:normal 29px/1.3 Georgia,serif;margin:8px 0">${title}</h1>
     <p>${intro}</p><div style="background:#f6f3eb;padding:16px;overflow-wrap:anywhere">${details.map(escapeHtml).join("<br>")}</div>
+    ${postalArticle ? `<p><a href="${postalTrackingUrl}" style="color:#204637">${trackLabel}</a> · <strong>${escapeHtml(postalArticle)}</strong><br>${instructions}</p>` : ""}
     <p style="font-size:14px">${hint}</p>
     <a href="${link}" style="display:inline-block;background:#204637;color:white;padding:11px 18px;text-decoration:none;border-radius:6px">${label}</a>
     <table role="presentation" style="width:100%;margin-top:26px;border-top:1px solid #ded6bf;padding-top:16px;font:14px/1.6 Arial,sans-serif;color:#204637"><tr>

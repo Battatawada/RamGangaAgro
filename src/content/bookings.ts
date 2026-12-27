@@ -52,9 +52,10 @@ export function packPrice(crop: Grain, grams: number, packs: number, basePaise: 
 }
 
 
-// Retail counter rates including 18% GST on postage, in paise. No contract discount.
+// India Post's retail calculator rounds each 9% component to rupees before adding them.
+// Verified for 600 g and 1,100 g from 325217 to 325217, 302001, 380001 and 110001.
 export function retailPostage(chargeableGrams: number) {
-  return parcelRates(chargeableGrams).map(rate => rate * 118);
+  return parcelRates(chargeableGrams).map(rate => (rate + 2 * Math.round(rate * 9 / 100)) * 100);
 }
 
 export const parcelRegions = [

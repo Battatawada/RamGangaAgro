@@ -14,6 +14,9 @@ export function PostalCheck({ check }: { check: (previous: string, data: FormDat
         <p className="text-sm">From 325217, including 100 g for packaging. Test dimensions are 20 × 15 × 5 cm for 500 g and 24 × 17 × 6 cm for 1 kg.</p>
         <button disabled={quoting} className="btn btn-secondary">{quoting ? "Checking…" : "Compare both pack rates"}</button>
         <p role="status" className="whitespace-pre-line text-sm tabular-nums">{rates}</p>
+        <a className="text-link text-sm" href="https://www.indiapost.gov.in/calculate-postage" target="_blank" rel="noopener noreferrer">
+          Verify the packed parcel in India Post’s retail calculator ↗
+        </a>
       </form>
       <form action={submit} className="mt-3 grid gap-3">
         <label>India Post test article number

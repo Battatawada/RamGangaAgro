@@ -19,6 +19,19 @@ const row = {
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
+it.each(["en","hi"])("links directly to official tracking only for dispatched customer mail (%s)", language => {
+  const booking = { ...row, language, status: "dispatched" as const, tracking: "India Post · rm 019388105 in" };
+  const customer = bookingMessage(booking, false);
+  const url = "https://www.indiapost.gov.in/#home-banner";
+  expect(customer.html).toContain('href="' + url + '"');
+  expect(customer.text).toContain(url);
+  expect(customer.text).toContain("RM019388105IN");
+  expect(customer.html).toContain(language === "hi" ? "कैप्चा" : "CAPTCHA");
+  expect(bookingMessage(booking, true).text).not.toContain(url);
+  expect(bookingMessage({ ...booking, status:"packed" }, false).html).not.toContain(url);
+  expect(bookingMessage({ ...booking, tracking:"Different courier" }, false).html).not.toContain(url);
+});
+
 it("drains a delayed receipt before a later update and skips already accepted mail", async () => {
   vi.stubEnv("BOOKING_SMTP_KEY", "mock");
   vi.stubEnv("BOOKING_SMTP_LOGIN", "test@example.org");

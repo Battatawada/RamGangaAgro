@@ -12,11 +12,11 @@ it("applies the rice rate to every pack only above 6 kg, excluding packaging", (
   expect(packPrice("raktshali-rice", 500, 20, 9900)).toBe(9900);
 });
 
-it("uses packed weight and adds GST once, in paise", () => {
-  expect(retailPostage(501)).toEqual([5664,10738,12508,13452]);
+it("rounds the two tax components individually before converting to paise", () => {
+  expect(retailPostage(501)).toEqual([5600,10700,12600,13400]);
   expect(retailPostage(1000)).toEqual(retailPostage(550));
-  expect(retailPostage(1001)).toEqual([7080,13806,16756,20178]);
-  expect(retailPostage(5001)[1]).toBe(44132);
+  expect(retailPostage(1001)).toEqual([7000,13900,16800,20100]);
+  expect(retailPostage(5001)[1]).toBe(44200);
 });
 const pack: Pack = {
   crop: "raktshali-rice",

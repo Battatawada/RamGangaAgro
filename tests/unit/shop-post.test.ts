@@ -8,8 +8,8 @@ afterEach(() => {
 });
 
 it.each([
-  ["325217", 5664, 7080], ["302001", 10738, 13806], ["324001", 10738, 13806],
-  ["380001", 12508, 16756], ["110001", 13452, 20178], ["560001", 13452, 20178],
+  ["325217", 5600, 7000], ["302001", 10700, 13900], ["324001", 10700, 13900],
+  ["380001", 12600, 16800], ["110001", 13400, 20100], ["560001", 13400, 20100],
 ])("calculates GST-inclusive postage to %s with one packing allowance", (pin, half, full) => {
   expect(parcelQuote(pin, 500)).toBe(half);
   expect(parcelQuote(pin, 1000)).toBe(full);
@@ -19,7 +19,7 @@ it("refuses invalid shipments and unknown PINs", () => {
   for (const pin of ["123", "000000", "888888", "11000a"]) expect(parcelQuote(pin, 500)).toBeNull();
   expect(parcelQuote("325217", 0)).toBeNull();
   expect(parcelQuote("325217", 20001)).toBeNull();
-  expect(parcelQuote("302001", 6500)).toBe(424 * 118);
+  expect(parcelQuote("302001", 6500)).toBe(50000);
 });
 
 it("recognises only a complete India Post article number in a dispatch note", () => {

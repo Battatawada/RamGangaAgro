@@ -23,7 +23,7 @@ it("uses server pricing and creates only an anonymous PayU test", async () => {
   const query = new PgDialect().sqlToQuery(execute.mock.calls[1][0]);
   expect(query.sql).toContain("insert into payment_tests");
   expect(query.sql).not.toMatch(/recipient|harvest_bookings|mail_queue/);
-  expect(query.params).toEqual([input.key,"hi",1000,20000,7,474*118]);
+  expect(query.params).toEqual([input.key,"hi",1000,20000,7,56000]);
 });
 
 it("will not accept supplied amounts, emails or invalid packs", async () => {
