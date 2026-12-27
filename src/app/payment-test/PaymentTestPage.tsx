@@ -47,8 +47,8 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
     ],
     completed: [
       row.delivery ? t("Test order confirmed", "टेस्ट ऑर्डर की पुष्टि हो गई") : t("Test payment successful", "परीक्षण सफल रहा"),
-      row.delivery ? t("PayU confirmed the test payment. We’ll email your receipt. No money was collected and no parcel will be sent.",
-          "PayU ने टेस्ट भुगतान की पुष्टि कर दी है। रसीद ईमेल से मिलेगी। पैसे नहीं कटे हैं और कोई पार्सल नहीं भेजा जाएगा।") : t(
+      row.delivery ? t("We’ll email your receipt. This was a test, so there’s no charge or shipment.",
+          "रसीद ईमेल से मिलेगी। यह सिर्फ़ परीक्षण था। पैसे नहीं कटे हैं और कोई पार्सल नहीं भेजा जाएगा।") : t(
         "Your test receipt is ready. No money was collected or order placed.",
         "परीक्षण की रसीद तैयार है। कोई पैसा नहीं कटा और कोई ऑर्डर दर्ज नहीं हुआ।",
       ),
@@ -96,7 +96,10 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
         </section>
         <section className="pay-next" aria-live="polite">
           {row.mode === "payu" && (row.delivery || !row.recipient) && <CheckoutSteps hi={hi} payu stage={done ? 3 : 2} />}
-          <span className="test-mode">{sim ? t("Simulator", "अभ्यास") : gateway + t(" sandbox", " परीक्षण")}</span>
+          <span className="test-mode">
+            {done && <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10" cy="10" r="9" /><path d="m5 10 3 3 6-6" /></svg>}
+            {sim ? t("Simulator", "अभ्यास") : gateway + t(" sandbox", " परीक्षण")}
+          </span>
           <h1 className="type-h2">{status[0]}</h1>
           <p>{status[1]}</p>
           <TestControls
@@ -108,12 +111,12 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
             resume={!!resumeTest(row)}
           />
           {done && <PrintReceipt hi={hi} />}
-          <p className="pay-note">
+          {!done && <p className="pay-note">
             {t(
               "Test only. No charge or dispatch. Never use real payment details.",
               "यह केवल परीक्षण है। न पैसे कटेंगे, न पार्सल भेजा जाएगा। बैंक या कार्ड की असली जानकारी न भरें।",
             )}
-          </p>
+          </p>}
         </section>
       </article>
       <p className="pay-help">

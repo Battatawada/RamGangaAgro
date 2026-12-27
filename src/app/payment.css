@@ -13,10 +13,10 @@
   display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; flex-wrap:wrap;
 }
 .test-quote small { display:block; font-size:.84rem; line-height:1.5; color:#475748; margin-top:.65rem; }
-.pay-wrap { padding:clamp(1.25rem,6vw,5rem) 1rem; background:#edf1ec; }
+.pay-wrap { padding:clamp(1rem,4vw,3.75rem) 1rem; background:var(--color-paper); }
 .pay-sheet { max-width:980px; margin:auto; display:grid; grid-template-columns:1fr 1fr; border-radius:16px; box-shadow:0 14px 45px #182f2010; overflow:hidden; background:white; }
 .pay-bill,.pay-next { min-width:0; padding:clamp(1.25rem,4vw,3.2rem); }
-.pay-bill { color:#fffdf6; background:#193c30; font-variant-numeric:tabular-nums; }
+.pay-bill { color:#fffdf6; background:var(--color-green); font-variant-numeric:tabular-nums; }
 .pay-brand { display:flex; align-items:center; gap:.8rem; padding-bottom:1rem; margin-bottom:1.25rem; border-bottom:1px solid #ffffff38; }
 .pay-brand img { width:54px; height:54px; background:#fffdf6; border-radius:50%; }
 .pay-brand strong { font:500 1.4rem/1.2 var(--font-display); }
@@ -29,7 +29,7 @@
 .pay-bill dl>div:last-child { border-top:1px dashed #ffffff70; margin-top:1rem; padding-top:1rem; font-size:1.1rem; }
 .pay-bill dl>div:last-child dd { font-size:1.8rem; font-weight:600; }
 .test-mode { display:inline-flex; align-items:center; padding:.32rem .7rem; gap:.48rem; background:#f5e9cf; color:#673e0e; border-radius:2rem; font-size:.82rem; font-weight:600; }
-.test-mode::before { content:""; background:currentColor; inline-size:.46rem; block-size:.46rem; border-radius:50%; }
+.pay-wrap:not([data-state=completed]) .test-mode::before { content:""; background:currentColor; inline-size:.46rem; block-size:.46rem; border-radius:50%; }
 [data-state=completed] .test-mode { color:#15513c; background:#e4f2e6; }
 [data-state=failed] .test-mode { color:#842d22; background:#faeae6; }
 .pay-next .type-h2 { font-size:clamp(1.85rem,3.4vw,2.6rem); margin:1.15rem 0 .85rem; line-height:1.13; text-wrap:balance; }
@@ -48,13 +48,18 @@
 .test-empty { margin-top:1rem; padding:1.5rem; color:var(--color-green); background:#edf1ec; border-radius:12px; }
 .payment-admin article { background:white; padding:1rem 1.2rem; border:1px solid var(--color-line); border-radius:10px; }
 @media(max-width:760px) {
-  .pay-sheet { grid-template-columns:1fr; max-width:32rem; }
+  .pay-next { grid-row:1; }
+  .pay-sheet { grid-template-columns:minmax(0,1fr); max-width:32rem; }
   .pay-grain { margin:1rem 0; }
+  .pay-brand { display:none; }
+  .pay-next .type-h2 { font-size:1.65rem; }
   .pay-bill dl>div { padding-block:.15rem; }
   .pay-bill dl>div:last-child { margin-top:.55rem; padding-top:.65rem; }
   .pay-bill dl>div:last-child dd { font-size:1.45rem; }
 }
 @media print {
+  .pay-bill .pay-brand { display:flex; }
+  .pay-next .booking-steps { display:none; }
   body:has(.pay-sheet) :is(header,footer,nav,.farm-service,button,.pay-help) { display:none!important; }
   .pay-wrap,.pay-bill,.pay-grain p,.pay-bill span { background:white; color:black; }
   .pay-sheet { display:block; box-shadow:none; }
