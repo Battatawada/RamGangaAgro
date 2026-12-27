@@ -23,7 +23,11 @@ it("scopes each lookup to the current verified primary address and returns only 
       id: name, primaryEmailAddress: { emailAddress: name+"@example.com", verification: { status: "verified" } },
     });
     await customerHistory();
-    const query = new PgDialect().sqlToQuery(execute.mock.lastCall![0]);
+    const query = new PgDialect().sqlToQuery(execute.mock.calls.at(-2)![0]);
+    const orders = new PgDialect().sqlToQuery(execute.mock.lastCall![0]);
+    expect(orders.sql).toContain("where recipient=$1 and delivery is not null");
+    expect(orders.params).toEqual([name.toLowerCase()+"@example.com"]);
+    expect(orders.sql).not.toMatch(/mail_sent|mail_queue|address|phone|select \*/);
     expect(query.sql).toContain("where email=$1");
     expect(query.params).toEqual([name.toLowerCase()+"@example.com"]);
     expect(query.sql).not.toMatch(/note|mail_sent|mail_queue|address|phone|select \*/);

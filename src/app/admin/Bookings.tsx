@@ -14,6 +14,8 @@ import {
   type Receipt,
 } from "@/content/bookings";
 import { Editor } from "./Editor";
+import { paymentStates, testRef, testTotal } from "@/content/payment-test";
+import type { PaymentTest } from "@/server/payments/test-orders";
 import { ConfirmPostage } from "./ConfirmPostage";
 
 type Booking = Receipt & {
@@ -171,7 +173,7 @@ export default async function Bookings({
   const page = Math.max(1, Math.min(100000, parseInt(query.page || "1", 10) || 1));
   const stage = query.stage && Object.hasOwn(stages, query.stage) ? query.stage : "";
   const ref = typeof query.ref === "string" ? query.ref.trim().toUpperCase().slice(0, 16) : "";
-  const [options, rows, counts, packs] = await Promise.all([
+  const [options, rows, counts, packs, tests] = await Promise.all([
     availability(),
     getDb()
       .execute<Booking>(sql`select *,to_char(created_at at time zone 'Asia/Kolkata','DD Mon YYYY HH24:MI') as created
@@ -181,6 +183,9 @@ export default async function Bookings({
       sql`select status,count(*)::int as count from harvest_bookings group by status`,
     ),
     retailPacks(),
+    getDb().execute<Pick<PaymentTest, "id" | "price" | "freight" | "packs" | "grams" | "state">>(sql`
+      select id, price, freight, packs, grams, state from payment_tests
+      where mode='payu' and delivery is not null order by created_at desc limit 5`),
   ]);
   const url = (n: number) =>
     "/admin/bookings?" + new URLSearchParams({ stage, ref, page: String(n) });
@@ -188,6 +193,12 @@ export default async function Bookings({
     <div className="container-page section">
       <h1 className="type-h1">Harvest bookings</h1>
       <Link href="/admin/payments" className="text-link mt-3 inline-block">Test a payment with a sample booking →</Link>
+      {!!tests.length && <section className="mt-5 rounded-lg bg-green-soft p-4">
+        <h2 className="font-semibold">Latest PayU test orders · No dispatch or stock changes</h2>
+        {tests.map(order => <Link key={order.id} className="text-link block py-2" href={"/admin/payments#" + testRef(order.id)}>
+          {testRef(order.id)} · {order.packs} × {weight(order.grams)} · {rupees(testTotal(order))} · {paymentStates[order.state][0]}
+        </Link>)}
+      </section>}
       <p className="my-5 max-w-3xl">
         Both sizes share one stock balance. Set a price and choose either India Post estimates
         or a flat delivery charge. Leaving both delivery options empty closes that size.

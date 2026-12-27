@@ -139,6 +139,7 @@ export default async function Payments({ reference }: { reference?: string }) {
           )}
           {tests.map((row) => (
             <article
+              id={testRef(row.id)}
               data-state={row.state}
               key={row.id}
               className="mt-6 grid gap-3 border-t border-line-strong pt-6"
@@ -157,11 +158,16 @@ export default async function Payments({ reference }: { reference?: string }) {
                 {row.language === "hi" ? "Hindi" : "English"} ·{" "}
                 {row.recipient
                   ? row.recipient +
-                    (row.mail_queue.length
+                    (row.delivery && row.state !== "completed" ? " · Confirmation waits for payment" : row.mail_queue.length
                       ? " · Emails pending"
                       : " · All messages accepted by provider")
                   : "Emails off"}
               </p>
+              {row.delivery && <div className="break-words rounded-lg bg-green-soft p-4 text-sm">
+                <strong>Shop test order · Do not dispatch</strong>
+                <p>{row.delivery.name} · {row.delivery.phone}</p>
+                <p className="whitespace-pre-line">{row.delivery.address} · PIN {row.delivery.pin}</p>
+              </div>}
               {row.provider_order && (
                 <p className="break-all text-sm">{testProviders[row.mode]} reference · {row.provider_order}</p>
               )}

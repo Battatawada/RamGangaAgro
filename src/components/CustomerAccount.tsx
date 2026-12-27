@@ -3,10 +3,11 @@ import Link from "next/link";
 import { SignIn, UserButton } from "@clerk/nextjs";
 import { bookingTotal, grains, rupees, stages, weight } from "@/content/bookings";
 import type { customerHistory } from "@/server/customer";
+import { paymentStates, testPath, testRef, testTotal } from "@/content/payment-test";
 
 type Props = { data: Awaited<ReturnType<typeof customerHistory>>; hi?: boolean };
 
-export function CustomerAccount({ data: { customer, bookings }, hi = false }: Props) {
+export function CustomerAccount({ data: { customer, bookings, testOrders }, hi = false }: Props) {
   const t = (en: string, hindi: string) => hi ? hindi : en;
   const base = hi ? "/hi" : "";
   const lang = hi ? 1 : 0;
@@ -32,7 +33,7 @@ export function CustomerAccount({ data: { customer, bookings }, hi = false }: Pr
       {!customer ? <SignIn routing="hash" fallbackRedirectUrl={base + "/account"} /> :
         <section className="min-w-0">
           <h2 className="type-h3">{t("My bookings", "मेरी बुकिंग")}</h2>
-          {customer.email && !bookings.length && <p className="mt-4">{t("No bookings yet for this email.", "इस ईमेल से अभी कोई बुकिंग नहीं हुई है।")}</p>}
+          {customer.email && !bookings.length && !testOrders.length && <p className="mt-4">{t("No bookings yet for this email.", "इस ईमेल से अभी कोई बुकिंग नहीं हुई है।")}</p>}
           {bookings.map(row => {
             const total = bookingTotal(row);
             return <article className="mt-5 border-t border-line pt-5" key={row.reference}>
@@ -51,6 +52,14 @@ export function CustomerAccount({ data: { customer, bookings }, hi = false }: Pr
               </div>
             </article>;
           })}
+          {!!testOrders.length && <section className="mt-6">
+            <h3 className="font-semibold">{t("PayU test orders", "PayU टेस्ट ऑर्डर")}</h3>
+            <p className="text-sm">{t("No charges or shipments.", "कोई रकम नहीं कटेगी और पार्सल नहीं भेजा जाएगा।")}</p>
+            {testOrders.map(order => <article key={order.id} className="mt-3 border-t pt-3">
+              <Link className="text-link" href={testPath(order.id, hi)}>{testRef(order.id)} · {paymentStates[order.state][lang]}</Link>
+              <p>{date.format(new Date(order.created_at))} · {order.packs} × {weight(order.grams, hi)} · {rupees(testTotal(order))}</p>
+            </article>)}
+          </section>}
         </section>}
     </div>
   );

@@ -11,7 +11,8 @@ import type { PaymentTest } from "./test-orders";
 
 export function testMessage(row: PaymentTest, state: TestState, attempt: number, team: boolean) {
   const hi = !team && row.language === "hi";
-  const title = paymentStates[state][hi ? 1 : 0];
+  const confirmed = row.delivery && state === "completed";
+  const title = confirmed ? (hi ? "टेस्ट ऑर्डर की पुष्टि" : "Test order confirmed") : paymentStates[state][hi ? 1 : 0];
   const ref = testRef(row.id);
   const site = "https://rgagro.me";
   const t = (en: string, hindi: string) => (hi ? hindi : en);
@@ -43,7 +44,11 @@ export function testMessage(row: PaymentTest, state: TestState, attempt: number,
       attempt +
       " · Ram Ganga Naturals",
     banner: t("TEST ONLY · No money or dispatch", "केवल परीक्षण · न भुगतान होगा, न पार्सल भेजा जाएगा"),
-    intro,
+    intro: confirmed ? (team
+      ? "PayU verified the sandbox order. Delivery details are in the dashboard. Do not pack or dispatch."
+      : t("Thank you for trying our checkout. PayU confirmed your test order. No money was collected and no parcel will be sent.",
+          "आपका टेस्ट ऑर्डर पूरा हो गया है। PayU ने इसकी पुष्टि कर दी है। पैसे नहीं कटे हैं और कोई पार्सल नहीं भेजा जाएगा।"))
+      : intro,
     details: [
       grains["raktshali-rice"][hi ? 1 : 0] + " · " + row.packs + " × " + weight(row.grams, hi),
       t("Rice ", "चावल ") + rupees(row.price * row.packs),
@@ -54,8 +59,8 @@ export function testMessage(row: PaymentTest, state: TestState, attempt: number,
       "For testing only. Never enter real payment details.",
       "बैंक या कार्ड की असली जानकारी न भरें।",
     ),
-    link: site + (team ? "/admin/payments" : testPath(row.id, hi)),
-    label: team ? "Open test dashboard" : t("Review payment test", "परीक्षण देखें"),
+    link: site + (team ? "/admin/payments#"+ref : testPath(row.id, hi)),
+    label: team ? "Open test dashboard" : confirmed ? t("View test receipt", "टेस्ट रसीद देखें") : t("Review payment test", "परीक्षण देखें"),
   });
 }
 
@@ -88,7 +93,10 @@ export async function flushTestMail(id: string) {
     };
     const ok =
       !!row.recipient &&
-      team.includes(row.recipient) &&
+      team.length > 0 &&
+      (row.delivery
+        ? row.mode === "payu" && row.state === "completed" && event.state === "completed"
+        : team.includes(row.recipient)) &&
       (await Promise.all([send(row.recipient, false), ...team.map((to) => send(to, true))])).every(
         Boolean,
       );

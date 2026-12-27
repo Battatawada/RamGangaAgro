@@ -13,7 +13,9 @@ vi.mock("@/server/actions/request-context", () => ({ getClientIp: async () => "1
 vi.mock("@/server/farm-content", () => ({contentEnabled: () => true}));
 vi.mock("@/server/payments/payu-test", () => ({hasPayuTest: () => true}));
 
-const input = { key:crypto.randomUUID(), language:"hi", pin:"302001", grams:1000, packs:7, revision:2 };
+const input = { key:crypto.randomUUID(), language:"hi", pin:"302001", grams:"1000", packs:"7", revision:2,
+  crop:"raktshali-rice", website:"", consent:"on", name:"Test Buyer", email:"Buyer@example.org",
+  phone:"9123412345", address:"Test address Jaipur" };
 const pack = { price_paise:30000, review_postage:true, freight_paise:null };
 const checkout = "https://dashboard-staging.payu.in/invoice/test";
 beforeEach(() => {
@@ -24,22 +26,25 @@ beforeEach(() => {
   resumeTest.mockReset();
 });
 
-it("uses server pricing and creates only an anonymous PayU test", async () => {
+it("uses server pricing and records delivery only against a sandbox order", async () => {
   execute.mockResolvedValueOnce([pack]).mockResolvedValueOnce([{id:input.key}]);
   expect(await shopTest(input)).toEqual({path:checkout});
   expect(startTest).toHaveBeenCalledWith(input.key, 0);
   expect(execute).toHaveBeenCalledTimes(2);
   const query = new PgDialect().sqlToQuery(execute.mock.calls[1][0]);
   expect(query.sql).toContain("insert into payment_tests");
-  expect(query.sql).not.toMatch(/recipient|harvest_bookings|mail_queue/);
-  expect(query.params).toEqual([input.key,"hi",1000,20000,7,56000]);
+  expect(query.sql).not.toMatch(/harvest_bookings|mail_queue/);
+  expect(query.params.slice(0,7)).toEqual([input.key,"hi",1000,20000,7,56000,"buyer@example.org"]);
+  expect(JSON.parse(query.params[7] as string)).toEqual({
+    name:input.name,address:input.address,phone:input.phone,pin:input.pin,
+  });
 });
 
 it("goes straight to the hosted test for the exact displayed single-pack total", async () => {
   execute.mockResolvedValueOnce([pack]).mockResolvedValueOnce([{id:input.key}]);
-  expect(await shopTest({...input,packs:1})).toEqual({path:checkout});
+  expect(await shopTest({...input,packs:"1"})).toEqual({path:checkout});
   const query = new PgDialect().sqlToQuery(execute.mock.calls[1][0]);
-  expect(query.params).toEqual([input.key,"hi",1000,30000,1,13900]);
+  expect(query.params.slice(0,6)).toEqual([input.key,"hi",1000,30000,1,13900]);
 });
 
 it("resumes an existing invoice and returns to its receipt on an uncertain result", async () => {
@@ -53,15 +58,16 @@ it("resumes an existing invoice and returns to its receipt on an uncertain resul
   expect(startTest.mock.calls).toEqual([[input.key,0],[input.key,0]]);
 });
 
-it("will not accept supplied amounts, emails or invalid packs", async () => {
-  for (const extra of [{price:1},{recipient:"user@example.com"},{packs:21},{packs:0},{grams:750}])
+it("will not accept supplied amounts, invalid packs, incomplete details or missing consent", async () => {
+  for (const extra of [{price:1},{recipient:"user@example.com"},{packs:"21"},{packs:"0"},{grams:"750"},
+    {email:"invalid"},{address:""},{phone:"000"},{name:""},{consent:""},{website:"spam"},{pin:undefined}])
     expect(await shopTest({...input,...extra})).toEqual({error:"invalid"});
   expect(execute).not.toHaveBeenCalled();
 });
 
-it("rejects a missing PIN, stale inventory or a throttled test", async () => {
+it("rejects an unknown PIN, stale inventory or a throttled test", async () => {
   execute.mockResolvedValueOnce([pack]).mockResolvedValueOnce([]);
-  expect(await shopTest({...input,pin:undefined})).toEqual({error:"pin"});
+  expect(await shopTest({...input,pin:"100000"})).toEqual({error:"pin"});
   expect(await shopTest(input)).toEqual({error:"closed"});
   check.mockResolvedValueOnce(false);
   expect(await shopTest(input)).toEqual({error:"busy"});

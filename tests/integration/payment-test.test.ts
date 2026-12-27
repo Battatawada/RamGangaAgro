@@ -228,3 +228,51 @@ it("verifies PayU returns, rejects stale attempts and sends each branded receipt
   expect(await findTest(id)).toBeUndefined();
   expect((await notify(second)).status).toBe(404);
 });
+
+it("confirms a shop order only after verified PayU success, with one customer and four private team emails", async () => {
+  vi.stubEnv("PAYU_TEST_CLIENT_ID", "shop-test");
+  vi.stubEnv("PAYU_TEST_CLIENT_SECRET", "dummy");
+  vi.stubEnv("PAYU_TEST_MERCHANT_ID", "12345");
+  const id = randomUUID();
+  ids.push(id);
+  const address = "Test House, Jaipur";
+  const delivery = { name:"Test Buyer", phone:"9123412345", address, pin:"302001" };
+  await getDb().execute(sql`insert into payment_tests
+    (id,request_id,mode,language,grams,price,packs,freight,recipient,delivery)
+    values (${id},gen_random_uuid(),'payu','en',500,15000,1,10700,'shop@example.org',${JSON.stringify(delivery)}::jsonb)`);
+  let paid = false;
+  send.mockClear();
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    if (url === "https://uat-accounts.payu.in/oauth/token")
+      return Response.json({access_token:"dummy-token",expires_in:7200});
+    const base = {currency:"INR",totalAmount:257,maxPaymentsAllowed:1,isPartialPaymentAllowed:false};
+    if (url === "https://uatoneapi.payu.in/payment-links") {
+      expect(String(init.body)).not.toMatch(/Test House|shop@example|9123412345/);
+      return Response.json({status:0,result:{...base,invoiceNumber:JSON.parse(String(init.body)).invoiceNumber,
+        paymentLink:"https://dashboard-staging.payu.in/invoice/checkout",active:true}});
+    }
+    return Response.json({status:0,result:{...base,merchantId:"12345",invoiceNumber:url.split("/").pop(),
+      totalAmountCollected:paid ? 257 : 0, active:false, status:"expired", paymentStatus:paid ? "Paid" : "Unpaid",
+      amountStatus:paid ? "FULLY_PAID" : null,isAmountFilledByCustomer:false}});
+  });
+  await startTest(id, 0);
+  const pending = (await findTest(id))!;
+  expect(pending.delivery).toEqual(delivery);
+  expect(pending.mail_queue).toEqual([]);
+  await finishTest(pending);
+  await flushTestMail(id);
+  expect(send).not.toHaveBeenCalled();
+  expect((await findTest(id))!.state).toBe("failed");
+  await startTest(id, 1);
+  const retry = (await findTest(id))!;
+  paid = true;
+  await Promise.all([finishTest(retry),finishTest(retry)]);
+  await flushTestMail(id);
+  await flushTestMail(id);
+  expect(send).toHaveBeenCalledTimes(5);
+  const receipt = send.mock.calls.find(([to]) => to === "shop@example.org")![1];
+  expect(receipt.subject).toContain("Test order confirmed");
+  expect(receipt.html).toContain("₹257");
+  for (const [, message] of send.mock.calls) expect(message.html).not.toContain(address);
+  expect((await findTest(id))!).toMatchObject({state:"completed",mail_queue:[]});
+});

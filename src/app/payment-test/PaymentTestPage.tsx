@@ -46,8 +46,9 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
         : t("No payment was collected.", "कोई रकम नहीं कटी।"),
     ],
     completed: [
-      t("Test payment successful", "परीक्षण सफल रहा"),
-      t(
+      row.delivery ? t("Test order confirmed", "टेस्ट ऑर्डर की पुष्टि हो गई") : t("Test payment successful", "परीक्षण सफल रहा"),
+      row.delivery ? t("PayU confirmed the test payment. We’ll email your receipt. No money was collected and no parcel will be sent.",
+          "PayU ने टेस्ट भुगतान की पुष्टि कर दी है। रसीद ईमेल से मिलेगी। पैसे नहीं कटे हैं और कोई पार्सल नहीं भेजा जाएगा।") : t(
         "Your test receipt is ready. No money was collected or order placed.",
         "परीक्षण की रसीद तैयार है। कोई पैसा नहीं कटा और कोई ऑर्डर दर्ज नहीं हुआ।",
       ),
@@ -94,7 +95,7 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
           </dl>
         </section>
         <section className="pay-next" aria-live="polite">
-          {row.mode === "payu" && !row.recipient && <CheckoutSteps hi={hi} payu stage={done ? 3 : 2} />}
+          {row.mode === "payu" && (row.delivery || !row.recipient) && <CheckoutSteps hi={hi} payu stage={done ? 3 : 2} />}
           <span className="test-mode">{sim ? t("Simulator", "अभ्यास") : gateway + t(" sandbox", " परीक्षण")}</span>
           <h1 className="type-h2">{status[0]}</h1>
           <p>{status[1]}</p>

@@ -19,6 +19,7 @@ export type PaymentTest = {
   packs: number;
   freight: number;
   recipient: string | null;
+  delivery?: { name: string; address: string; pin: string; phone: string } | null;
   merchant_order: string | null;
   provider_order: string | null;
   checkout_url: string | null;
@@ -97,7 +98,10 @@ export async function findTest(id: string) {
 }
 
 function append(state: TestState, increment = 0) {
-  return sql`case when recipient is null then mail_queue else mail_queue ||
+  // A public checkout emails the buyer and team only after PayU verifies full payment.
+  // Dashboard-created probes can opt into all test events.
+  return sql`case when recipient is null or (delivery is not null and ${state !== "completed"})
+    then mail_queue else mail_queue ||
     jsonb_build_array(jsonb_build_object('state',${state}::text,'attempt',attempt+${increment})) end`;
 }
 
