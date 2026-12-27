@@ -9,7 +9,7 @@ import { contentEnabled } from "../farm-content";
 import { getRateLimiter } from "../rate-limit";
 import { bucketsFor } from "../rate-limit-policy";
 import { hasPayuTest } from "../payments/payu-test";
-import { parcelQuote, retailRegion, postalSandboxEnabled, sandboxPostage } from "../postal";
+import { parcelQuote, retailRegion, postalSandboxEnabled, sandboxPackRate } from "../postal";
 import { getClientIp } from "./request-context";
 
 export async function deliveryRegion(pin: string) {
@@ -34,12 +34,12 @@ export async function shopTest(input: unknown) {
         return { error:"busy" } as const;
     }
     let tariff = pin ? parcelQuote(pin,grams*packs) : null;
-    if (pin && tariff === null) return {error:"pin"} as const;
     // Only single-pack dimensions are known, and these are provisional sandbox values.
     if (pin && postalSandboxEnabled() && packs === 1) {
-      tariff = await sandboxPostage(pin, grams+100, grams === 500 ? [20,15,5] : [24,17,6])
+      tariff = await sandboxPackRate(pin, grams)
         .catch(() => tariff);
     }
+    if (pin && tariff === null) return {error:"pin"} as const;
     return await getDb().transaction(async tx => {
       const [pack] = await tx.execute<{price_paise:number; freight_paise:number|null; review_postage:boolean}>(sql`
         select p.price_paise,p.freight_paise,p.review_postage from retail_packs p

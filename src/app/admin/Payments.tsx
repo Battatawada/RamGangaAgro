@@ -1,5 +1,5 @@
 import { adminActor } from "@/server/admin-access";
-import { postalSandboxEnabled, sandboxTracking } from "@/server/postal";
+import { postalSandboxEnabled, sandboxTracking, postalIssue, sandboxPackRate, parcelQuote } from "@/server/postal";
 import { getRateLimiter } from "@/server/rate-limit";
 import { PostalCheck } from "./PostalCheck";
 import { randomUUID } from "node:crypto";
@@ -15,17 +15,29 @@ import { paymentStates, testPath, testProviders, testRef, testTotal } from "@/co
 import { rupees, weight } from "@/content/bookings";
 import { Editor } from "./Editor";
 
-async function checkArticle(_: string, form: FormData) {
+async function checkPostalService(_: string, form: FormData) {
   "use server";
   await adminActor();
-  const article = String(form.get("article")).trim().toUpperCase();
   if (!postalSandboxEnabled()) return "India Post sandbox access is missing.";
   try {
     if (!await getRateLimiter().check("postal:admin", 20, 60)) return "Please wait one minute.";
+    if (form.has("pin")) {
+      const pin = String(form.get("pin")).trim();
+      if (!/^[1-8]\d{5}$/.test(pin)) return "Enter a six-digit destination PIN.";
+      const rows = [];
+      for (const grams of [500, 1000] as const) {
+        const retail = parcelQuote(pin, grams);
+        const rate = await sandboxPackRate(pin, grams).then(rupees, postalIssue);
+        rows.push(weight(grams) + " · Sandbox API: " + rate + "\nPublished retail: " +
+          (retail === null ? "PIN not in directory" : rupees(retail)));
+      }
+      return "325217 → " + pin + "\n" + rows.join("\n\n");
+    }
+    const article = String(form.get("article")).trim().toUpperCase();
     const state = await sandboxTracking(article);
-    return state ? "Sandbox · " + state : "No tracking status returned for this test article.";
-  } catch {
-    return "Check the test article number and sandbox credentials, then try again.";
+    return state ? article + " · Sandbox · " + state : "No tracking status returned for this test article.";
+  } catch (error) {
+    return postalIssue(error);
   }
 }
 
@@ -99,8 +111,7 @@ export default async function Payments({ reference }: { reference?: string }) {
           <details className="mt-6 border-t pt-4">
             <summary className="cursor-pointer font-semibold">India Post sandbox</summary>
             {postalSandboxEnabled() ? <>
-              <p className="mt-2 text-sm">Use test numbers only. Tracking here never changes a booking.</p>
-              <PostalCheck check={checkArticle} />
+              <PostalCheck check={checkPostalService} />
             </> : <p className="mt-2 text-sm">Using published parcel rates. Add sandbox API credentials from the{" "}
               <a className="text-link" href="https://app.indiapost.gov.in/developer-portal/overview">India Post Developer Portal</a> to test tariffs and tracking.</p>}
           </details>

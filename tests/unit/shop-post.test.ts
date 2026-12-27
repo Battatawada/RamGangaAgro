@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { articleNumber } from "@/content/shipment";
-import { parcelQuote, sandboxPostage, sandboxTracking } from "@/server/postal";
+import { parcelQuote, sandboxPostage, sandboxTracking, sandboxPackRate, postalIssue } from "@/server/postal";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -45,4 +45,22 @@ it("uses the test API only, checks the destination and reads tracking separately
   expect(send).toHaveBeenCalledTimes(4);
   for (const [url] of send.mock.calls) expect(new URL(url).origin).toBe("https://test.cept.gov.in");
   expect(send.mock.calls[1][0]).toContain("source-pincode=325217");
+});
+
+it("renews an expired sandbox token once and uses the larger parcel dimensions", async () => {
+  vi.stubEnv("INDIA_POST_TEST_USERNAME", "expired");
+  vi.stubEnv("INDIA_POST_TEST_PASSWORD", "dummy");
+  const login = (access_token: string) => Response.json({ success:true, data:{ access_token, expires_in:900 } });
+  const send = vi.fn()
+    .mockResolvedValueOnce(login("old"))
+    .mockResolvedValueOnce(new Response("", {status:401}))
+    .mockResolvedValueOnce(login("new"))
+    .mockResolvedValueOnce(Response.json({success:true,weight:1100,currency:"INR",product_code:"PARCEL",total_amount:138.06}))
+    .mockResolvedValueOnce(new Response("sensitive error", {status:404}));
+  vi.stubGlobal("fetch",send);
+  expect(await sandboxPackRate("302001",1000)).toBe(13806);
+  expect(send.mock.calls[3][0]).toContain("length=24&width=17&height=6");
+  expect(send.mock.calls[3][1].headers.Authorization).toBe("Bearer new");
+  expect(await sandboxTracking("RM019388105IN").catch(postalIssue)).toBe("No sandbox tracking record for this article.");
+  expect(postalIssue(new Error("secret"))).not.toContain("secret");
 });
