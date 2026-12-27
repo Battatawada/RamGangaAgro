@@ -5,16 +5,16 @@ import { ImageResponse } from "next/og";
 export const shareSize = { width: 1200, height: 630 };
 export const shareContentType = "image/png";
 export const shareAlt =
-  "Ram Ganga Naturals. Raktshali rice and wheat at Mamoni, Baran, Rajasthan.";
+  "Ram Ganga Naturals. Raktshali rice at Mamoni, Baran, Rajasthan.";
 
 export function shareImageLines(input?: { title?: string; description?: string }) {
   return {
     title:
       input?.title ??
-      "Raktshali rice and wheat at Mamoni, Baran, Rajasthan.",
+      "Raktshali rice at Mamoni, Baran, Rajasthan.",
     description:
       input?.description ??
-      "Ram Ganga Naturals grows Raktshali rice and wheat in Baran district, Rajasthan.",
+      "Ram Ganga Naturals grows Raktshali rice in Baran district, Rajasthan.",
   };
 }
 

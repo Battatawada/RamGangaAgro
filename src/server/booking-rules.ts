@@ -14,7 +14,7 @@ export const findBooking = z.strictObject({
 });
 export const newBooking = z.strictObject({
   key: z.uuid(),
-  crop: z.enum(["raktshali-rice", "wheat"]),
+  crop: z.literal("raktshali-rice", {error: "Only Raktshali rice is currently available."}),
   grams: z.enum(["500", "1000"]).transform(Number),
   packs: z
     .string()

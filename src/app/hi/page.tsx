@@ -38,7 +38,7 @@ export default async function Home() {
       <div id="follow">
         <p className="type-eyebrow mb-5 text-green">ईमेल से सूचना</p>
         <h2 className="type-h2">नई फ़सल की ख़बर चाहिए?</h2>
-        <p className="my-5">नई फ़सल का रक्तशाली चावल या गेहूँ उपलब्ध होने पर हम आपको एक बार ईमेल भेजेंगे।</p>
+        <p className="my-5">नई फ़सल का रक्तशाली चावल उपलब्ध होने पर हम आपको एक बार ईमेल भेजेंगे।</p>
         <NewsletterForm hindi source="homepage" />
       </div>
     </section>

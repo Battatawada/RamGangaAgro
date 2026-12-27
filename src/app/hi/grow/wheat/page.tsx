@@ -1,8 +1,5 @@
-import { Crop } from "../Crop";
-import { hindiMeta } from "../../shared";
-
-export const metadata = hindiMeta("/grow/wheat");
+import { notFound } from "next/navigation";
 
 export default function Page() {
-  return <Crop wheat />;
+  notFound();
 }

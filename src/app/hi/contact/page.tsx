@@ -12,7 +12,7 @@ export default async function Contact() {
       <h1 className="type-h1">हमसे संपर्क करें</h1>
       <div className="mt-6 grid gap-12 lg:grid-cols-2">
         <div>
-          <p>हमारी खेती, रक्तशाली चावल या गेहूँ के बारे में कुछ पूछना हो तो हमें लिखें। थोक का भाव जानने के लिए नीचे दिए गए नंबर पर भी बात कर सकते हैं।</p>
+          <p>हमारी खेती, रक्तशाली चावल के बारे में कुछ पूछना हो तो हमें लिखें। थोक का भाव जानने के लिए नीचे दिए गए नंबर पर भी बात कर सकते हैं।</p>
           <Reach business={business} />
           <ContactForm hindi />
         </div>

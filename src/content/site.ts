@@ -48,7 +48,7 @@ export const site = {
    * Confirmed facts only.
    */
   description:
-    "Ram Ganga Naturals grows Raktshali rice and wheat at Mamoni, Baran district, Rajasthan. The farm practices natural farming.",
+    "Ram Ganga Naturals grows Raktshali rice at Mamoni, Baran district, Rajasthan. The farm practices natural farming.",
 } as const;
 
 export type NavLink = {

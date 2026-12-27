@@ -21,8 +21,8 @@ type PageSeo = {
 export const publicPageSeo = [
   {
     path: "/",
-    title: "Ram Ganga Naturals — Raktshali rice and wheat in Baran, Rajasthan",
-    description: `Ram Ganga Naturals grows Raktshali (Rakthashali) rice and wheat at ${farmLocation}. The farm practices natural farming. Check rice pack sizes and request a booking.`,
+    title: "Ram Ganga Naturals — Raktshali rice in Baran, Rajasthan",
+    description: `Ram Ganga Naturals grows Raktshali (Rakthashali) rice at ${farmLocation}. The farm practices natural farming. Check rice pack sizes and request a booking.`,
     absoluteTitle: true,
   },
   {
@@ -33,7 +33,7 @@ export const publicPageSeo = [
   {
     path: "/our-farm/story",
     title: "Why we started farming in 2021 | Ram Ganga Naturals",
-    description: `Why we began farming in 2021 and how we grow rice and wheat in Mamoni, Rajasthan.`,
+    description: `Why we began farming in 2021 and how we grow rice in Mamoni, Rajasthan.`,
   },
   {
     path: "/our-farm/the-land",
@@ -48,22 +48,22 @@ export const publicPageSeo = [
   {
     path: "/grow",
     title: "What we grow at Mamoni, Baran | Ram Ganga Naturals",
-    description: `Raktshali (Rakthashali) rice and wheat grown at ${farmLocation} by Ram Ganga Naturals. See the grain and check household pack availability.`,
+    description: `Raktshali (Rakthashali) rice grown at ${farmLocation} by Ram Ganga Naturals. See the grain and check household pack availability.`,
   },
   {
     path: "/journal",
     title: "Farm journal | Ram Ganga Naturals",
-    description: `Family stories and notes on growing Raktshali rice and wheat at ${farmLocation}.`,
+    description: `Family stories and notes on growing Raktshali rice at ${farmLocation}.`,
   },
   {
     path: "/contact",
     title: "Contact Ram Ganga Naturals, Baran | Enquiries",
-    description: `Write to Ram Ganga Naturals at ${farmLocation} about Raktshali rice, wheat, or wholesale enquiries.`,
+    description: `Write to Ram Ganga Naturals at ${farmLocation} about Raktshali rice or wholesale enquiries.`,
   },
   {
     path: "/follow",
     title: "First-harvest waitlist | Ram Ganga Naturals",
-    description: `One email from Ram Ganga Naturals when the next harvest of Raktshali rice or wheat is available from ${farmLocation}.`,
+    description: `One email from Ram Ganga Naturals when the next harvest of Raktshali rice is available from ${farmLocation}.`,
   },
   {
     path: "/unsubscribe",

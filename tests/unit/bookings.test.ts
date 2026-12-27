@@ -68,6 +68,7 @@ it("validates household input independently of client pricing", () => {
     consent: "on",
   };
   expect(newBooking.parse(data).packs).toBe(2);
+  expect(newBooking.safeParse({ ...data, crop: "wheat" }).success).toBe(false);
   for (const override of [
     { price: 2 },
     { packs: "0" },

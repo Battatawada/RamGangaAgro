@@ -16,11 +16,10 @@ export default async function HomePage() {
   const views = ["farm", "path", "garden", "light"].flatMap(slot => photos.filter(p => p.slot === slot));
   const hasRicePhoto = photos.some(p => ["rice","grain"].includes(p.slot));
   const crops = fileContent.listCrops().map(crop => {
-    const wheat = crop.slug === "wheat";
-    const update = wheat ? farm.wheatStatus : farm.riceStatus;
+    const update = farm.riceStatus;
     return {
       ...crop,
-      summary: update || (!wheat && hasRicePhoto ? "Our red rice has copper and honey-coloured grains, with a few pale green ones in the mix." : wheat ? "We grow wheat for the flour that goes into an everyday roti." : crop.summary),
+      summary: update || (hasRicePhoto ? "Our red rice has copper and honey-coloured grains, with a few pale green ones in the mix." : crop.summary),
       status: update ? null : crop.status,
     };
   });
@@ -64,7 +63,7 @@ export default async function HomePage() {
             <p className="type-eyebrow mb-5 text-green">Harvest notes</p>
             <h2 className="type-h2">Hear from us at harvest.</h2>
             <p className="mt-5 max-w-[36ch] text-ink-muted">
-              One email when the next harvest of Raktshali rice or wheat is
+              One email when the next harvest of Raktshali rice is
               ready. You can remove your address any time.
             </p>
             <div className="mt-8">

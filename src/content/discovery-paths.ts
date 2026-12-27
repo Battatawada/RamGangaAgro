@@ -1,4 +1,4 @@
-import { crops } from "@/content/crops";
+import { publicCrops } from "@/content/crops";
 import { publishedPosts } from "@/server/farm-content";
 
 import { indexablePaths } from "@/content/seo";
@@ -11,7 +11,7 @@ export async function listDiscoveryPaths(): Promise<string[]> {
   const [journalPosts, translations] = await Promise.all([publishedPosts(), publishedPosts(undefined, true)]);
   const paths = [
     ...indexablePaths(),
-    ...crops
+    ...publicCrops
       .map((crop) => `/grow/${crop.slug}`)
       .filter((path) => isPageSearchIndexable(path)),
   ];

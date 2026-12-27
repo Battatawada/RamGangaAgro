@@ -32,7 +32,7 @@ export default async function JournalPage() {
             <JournalEmpty>
               <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
                 <Link href="/grow" className="text-link">
-                  Raktshali and wheat grown here
+                  Raktshali rice grown here
                 </Link>
                 <Link href="/our-farm/practices" className="text-link">
                   The natural farming practice

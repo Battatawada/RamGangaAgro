@@ -5,8 +5,7 @@ import { hindiFarm, hindiMeta, More, Reach, Trail } from "../shared";
 
 export const metadata = hindiMeta("/wholesale");
 
-export default async function Wholesale({ searchParams }: { searchParams: Promise<{ crop?: string }> }) {
-  const { crop } = await searchParams;
+export default async function Wholesale() {
   const { policy, business, views } = await hindiFarm();
   const gstRequired = policy.gst === "required";
   return <>
@@ -29,8 +28,7 @@ export default async function Wholesale({ searchParams }: { searchParams: Promis
         <a className="text-link mb-4 inline-block" href="/hi/book">घर के लिए पैकेट देखें</a>
         <h2 className="type-h2">भाव पूछें</h2>
         <p className="mb-7 mt-3 text-sm">{policy.minimum === "1" ? "आप एक किलो का भाव भी पूछ सकते हैं।" : `आप ${policy.minimum} किलो या उससे ज़्यादा का भाव पूछ सकते हैं।`} {gstRequired ? "जीएसटी नंबर देना ज़रूरी है।" : "जीएसटी नंबर देना ज़रूरी नहीं है।"} यह फ़ॉर्म सिर्फ़ पूछताछ के लिए है। यहाँ न ऑर्डर दर्ज होता है, न भुगतान लिया जाता है।</p>
-        <WholesaleForm hindi minimum={Number(policy.minimum)} gstRequired={gstRequired}
-          product={crop === "wheat" ? "wheat" : "raktshali-rice"} />
+        <WholesaleForm hindi minimum={Number(policy.minimum)} gstRequired={gstRequired} />
         <More paths={["/privacy","/contact","/grow/raktshali-rice"]} />
       </section>
     </div>

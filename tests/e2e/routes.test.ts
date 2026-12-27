@@ -10,7 +10,6 @@ const publicPaths = [
   "/our-farm/practices",
   "/grow",
   "/grow/raktshali-rice",
-  "/grow/wheat",
   "/journal",
   "/contact",
   "/follow",
@@ -20,11 +19,12 @@ const publicPaths = [
   "/wholesale",
   "/hi",
   "/hi/contact",
-  "/hi/grow/wheat",
   "/hi/grow/raktshali-rice",
 ];
 
 const dormantPaths = [
+  "/grow/wheat",
+  "/hi/grow/wheat",
   "/shop",
   "/shop/raktshali-rice",
   "/cart",
@@ -95,7 +95,7 @@ describe("the homepage says what it is allowed to say", () => {
     expect(html).toMatch(/<meta name="description" content="[^"]*natural farming/i);
     expect(html).toContain('href="/our-farm/practices"');
     expect(html).toContain("red rice");
-    expect(html).toContain("Wheat");
+    expect(html).not.toContain("Wheat");
     for (const forbidden of [
       "Add to cart",
       "₹",
@@ -141,27 +141,10 @@ describe("the crop page", () => {
     }
   });
 
-  it("names wheat without a season, a variety, or a sale", async () => {
-    const html = await (await get("/grow/wheat")).text();
-
-    expect(html).not.toContain('content="noindex, follow"');
-    expect(html).toContain("Wheat");
-    expect(html).toContain("Grown at Ram Ganga Naturals.");
-    expect(html).toContain(
-      "Wheat is grown at Ram Ganga Naturals alongside Raktshali rice",
-    );
-    expect(html).not.toContain("Currently growing");
-    expect(html).not.toContain("It is not for sale.");
-    for (const forbidden of [
-      "₹",
-      "Add to cart",
-      "organic",
-      "certified",
-      "chemical-free",
-      "TBD",
-    ]) {
-      expect(html, forbidden).not.toContain(forbidden);
-    }
+  it.each(["/grow","/hi/grow","/wholesale","/hi/wholesale"])("offers only rice on %s", async path => {
+    const html = await (await get(path)).text();
+    expect(html).not.toMatch(/href="[^"]*grow\/wheat|value="wheat"|गेहूँ/);
+    expect(html).toContain("raktshali-rice");
   });
 });
 
@@ -212,7 +195,7 @@ describe("search files", () => {
     expect(sitemap).toContain("https://rgagro.me/our-farm");
     expect(sitemap).toContain("https://rgagro.me/follow");
     expect(sitemap).toContain("https://rgagro.me/grow/raktshali-rice");
-    expect(sitemap).toContain("https://rgagro.me/grow/wheat");
+    expect(sitemap).not.toContain("/grow/wheat");
     expect(sitemap).toContain("https://rgagro.me/our-farm/practices");
     expect(sitemap).not.toContain("unsubscribe");
     expect(sitemap).not.toContain("vercel.app");

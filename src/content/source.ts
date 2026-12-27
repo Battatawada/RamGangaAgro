@@ -1,4 +1,4 @@
-import { crops, getCrop, otherCrops, type Crop } from "@/content/crops";
+import { publicCrops, getCrop, otherCrops, type Crop } from "@/content/crops";
 import { getPost, journalPosts, postsForCrop, type JournalPost } from "@/content/journal";
 import { chapterById, chaptersFor, landToTable, type StoryChapter } from "@/content/story";
 
@@ -24,7 +24,7 @@ export type ContentSource = {
 };
 
 export const fileContent: ContentSource = {
-  listCrops: () => crops,
+  listCrops: () => publicCrops,
   getCrop,
   otherCrops,
   listPosts: () => journalPosts,

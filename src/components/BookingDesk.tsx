@@ -91,8 +91,6 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
   const half = packs.find(p => p.crop === crop && p.grams === 500 && ready(p));
   const open = selected && ready(selected);
   const browsing = !tracking && !row && step === 0;
-  const otherCrop = rice ? "wheat" : "raktshali-rice";
-  const alternative = packs.find(p => p.crop === otherCrop && ready(p));
   const basePrice = selected?.price_paise ?? 0;
   const unit = packPrice(crop, size, count, basePrice);
   const subtotal = count * unit;
@@ -500,9 +498,6 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
             )}
             <div className="mt-3 flex flex-wrap justify-between gap-x-4 text-sm">
               <Link href={base + "/grow/" + crop} className="text-link inline-flex min-h-11 items-center">{t("How we grow it", "हम इसे कैसे उगाते हैं")}</Link>
-              {alternative && <Link className="text-link inline-flex min-h-11 items-center" href={base + "/book?crop=" + otherCrop}>
-                {rice ? t("See wheat packs", "गेहूँ के पैकेट देखें") : t("See rice packs", "चावल के पैकेट देखें")}
-              </Link>}
             </div>
           </>
         ) : step === 1 ? (

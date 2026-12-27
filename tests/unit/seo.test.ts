@@ -78,7 +78,8 @@ describe("public page SEO", () => {
     expect(urls).toContain("https://rgagro.me/our-farm");
     expect(urls).toContain("https://rgagro.me/follow");
     expect(urls).toContain("https://rgagro.me/grow/raktshali-rice");
-    expect(urls).toContain("https://rgagro.me/grow/wheat");
+    expect(urls).not.toContain("https://rgagro.me/grow/wheat");
+    expect(urls).not.toContain("https://rgagro.me/hi/grow/wheat");
     expect(urls).toContain("https://rgagro.me/our-farm/practices");
     expect(urls.some((url) => url.includes("unsubscribe"))).toBe(false);
     expect(urls.some((url) => url.includes("sign-in"))).toBe(false);

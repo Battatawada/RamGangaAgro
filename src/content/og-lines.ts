@@ -10,7 +10,6 @@ export const OG_ALLOWED_PATHS = new Set<string>([
   "/",
   ...publicPageSeo.map((page) => page.path),
   "/grow/raktshali-rice",
-  "/grow/wheat",
 ]);
 
 const byPath = new Map(publicPageSeo.map((page) => [page.path, page]));
@@ -25,7 +24,7 @@ export function normalizeOgPath(raw: string | null): string | null {
 }
 
 export function isAllowedOgPath(path: string): boolean {
-  return OG_ALLOWED_PATHS.has(path) || /^\/grow\/[a-z0-9-]+$/.test(path);
+  return OG_ALLOWED_PATHS.has(path) || (/^\/grow\/[a-z0-9-]+$/.test(path) && !!fileContent.getCrop(path.slice(6)));
 }
 
 export function ogLinesForPath(path: string): { title: string; description: string } {

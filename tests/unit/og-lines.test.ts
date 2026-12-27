@@ -26,8 +26,9 @@ describe("og path validation", () => {
     expect(lines.title).toContain("Ram Ganga Naturals");
   });
 
-  it("allows crop slugs under /grow", () => {
-    expect(isAllowedOgPath("/grow/wheat")).toBe(true);
-    expect(isAllowedOgPath("/grow/not-a-real-crop")).toBe(true);
+  it("only allows published crop slugs under /grow", () => {
+    expect(isAllowedOgPath("/grow/raktshali-rice")).toBe(true);
+    expect(isAllowedOgPath("/grow/wheat")).toBe(false);
+    expect(isAllowedOgPath("/grow/not-a-real-crop")).toBe(false);
   });
 });

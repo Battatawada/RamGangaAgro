@@ -49,11 +49,12 @@ describe("independent form allowances", () => {
     const context = { ip: "198.51.100.28" };
     const enquiry = {
       name: "Reader", email: "reader@example.com", phone: "0000000000",
-      company: "Example", destination: "Baran", product: "wheat",
+      company: "Example", destination: "Baran", product: "raktshali-rice",
       gstin: "08ABCDE1234F1Z1", website: "",
     };
     expect((await submitWholesale({ ...enquiry, quantityKg: "24" }, context)).ok).toBe(false);
     expect((await submitWholesale({ ...enquiry, quantityKg: "25" }, context)).ok).toBe(true);
+    expect((await submitWholesale({ ...enquiry, quantityKg: "25", product: "wheat" }, { ip: "198.51.100.29" })).ok).toBe(false);
     expect(store.contactMessages).toHaveLength(1);
     expect(store.contactMessages[0].message).toContain("[Wholesale enquiry]");
   });

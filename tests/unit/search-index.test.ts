@@ -24,7 +24,7 @@ describe("per-page search indexing", () => {
     expect(isPageSearchIndexable("/our-farm")).toBe(true);
     expect(isPageSearchIndexable("/follow")).toBe(true);
     expect(isPageSearchIndexable("/grow/raktshali-rice")).toBe(true);
-    expect(isPageSearchIndexable("/grow/wheat")).toBe(true);
+    expect(isPageSearchIndexable("/grow/wheat")).toBe(false);
     expect(metadataFor("/").robots).toBeUndefined();
     expect(metadataFor("/our-farm").robots).toBeUndefined();
     expect(metadataFor("/follow").robots).toBeUndefined();
@@ -39,7 +39,8 @@ describe("per-page search indexing", () => {
     expect(urls).toContain("https://rgagro.me/follow");
     expect(urls).toContain("https://rgagro.me/our-farm/practices");
     expect(urls).toContain("https://rgagro.me/grow/raktshali-rice");
-    expect(urls).toContain("https://rgagro.me/grow/wheat");
+    expect(urls).not.toContain("https://rgagro.me/grow/wheat");
+    expect(urls).not.toContain("https://rgagro.me/hi/grow/wheat");
     expect(urls).not.toContain("https://rgagro.me/journal");
     expect(urls).toContain("https://rgagro.me/wholesale");
     expect(urls.every((url) => entryHasLastmod(url, entries))).toBe(true);

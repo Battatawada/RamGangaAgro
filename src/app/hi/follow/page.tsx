@@ -12,7 +12,7 @@ export default async function Follow() {
     <div className="container-page section">
       <h1 className="type-h1">{joined ? "आपका ईमेल पता दर्ज हो गया है।" : "अगली फ़सल की ख़बर"}</h1>
       <div className="max-w-xl">
-        <p className="my-6">नई फ़सल का रक्तशाली चावल या गेहूँ उपलब्ध होने पर हम आपको सिर्फ़ एक ईमेल भेजेंगे। हम हर हफ़्ते ख़बरें या प्रचार के ईमेल नहीं भेजते।</p>
+        <p className="my-6">नई फ़सल का रक्तशाली चावल उपलब्ध होने पर हम आपको सिर्फ़ एक ईमेल भेजेंगे। हम हर हफ़्ते ख़बरें या प्रचार के ईमेल नहीं भेजते।</p>
         {joined ? <Link className="text-link" href="/hi/unsubscribe">ईमेल बंद करें</Link> : <NewsletterForm hindi source="waitlist:follow" />}
         <More paths={["/journal","/grow","/contact"]} />
       </div>

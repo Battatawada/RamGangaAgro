@@ -10,9 +10,8 @@ import { metadataFor } from "@/content/seo";
 
 export const metadata: Metadata = metadataFor("/wholesale");
 
-export default async function WholesalePage({ searchParams }: { searchParams: Promise<{ crop?: string }> }) {
+export default async function WholesalePage() {
   const { policy, business, photos } = await publicFarm();
-  const { crop } = await searchParams;
   const views = ["rice", "farm", "grain", "path"].flatMap(slot => photos.filter(p => p.slot === slot));
   return (
     <>
@@ -35,8 +34,7 @@ export default async function WholesalePage({ searchParams }: { searchParams: Pr
         <section id="quote" className="quote-sheet scroll-mt-28">
           <h2 className="type-h2">Request a quote</h2>
           <p className="mb-7 mt-3 text-sm">Enquiries from {policy.minimum} kg. {policy.gst === "required" ? "GSTIN required." : "GSTIN optional."} This is an enquiry only. No order or payment is taken.</p>
-          <WholesaleForm minimum={Number(policy.minimum)} gstRequired={policy.gst === "required"}
-            product={crop === "wheat" ? "wheat" : "raktshali-rice"} />
+          <WholesaleForm minimum={Number(policy.minimum)} gstRequired={policy.gst === "required"} />
           <div className="mt-6 flex flex-wrap gap-5 text-sm">
             <Link href="/book" className="text-link">Household packs</Link>
             <Link href="/privacy" className="text-link">Privacy policy</Link>

@@ -86,7 +86,7 @@ export const crops: Crop[] = [
     essayTitle: "A handful from Mamoni",
     facts: null,
     onThisFarm: [
-      "Raktshali (also spelled Rakthashali or Raktashali) is grown at Ram Ganga Naturals alongside wheat. The farm practices natural farming.",
+      "Raktshali (also spelled Rakthashali or Raktashali) is grown at Ram Ganga Naturals in Mamoni. The farm practices natural farming.",
     ],
     inTheField: null,
     harvest: null,
@@ -149,12 +149,15 @@ export const crops: Crop[] = [
   },
 ];
 
+// Keep the wheat record for staff and past orders while only rice is on display.
+export const publicCrops = crops.filter(crop => crop.slug === "raktshali-rice");
+
 export function getCrop(slug: string): Crop | undefined {
-  return crops.find((crop) => crop.slug === slug);
+  return publicCrops.find((crop) => crop.slug === slug);
 }
 
 export function otherCrops(slug: string): Crop[] {
-  return crops.filter((crop) => crop.slug !== slug);
+  return publicCrops.filter((crop) => crop.slug !== slug);
 }
 
 export const cropPanelClass: Record<CropTone, string> = {

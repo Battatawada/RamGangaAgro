@@ -85,7 +85,7 @@ export function NewsletterForm({
           className="text-sm text-ink-muted"
           htmlFor={`newsletter-consent-${source}`}
         >
-          {hindi ? "नई फ़सल का रक्तशाली चावल या गेहूँ उपलब्ध होने पर मुझे एक बार ईमेल भेजें। ईमेल कभी भी बंद किए जा सकते हैं।" : "Email me once when the next harvest of Raktshali rice or wheat is available. I can unsubscribe any time."}
+          {hindi ? "नई फ़सल का रक्तशाली चावल उपलब्ध होने पर मुझे एक बार ईमेल भेजें। ईमेल कभी भी बंद किए जा सकते हैं।" : "Email me once when the next harvest of Raktshali rice is available. I can unsubscribe any time."}
         </label>
       </div>
       {consentError ? (

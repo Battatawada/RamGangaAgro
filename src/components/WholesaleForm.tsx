@@ -8,7 +8,7 @@ import { trackEvent } from "@/components/Analytics";
 import { wholesaleAction } from "@/server/actions";
 import type { ActionResult } from "@/server/actions/result";
 
-export function WholesaleForm({ hindi = false, minimum, gstRequired, product = "" }: { hindi?: boolean; product?: string; minimum: number; gstRequired: boolean }) {
+export function WholesaleForm({ hindi = false, minimum, gstRequired }: { hindi?: boolean; minimum: number; gstRequired: boolean }) {
   const nameRef = useRef<HTMLInputElement>(null);
   const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(
     wholesaleAction,
@@ -34,7 +34,7 @@ export function WholesaleForm({ hindi = false, minimum, gstRequired, product = "
   if (hindi) {
     const hints: Record<string, string> = {
       name: "अपना नाम लिखें।", phone: "सही फ़ोन नंबर दें।", email: "सही ईमेल पता दें।",
-      company: "अपनी दुकान या फ़र्म का नाम लिखें।", product: "चावल या गेहूँ चुनें।", gstin: "अपना जीएसटी नंबर जाँचकर दोबारा लिखें।",
+      company: "अपनी दुकान या फ़र्म का नाम लिखें।", product: "रक्तशाली चावल चुनें।", gstin: "अपना जीएसटी नंबर जाँचकर दोबारा लिखें।",
       quantityKg: "मात्रा पूरे किलो में लिखें। न्यूनतम मात्रा " + minimum + " किलो है।",
       destination: "शहर, राज्य और पिन कोड दें।", requirements: "अपनी बात 800 अक्षरों में लिखें।",
     };
@@ -69,13 +69,8 @@ export function WholesaleForm({ hindi = false, minimum, gstRequired, product = "
 
       <h3 className="type-h3 mt-3">{hindi ? "आपको क्या चाहिए?" : "Grain and delivery"}</h3>
       <FieldBlock label={hindi ? "अनाज" : "Product"} error={errors.product} id="wholesale-product">
-        <select id="wholesale-product" name="product" required className="field-input" defaultValue={product}>
-          <option value="" disabled>
-            {hindi ? "चावल या गेहूँ चुनें" : "Choose"}
-          </option>
-          <option value="raktshali-rice">{hindi ? "रक्तशाली चावल" : "Raktshali rice"}</option>
-          <option value="wheat">{hindi ? "गेहूँ (सिर्फ़ उपलब्धता की जानकारी)" : "Wheat (availability enquiry only)"}</option>
-        </select>
+        <input type="hidden" name="product" value="raktshali-rice" />
+        <input id="wholesale-product" className="field-input" readOnly value={hindi ? "रक्तशाली चावल" : "Raktshali rice"} />
       </FieldBlock>
 
       <FieldBlock label={hindi ? "मात्रा (किलो में)" : "Quantity (kg)"} error={errors.quantityKg} id="wholesale-qty">

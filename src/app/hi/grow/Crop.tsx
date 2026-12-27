@@ -50,7 +50,7 @@ export async function Crop({ wheat = false }: { wheat?: boolean }) {
           <p className="mt-4">{wheat ? "अभी गेहूँ मिल सकता है या नहीं, यह जानने के लिए हमसे पूछें। नई फ़सल की ख़बर हम ईमेल से भी भेजते हैं।" : "500 ग्राम या 1 किलो का पैकेट चुनें। हम डाक खर्च जाँचकर आपको कुल रकम बताएँगे। आपकी सहमति के बाद ही बुकिंग पक्की होगी।"}</p>
           <Link className="text-link my-5 inline-block" href={wheat ? "/hi/follow" : "/hi/book?crop=raktshali-rice"}>{wheat ? "ईमेल से ख़बर पाएँ" : "चावल का पैकेट चुनें"}</Link>
           <h3 className="type-h3 mt-6">और जानें</h3>
-          <More paths={[wheat ? "/grow/raktshali-rice" : "/grow/wheat","/grow","/our-farm"]} />
+          <More paths={["/grow","/our-farm"]} />
         </aside>
       </div>
     </div>

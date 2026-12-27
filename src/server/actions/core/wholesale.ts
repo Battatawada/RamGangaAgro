@@ -68,7 +68,7 @@ export async function submitWholesale(
         to,
         subject:
           "Wholesale enquiry · " +
-          (data.product === "wheat" ? "Wheat" : "Raktshali rice") +
+          "Raktshali rice" +
           " · " +
           data.quantityKg +
           " kg",

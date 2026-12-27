@@ -81,9 +81,7 @@ export const wholesaleRules = (minimum: number, gstRequired: boolean) => z
       .min(10, "Enter a phone number.")
       .max(20, "That phone number is too long."),
     company: z.string().trim().min(1, "Enter a company name.").max(120),
-    product: z.enum(["raktshali-rice", "wheat"], {
-      error: "Choose a product.",
-    }),
+    product: z.literal("raktshali-rice", {error: "Only Raktshali rice is currently available."}),
     quantityKg: z.coerce
       .number()
       .int("Enter whole kilograms.")

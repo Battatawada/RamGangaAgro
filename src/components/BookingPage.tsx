@@ -33,7 +33,7 @@ export async function BookingPage({
   const field = photos.find(p => p.slot === "rows") ?? photos.find(p => p.slot === "farm");
   return (
     <div className="container-page booking-page pb-12">
-      {nonce && !tracking && crop !== "wheat" && rice && offers.length > 0 && (
+      {nonce && !tracking && rice && offers.length > 0 && (
         <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
           "@context": "https://schema.org", "@type": "Product",
           name: hi ? "रक्तशाली चावल" : "Raktshali red rice",
@@ -62,11 +62,11 @@ export async function BookingPage({
         initialSize={size === "500" ? 500 : 1000}
         hi={hi}
         tracking={tracking}
-        initial={crop === "wheat" ? "wheat" : "raktshali-rice"}
+        initial="raktshali-rice"
         photos={photos.filter((p) =>
           ["rice", "grain", "rows", "farm", "wheat", "path"].includes(p.slot),
         )}
-        packs={packs.map((p) => ({
+        packs={packs.filter(p => p.crop === "raktshali-rice").map((p) => ({
           ...p,
           stock: gates.find((g) => g.crop === p.crop)?.accepting ? Math.min(20, p.stock) : 0,
         }))}

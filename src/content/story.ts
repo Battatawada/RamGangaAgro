@@ -64,7 +64,7 @@ export const storyChapters: StoryChapter[] = [
     eyebrow: "The approach",
     title: "Natural farming.",
     paragraphs: [
-      "Our cows are part of how we grow rice and wheat. Following Subhash Palekar’s methods, we use by-products from our cows to make preparations for the fields.",
+      "Our cows are part of how we grow rice. Following Subhash Palekar’s methods, we use by-products from our cows to make preparations for the fields.",
     ],
     status: "draft",
     mediaId: "seeds",
@@ -89,13 +89,13 @@ export const storyChapters: StoryChapter[] = [
     id: "farm-story",
     page: "story",
     kind: "opening",
-    title: "Before the flour, a field",
+    title: "Where our food comes from",
     paragraphs: [
-      "We can pass a recipe down for generations and still have no idea who grew the wheat. In our kitchen, that was the one part of the story we couldn’t tell.",
+      "We can pass a recipe down for generations and still have no idea who grew the rice. In our kitchen, that was the one part of the story we couldn’t tell.",
       "What troubled us most at the market was milawat, the adulteration of food. We took such care over every meal, yet we knew so little about the grain we brought home.",
       "In 2021, we decided to grow it ourselves. We began farming in Mamoni, a village in Rajasthan’s Baran district.",
       "We started with vermicompost. As we looked for ways to grow a better crop, we turned to Subhash Palekar’s approach to natural farming. Today we make our own preparations for the fields using what our Gir cows give us.",
-      "These days, when we sit down to rice and roti, we can trace the meal all the way back to our own fields in Mamoni."
+      "These days, when we sit down to a plate of rice, we can trace the meal all the way back to our own fields in Mamoni."
     ],
     status: "draft",
     href: "/grow",
@@ -153,7 +153,7 @@ export const storyChapters: StoryChapter[] = [
     kind: "crop-chapter",
     title: "Ask about a crop",
     paragraphs: [
-      "If you would like to know how we prepare a field, sow a crop or tend it through the season, send us your question. Please mention rice or wheat so we can answer for the right crop.",
+      "If you would like to know how we prepare a field, sow a crop or tend it through the season, send us your question.",
     ],
     status: "draft",
     href: "/contact",
@@ -191,7 +191,7 @@ export const storyChapters: StoryChapter[] = [
     eyebrow: "Ram Ganga Naturals",
     title: "Our farm in Mamoni",
     paragraphs: [
-      "We began with a question about the grain we brought home from the market. Today we can show you where our rice and wheat grow, right down to the rows where the first shoots appear.",
+      "We began with a question about the grain we brought home from the market. Today we can show you where our rice grows, right down to the rows where the first shoots appear.",
     ],
     status: "draft",
   },
@@ -201,7 +201,7 @@ export const storyChapters: StoryChapter[] = [
     kind: "opening",
     title: "Our story",
     paragraphs: [
-      "How a question about the wheat in a family recipe led us to the fields of Mamoni.",
+      "How a question at our kitchen table led us to the fields of Mamoni.",
     ],
     status: "draft",
     href: "/our-farm/story",
@@ -240,7 +240,7 @@ export const storyChapters: StoryChapter[] = [
     kind: "growing-now",
     title: "What we grow",
     paragraphs: [
-      "Explore Raktshali rice and wheat, and check harvest availability.",
+      "Explore Raktshali rice and check harvest availability.",
     ],
     status: "draft",
     href: "/grow",
@@ -266,7 +266,7 @@ export const storyChapters: StoryChapter[] = [
     kind: "growing-now",
     title: "What we grow.",
     paragraphs: [
-      "Our fields in Mamoni, Rajasthan, grow Raktshali rice and wheat. Select a crop to learn about the grain and enquire about availability.",
+      "Our fields in Mamoni, Rajasthan, grow Raktshali rice. See the grain up close and check pack sizes.",
     ],
     status: "draft",
   },
@@ -300,7 +300,7 @@ export const landToTable: { n: string; title: string; text: string; href: string
   {
     n: "03",
     title: "The crop",
-    text: "Explore Raktshali rice and wheat.",
+    text: "Explore Raktshali rice.",
     href: "/grow",
   },
   {
@@ -312,7 +312,7 @@ export const landToTable: { n: string; title: string; text: string; href: string
   {
     n: "05",
     title: "Enquiries",
-    text: "Write to the farm about either grain.",
+    text: "Write to the farm about Raktshali rice.",
     href: "/contact",
   },
 ];

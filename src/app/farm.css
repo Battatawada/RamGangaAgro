@@ -72,7 +72,7 @@ body { font-size:1rem; line-height:1.62; }
 .field-spread.container-page { z-index:1; padding-block:80px 116px; pointer-events:none; }
 .field-intro h1 {
   font:470 clamp(4rem,7.5vw,7.65rem)/.99 var(--font-display);
-  letter-spacing:-.052em; font-variation-settings:"opsz" 80,"SOFT" 30;
+  letter-spacing:-.038em; word-spacing:.035em; font-variation-settings:"opsz" 80,"SOFT" 30;
 }
 .field-copy { font-size:clamp(1rem,1.38vw,1.2rem); line-height:1.55; margin:22px 0 30px; max-width:44ch; text-wrap:pretty; }
 .field-actions { display:flex; gap:30px; align-items:center; }
@@ -112,7 +112,7 @@ body { font-size:1rem; line-height:1.62; }
 }
 
 /* Harvest, product and reading spreads */
-main:not(:has(.admin-shell)) :is(.type-h1,.type-h2,.type-h3,.type-deck) { text-wrap:pretty; }
+main :is(.type-h1,.type-h2,.type-h3,.type-deck) { text-wrap:pretty; }
 main :is(.home-grains,.farm-herd,.home-notes,.crop-feature,.trade-layout,.account-layout,.journal-row,.harvest-entry) :is(h1,h2,h3),
 main > .container-page.section > h1 {
   color:var(--color-green); font-weight:470;
@@ -187,4 +187,21 @@ ul:has(> li > .harvest-entry) { gap:clamp(24px,3vw,42px); }
   #app-shell > footer .container-page > div { grid-template-columns:1fr 1fr; gap:24px; }
   #app-shell > footer .container-page > div > div:first-child { grid-column:1/-1; }
   #app-shell > footer nav:first-of-type a { font-size:1.1rem; }
+}
+
+/* A single harvest spans the catalogue. */
+ul:has(> li:only-child > .harvest-entry) { grid-template-columns:minmax(0,1fr); }
+@media(min-width:768px) {
+  li:only-child > .harvest-entry {
+    position:relative; display:flex; flex-direction:column; justify-content:center;
+    padding:24px 0 24px 54%; min-height:clamp(310px,32vw,440px);
+  }
+  li:only-child > .harvest-entry > a > div:first-child {
+    position:absolute; left:0; inset-block:0; width:48%; aspect-ratio:auto;
+  }
+  li:only-child > .harvest-entry > a:focus-visible > div:first-child {
+    outline:2px solid var(--color-raktshali); outline-offset:3px;
+  }
+  li:only-child > .harvest-entry > a > div:nth-child(2) { margin-top:0; }
+  li:only-child > .harvest-entry > .rice-packs { margin-top:24px; }
 }
