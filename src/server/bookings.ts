@@ -17,7 +17,7 @@ export async function retailPacks() {
     a.stock_grams / p.grams as stock from retail_packs p join booking_availability a using(crop)
     order by p.crop,p.grams`);
 }
-export const publicColumns = sql`reference,crop,grams,packs,status,price_paise,freight_paise,
+export const publicColumns = sql`reference,payu_invoice,crop,grams,packs,status,price_paise,freight_paise,
   case when status in ('dispatched','delivered') then tracking else '' end as tracking`;
 
 export async function createBooking(

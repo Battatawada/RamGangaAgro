@@ -77,7 +77,7 @@ export async function deliverBookingMail(target: MailTarget) {
     const db = getDb();
     const [row] = await db.execute<Row>(sql`update harvest_bookings set mail_until=now()+interval '1 minute'
       where ${where} and mail_pending and (mail_until is null or mail_until < now())
-      returning reference,crop,grams,packs,coalesce(mail_queue->0->>'status',status) as status,price_paise,
+      returning reference,payu_invoice,crop,grams,packs,coalesce(mail_queue->0->>'status',status) as status,price_paise,
         case when mail_queue='[]'::jsonb then freight_paise else (mail_queue->0->>'freight')::int end as freight_paise,
         coalesce(mail_queue->0->>'tracking',tracking) as tracking,email,language,
         name='RGN Test Booking' as test_name,mail_sent`);

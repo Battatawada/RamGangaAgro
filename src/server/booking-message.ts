@@ -58,6 +58,7 @@ export function bookingMessage(r: Receipt & { language: string }, team: boolean,
       : (hi ? "डिलीवरी " : "Delivery ") + rupees(r.freight_paise));
     if (total !== null) details.push((hi ? "कुल रकम " : "Total ") + rupees(total));
   }
+  if (r.payu_invoice) details.push((hi ? "PayU से भुगतान मिल गया · " : "Paid via PayU · ") + r.payu_invoice);
   let postalArticle: string | undefined;
   if (!team && r.tracking && ["dispatched", "delivered"].includes(r.status)) {
     postalArticle = articleNumber(r.tracking);

@@ -1,3 +1,4 @@
+import { liveMerchant } from "@/server/payments/payu-live";
 import { hasPayuTest } from "@/server/payments/payu-test";
 import { headers } from "next/headers";
 import { requestNonce } from "@/server/request-nonce";
@@ -55,6 +56,7 @@ export async function BookingPage({
         {hi ? "नई बुकिंग" : "New booking"}
       </Link>}
       <BookingDesk
+        live={Boolean(liveMerchant())}
         payu={hasPayuTest()}
         account={flags.ACCOUNTS_ENABLED}
         profile={identity?.email ? { name: identity.name, email: identity.email } : undefined}

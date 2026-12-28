@@ -58,6 +58,7 @@ export function CustomerAccount({ data: { customer, bookings, testOrders }, hi =
               </div>
               <h3 className="my-2 font-display text-xl">{grains[row.crop][lang]} · {row.packs} × {weight(row.grams, hi)}</h3>
               <p>{t("Delivery PIN", "पिन कोड")} {row.pin}</p>
+              {row.payu_invoice && <p>{t("Paid via PayU", "PayU से भुगतान हो गया")} · {row.payu_invoice}</p>}
               {total !== null ? <p>{t("Total with delivery", "डिलीवरी सहित कुल रकम")} · {rupees(total)}</p>
                 : row.price_paise !== null && <p>{t("Before delivery", "डिलीवरी से पहले की रकम")} · {rupees(row.price_paise * row.packs)}</p>}
               {row.tracking && <Shipment tracking={row.tracking} hi={hi} />}

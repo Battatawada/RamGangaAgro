@@ -8,6 +8,7 @@ import { sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import { hasUat } from "@/server/payments/phonepe";
 import { hasPayuTest } from "@/server/payments/payu-test";
+import { liveMerchant } from "@/server/payments/payu-live";
 import { wholesaleRecipients } from "@/server/actions/core/wholesale";
 import { retailPacks } from "@/server/bookings";
 import type { PaymentTest } from "@/server/payments/test-orders";
@@ -62,7 +63,7 @@ export default async function Payments({ reference }: { reference?: string }) {
     <div className="container-page section payment-admin">
       <header className="flex flex-wrap items-center gap-4">
         <h1 className="type-h2">Payment tests</h1>
-        <span className="test-mode">Live payments off</span>
+        <span className="test-mode">{liveMerchant() ? "Sandbox only here · Live orders in Bookings" : "Live payments off"}</span>
       </header>
       <p className="mt-3 max-w-[65ch]">
         Try both pack sizes and compare delivery costs. Test bookings never reserve stock or go to

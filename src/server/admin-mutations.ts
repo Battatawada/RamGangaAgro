@@ -143,10 +143,12 @@ export async function mutate(tx: Tx, form: FormData, action: string,
     const parsed = bookingUpdate.safeParse(Object.fromEntries(form));
     if (!parsed.success) throw new InputError("Check the price, freight, status and notes.");
     const v = parsed.data;
-    const [before] = await tx.execute<Pick<Receipt,"status"|"crop"|"grams"|"packs"|"freight_paise">>(sql`
-      select status,crop,grams,packs,freight_paise from harvest_bookings
+    const [before] = await tx.execute<Pick<Receipt,"status"|"crop"|"grams"|"packs"|"freight_paise"|"payu_invoice">>(sql`
+      select status,crop,grams,packs,payu_invoice,freight_paise from harvest_bookings
       where id=${uuid} and revision=${revision} for update`);
     if (!before) throw new InputError("This booking changed. Reload before saving.");
+    if (before.payu_invoice && v.status === "cancelled")
+      throw new InputError("Paid order. Review and resolve the refund in PayU before reconciling inventory.");
     const problem = updateProblem(before.status,v);
     if (problem) throw new InputError(problem);
     const confirming = before.status === "requested" && v.status === "confirmed";
@@ -172,7 +174,7 @@ export async function mutate(tx: Tx, form: FormData, action: string,
   if (action === "delete-booking") {
     if (form.get("confirm") !== "on") throw new InputError("Confirm permanent removal.");
     requireChange(await tx.execute(sql`delete from harvest_bookings where id=${uuid}
-      and status in ('cancelled','delivered') and revision=${revision} returning id`));
+      and payu_invoice is null and status in ('cancelled','delivered') and revision=${revision} returning id`));
     return uuid;
   }
   if (action === "delete-post") {

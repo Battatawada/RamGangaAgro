@@ -22,6 +22,7 @@ export const nextStages: Record<Stage, Stage[]> = {
 };
 export type Receipt = {
   reference: string;
+  payu_invoice?: string | null;
   crop: Grain;
   grams: number;
   packs: number;

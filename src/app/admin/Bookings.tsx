@@ -60,6 +60,7 @@ function BookingRow({ row: r }: { row: Booking }) {
         <strong>{stages[r.status][0]}</strong>
       </div>
       <p className="mt-2 text-sm">
+        {r.payu_invoice && <strong className="block">Paid via PayU · {r.payu_invoice}</strong>}
         {r.reference} · {r.created} IST · {r.address} · PIN {r.pin}
       </p>
       <div className="my-4 flex flex-wrap gap-x-5 gap-y-2 break-all">
@@ -93,7 +94,7 @@ function BookingRow({ row: r }: { row: Booking }) {
       {total === null && r.price_paise !== null && r.status === "requested" && (
         <p className="font-semibold">Grain {rupees(r.price_paise * r.packs)} · Check India Post charges</p>
       )}
-      {total !== null && r.crop === "raktshali-rice" && r.status !== "cancelled" && (
+      {!r.payu_invoice && total !== null && r.crop === "raktshali-rice" && r.status !== "cancelled" && (
         <Link className="text-link inline-flex min-h-11 items-center" href={"/admin/payments?ref=" + r.reference}>
           Preview this order in PayU sandbox
         </Link>
@@ -112,7 +113,7 @@ function BookingRow({ row: r }: { row: Booking }) {
             <label>
               Stage
               <select className="field-input" name="status" defaultValue={r.status}>
-                {[r.status, ...nextStages[r.status]].map((s) => (
+                {[r.status, ...nextStages[r.status]].filter(s => !r.payu_invoice || s !== "cancelled").map((s) => (
                   <option key={s} value={s}>
                     {stages[s][0]}
                   </option>
@@ -149,7 +150,7 @@ function BookingRow({ row: r }: { row: Booking }) {
             </label>
           </div>
         </Editor>
-        {!nextStages[r.status].length && (
+        {!r.payu_invoice && !nextStages[r.status].length && (
           <div className="mt-6">
             <Editor
               operation="delete-booking"
@@ -173,7 +174,7 @@ export default async function Bookings({
   const page = Math.max(1, Math.min(100000, parseInt(query.page || "1", 10) || 1));
   const stage = query.stage && Object.hasOwn(stages, query.stage) ? query.stage : "";
   const ref = typeof query.ref === "string" ? query.ref.trim().toUpperCase().slice(0, 16) : "";
-  const [options, rows, counts, packs, tests] = await Promise.all([
+  const [options, rows, counts, packs, tests, pending] = await Promise.all([
     availability(),
     getDb()
       .execute<Booking>(sql`select *,to_char(created_at at time zone 'Asia/Kolkata','DD Mon YYYY HH24:MI') as created
@@ -186,6 +187,9 @@ export default async function Bookings({
     getDb().execute<Pick<PaymentTest, "id" | "price" | "freight" | "packs" | "grams" | "state">>(sql`
       select id, price, freight, packs, grams, state from payment_tests
       where mode='payu' and delivery is not null order by created_at desc limit 5`),
+    getDb().execute<{id:string; grams:number; total:number; overdue:boolean}>(sql`
+      select id,grams*packs as grams,price*packs+freight as total,created_at<now()-interval '20 minutes' as overdue
+      from payu_checkouts where state in ('starting','pending') order by created_at limit 40`),
   ]);
   const url = (n: number) =>
     "/admin/bookings?" + new URLSearchParams({ stage, ref, page: String(n) });
@@ -193,6 +197,12 @@ export default async function Bookings({
     <div className="container-page section">
       <h1 className="type-h1">Harvest bookings</h1>
       <Link href="/admin/payments" className="text-link mt-3 inline-block">Test a payment with a sample booking →</Link>
+      {!!pending.length && <section className="my-5">
+        <h2 className="type-h3">Awaiting PayU verification · Stock held</h2>
+        {pending.map(p => <p key={p.id} className="my-2 break-all">
+          {p.id} · {weight(p.grams)} · {rupees(p.total)} {p.overdue && <strong> · Check invoice in PayU</strong>}
+        </p>)}
+      </section>}
       {!!tests.length && <section className="mt-5 rounded-lg bg-green-soft p-4">
         <h2 className="font-semibold">Latest PayU test orders · No dispatch or stock changes</h2>
         {tests.map(order => <Link key={order.id} className="text-link block py-2" href={"/admin/payments#" + testRef(order.id)}>
@@ -202,7 +212,7 @@ export default async function Bookings({
       <p className="my-5 max-w-3xl">
         Both sizes share one stock balance. Set a price and choose either India Post estimates
         or a flat delivery charge. Leaving both delivery options empty closes that size.
-        Confirming a booking deducts its weight. Cancelling
+        PayU reserves stock at checkout. Unpaid requests deduct stock on confirmation. Cancelling
         before dispatch restores it. New requests and stage changes email the customer
         and farm team automatically. Editing notes alone sends nothing.
         Confirm only after agreement. No payment is collected here.

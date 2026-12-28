@@ -47,7 +47,7 @@ export default async function TermsPage() {
             </p>
 
             <h2 className="type-h2 mt-10">Household bookings</h2>
-            <p className="mt-4 text-ink-muted">Review the grain subtotal before submitting. Where postage is estimated, we check the packed parcel and destination, then ask you to agree to the final amount including delivery and any applicable taxes. Your reference acknowledges the request. We reserve grain only after you and the farm confirm the total and availability. To request a change or cancellation, contact us with your reference before dispatch. No online payment is taken.</p>
+            <p className="mt-4 text-ink-muted">Check the pack size, quantity, address and delivery charge before placing your order. Where PayU is available, we hold the rice during checkout and confirm your order by email after verifying payment. For an unpaid request, we confirm the final postage and reserve stock once you agree. To change or cancel an order, email orders@rgagro.me with your reference before dispatch.</p>
             <h2 className="type-h2 mt-10">Enquiries and availability</h2>
             <p className="mt-4 text-ink-muted">
               Use the{" "}
@@ -56,7 +56,7 @@ export default async function TermsPage() {
               </Link>{" "}
               to request a quote. The farm confirms availability, quantities,
               prices and delivery arrangements in writing. An automatic reply
-              acknowledges receipt only. This website does not accept payments.
+              acknowledges receipt only. No payment is required for an enquiry.
             </p>
 
             <h2 className="type-h2 mt-10">Harvest waitlist</h2>

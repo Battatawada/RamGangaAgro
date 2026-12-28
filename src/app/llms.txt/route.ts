@@ -70,7 +70,7 @@ export async function GET() {
     `${site.name} is a working farm at ${farmLocation}. The canonical site is ${site.url}.`,
     "",
     "The farm grows Raktshali (Rakthashali) rice and practices natural farming.",
-    "Check https://rgagro.me/book for household bookings. The farm confirms stock and delivery before accepting requests. No online payment is taken.",
+    "Check https://rgagro.me/book for household bookings. The checkout shows available payment options and delivery charges.",
     "Farm size, founding year, and certification claims are not published unless a page states them.",
     ...contactFacts(business),
     "",

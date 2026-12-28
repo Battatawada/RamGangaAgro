@@ -1,6 +1,6 @@
 // Shared by first page loads, client navigation and error reporting.
 const privateSections = [
-  "admin", "account", "payment-test", "cart", "checkout", "operator-setup",
+  "admin", "account", "payment-test", "order", "cart", "checkout", "operator-setup",
   "sign-in", "sign-up", "unsubscribe",
 ];
 
