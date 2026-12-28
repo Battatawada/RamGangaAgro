@@ -69,3 +69,59 @@ jobs:
 
       - name: Route tests
         run: npm run test:e2e
+
+  oracle:
+    needs: check
+    if: github.repository_id == '1455772882' && github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build and test Linux release without production secrets
+        run: bash scripts/oracle/package.sh
+        env:
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_live_Y2xlcmsucmdhZ3JvLm1lJA
+          NEXT_PUBLIC_CLERK_SIGN_UP_URL: /sign-up
+          NEXT_PUBLIC_CLERK_SIGN_IN_URL: /sign-in
+          NEXT_PUBLIC_SENTRY_DSN: https://eba66ef98982c1303dfa6c315e79b675@o4512503241506816.ingest.de.sentry.io/4512503335616592
+          NEXT_PUBLIC_SIMPLE_ANALYTICS: '1'
+          APP_ENV: production
+          ADMIN_UI_ENABLED: 'true'
+          ACCOUNTS_ENABLED: 'true'
+          ALLOW_PRODUCTION_ADMIN_UI: 'true'
+          ALLOW_PRODUCTION_ACCOUNTS: 'true'
+          SITE_CONTENT_ENABLED: 'true'
+          SITE_URL: https://rgagro.me
+          RATE_LIMIT_PROVIDER: postgres
+          RATE_LIMIT_IP_SOURCE: trusted-proxy
+          STOREFRONT_ENABLED: 'false'
+          PAYMENTS_ENABLED: 'false'
+          CHECKOUT_ENABLED: 'false'
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Create a one-run upload key
+        id: offer
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          ssh-keygen -q -t ed25519 -N '' -f deploy
+          pub=$(cut -d' ' -f2 deploy.pub | tr '+/' '-_')
+          digest=$(sha256sum release.tgz | cut -d' ' -f1)
+          echo "name=oracle-$GITHUB_RUN_ATTEMPT-$pub-$digest" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$GITHUB_SHA" > revision.txt
+      # Only a public key and digest are advertised. The release and key stay on the runner.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.offer.outputs.name }}
+          path: ${{ runner.temp }}/revision.txt
+          retention-days: 1
+          if-no-files-found: error
+      - name: Upload to Oracle and verify the running revision
+        run: bash scripts/oracle/publish.sh
