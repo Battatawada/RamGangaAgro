@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { receipt, reconcile, receiptPath } from "@/server/payments/paid-orders";
 import { rupees, weight } from "@/content/bookings";
 import { CheckoutSteps } from "@/components/CheckoutSteps";
+import { RefreshStatus } from "./RefreshStatus";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title:"PayU · Ram Ganga Naturals",robots:{index:false,follow:false},referrer:"no-referrer" as const };
@@ -26,6 +27,7 @@ export default async function OrderPage({params}:{params:Promise<{id:string}>}) 
   const base = hi?"/hi":"";
   return <main className="container-page section max-w-2xl" lang={order.language}>
     <CheckoutSteps hi={hi} payu stage={paid ? 3 : 2} />
+    {!paid && !expired && <RefreshStatus />}
     <h1 className="type-h2 mt-8">{paid ? t("Payment received","भुगतान मिल गया है")
       : expired ? t("Checkout closed","भुगतान की समय सीमा समाप्त हो गई")
       : t("Awaiting payment confirmation","भुगतान की पुष्टि का इंतज़ार है")}</h1>
@@ -42,6 +44,8 @@ export default async function OrderPage({params}:{params:Promise<{id:string}>}) 
       <p>{t("If money left your account, please don’t pay again. Contact us at orders@rgagro.me with the reference below.",
         "अगर आपके खाते से पैसे कट गए हैं तो दोबारा भुगतान न करें। नीचे दिया नंबर orders@rgagro.me पर भेजें।")}</p>
       <p className="my-3 break-all">{id}</p>
+      {!expired && <p className="my-3">{t("Allow up to a minute for the status to refresh. Resume only if you haven’t paid.",
+        "स्थिति बदलने में एक मिनट लग सकता है। भुगतान बाकी हो तभी आगे बढ़ें।")}</p>}
       {expired ? <a className="text-link" href={base+"/book"}>{t("Return to shop","दुकान पर वापस जाएँ")}</a> :
         <form className="flex flex-wrap gap-4" action={refresh.bind(null,id,false)}>
           <button className="btn btn-primary">{t("Check payment","भुगतान की स्थिति देखें")}</button>

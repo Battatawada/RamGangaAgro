@@ -120,6 +120,13 @@
       "when": 1798156800011,
       "tag": "0016_payu_checkouts",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798156800012,
+      "tag": "0017_payu_checkout_permissions",
+      "breakpoints": true
     }
   ]
 }
