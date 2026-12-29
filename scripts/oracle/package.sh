@@ -7,8 +7,15 @@ npm run scan:client
 target="$RUNNER_TEMP/release"
 mv .next/standalone "$target"
 cp -r node_modules/nodemailer "$target/node_modules/"
-cp -r public "$target/public"
-cp -r .next/static "$target/.next/static"
+# Standalone tracing already creates public/ for the logo read by the share image.
+# Copy directory contents so every asset keeps the same URL in the release.
+mkdir -p "$target/public" "$target/.next/static"
+cp -r public/. "$target/public/"
+cp -r .next/static/. "$target/.next/static/"
+for asset in public/bajra-{1..4}-{320,800,1200}.webp public/postal/{1..8}.json public/rg-logo.png; do
+  test -s "$target/$asset"
+  cmp "$asset" "$target/$asset"
+done
 cp "$(command -v node)" "$target/node"
 node_modules/.bin/esbuild src/server/translate-hindi.ts --bundle --platform=node --external:@huggingface/transformers --conditions=react-server --format=cjs --outfile="$target/translation.cjs"
 cd "$target"
