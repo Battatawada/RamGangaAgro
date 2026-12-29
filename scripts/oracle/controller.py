@@ -47,7 +47,9 @@ def healthy(sha):
                     if path.endswith('.txt'):
                         require(data.strip() == sha.encode())
                     if path == '/book':
-                        require(b'Raktshali' in data and b'PayU test' in data)
+                        # The public shop must work with bookings or live PayU and keep tests private.
+                        require(b'Raktshali' in data and b'booking-page' in data
+                                and b'booking-support' in data and b'PayU test' not in data)
                     if path == '/account':
                         require('no-store' in str(r.headers.get_all('Cache-Control')))
             return True
