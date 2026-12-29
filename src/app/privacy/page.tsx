@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { privacyServiceFlags } from "@/content/privacy-services";
 import { metadataFor } from "@/content/seo";
+import { farmTeam } from "@/content/contact-config";
 
 export const metadata: Metadata = metadataFor("/privacy");
 
@@ -50,8 +51,8 @@ export default async function PrivacyPage() {
 
             <h2 className="type-h2 mt-10">Who we are</h2>
             <p className="mt-4 text-ink-muted">
-              {business.legalName || "Pracheer Srivastava"} operates Ram Ganga Naturals
-              in Mamoni, Shahbad tehsil, Baran district, Rajasthan 325217.
+              {farmTeam.en.owner} owns Ram Ganga Naturals in Mamoni, Shahbad tehsil,
+              Baran district, Rajasthan 325217. {farmTeam.en.orders} handles order enquiries.
               You can reach us through the{" "}
               <Link href="/contact" className="text-link">
                 contact page

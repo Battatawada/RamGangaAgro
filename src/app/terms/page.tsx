@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { metadataFor } from "@/content/seo";
+import { farmTeam } from "@/content/contact-config";
 
 export const metadata: Metadata = metadataFor("/terms");
 
@@ -39,11 +40,11 @@ export default async function TermsPage() {
           </div>
         ) : (
           <div className="prose-page mt-8">
-            <h2 className="type-h2">Who sells the grain</h2>
+            <h2 className="type-h2">Business and order enquiries</h2>
             <p className="mt-4 text-ink-muted">
-              {business.legalName || "Pracheer Srivastava"} sells and invoices orders
-              under the name Ram Ganga Naturals. We ship from Mamoni, Shahbad,
-              Baran district, Rajasthan 325217. For help with an order, email{" "}
+              {farmTeam.en.owner} owns Ram Ganga Naturals. We ship Raktshali rice and
+              whole bajra from Mamoni, Shahbad, Baran district, Rajasthan 325217.
+              For help with an order, contact {farmTeam.en.orders} at{" "}
               <a className="text-link" href="mailto:orders@rgagro.me">orders@rgagro.me</a>
               {business.phone && <> or call <a className="text-link" href={"tel:" + business.phone.replace(/[^+0-9]/g, "")}>{business.phone}</a></>}.
             </p>
