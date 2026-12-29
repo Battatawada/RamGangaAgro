@@ -54,3 +54,14 @@ it("provides the same slideshow position and controls on the Hindi home page", (
   expect(html).toContain("पिछली तस्वीर");
   expect(html).toContain("reel-track");
 });
+
+it("keeps product photos manual and loads only the first view initially", () => {
+  const views = ["bajra-1", "farm", "bajra-3"].map(slot => ({ slot, description: slot }));
+  for (const hindi of [false, true]) {
+    const html = renderToStaticMarkup(<PhotoReel product views={views} hindi={hindi} label="Bajra" />);
+    expect(html.match(/<img /g)).toHaveLength(1);
+    expect(html).toContain("bajra-1-800.webp");
+    expect(html).toContain(hindi ? "अगली तस्वीर" : "Next photo");
+    expect(html).not.toContain(hindi ? "तस्वीरें रोकें" : "Pause slideshow");
+  }
+});

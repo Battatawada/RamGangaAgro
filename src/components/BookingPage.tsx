@@ -7,7 +7,7 @@ import { requestNonce } from "@/server/request-nonce";
 import { jsonLd } from "@/content/structured-data";
 import { site } from "@/content/site";
 import { bajraPhotos } from "@/content/bajra";
-import { grains, ready, rupees, shopGrain, shopGrains } from "@/content/bookings";
+import { grains, ready, shopGrain, shopGrains } from "@/content/bookings";
 import Link from "next/link";
 import { farmImage } from "@/content/farm-image";
 import Image from "next/image";
@@ -60,23 +60,15 @@ export async function BookingPage({
         }) }} />
       )}
       {!tracking && <div className="shop-nav">
-        <Link href={base + "/grow"}>{hi ? "हमारी फ़सलें" : "Our crops"}</Link>
-        <Link href={base + "/book?track=1"}>{hi ? "बुकिंग देखें" : "Track booking"}</Link>
-      </div>}
-      {!tracking && <nav className="grain-switch" aria-label={hi ? "अनाज चुनें" : "Choose your grain"}>
-        {shopGrains.map(slug => {
-          const photo = slug === "bajra" ? bajra[0] : rice;
-          const price = packs.find(p => p.crop === slug && p.grams === 1000)?.price_paise;
-          return <Link key={slug} scroll={false} prefetch={false}
+        <nav className="grain-switch" aria-label={hi ? "अनाज चुनें" : "Choose your grain"}>
+          {shopGrains.map(slug => <Link key={slug} scroll={false} prefetch={false}
             href={base + "/book?crop=" + slug + (preview ? "&sandbox=1" : "")}
             aria-current={grain === slug ? "page" : undefined}>
-            <Image alt="" width={52} height={52} unoptimized src={photo ? farmImage(photo, 320) : "/rg-logo.png"} />
-            <span>{grains[slug][hi ? 1 : 0]}
-              {price != null && <small>{rupees(price)}{hi ? " / किलो" : " / kg"}</small>}
-            </span>
-          </Link>;
-        })}
-      </nav>}
+            {grains[slug][hi ? 1 : 0]}
+          </Link>)}
+        </nav>
+        <Link href={base + "/book?track=1"}>{hi ? "बुकिंग देखें" : "Track booking"}</Link>
+      </div>}
       {tracking && <Link href={base + "/book"} className="text-link mb-3 inline-flex min-h-11 items-center">
         {hi ? "नई बुकिंग" : "New booking"}
       </Link>}

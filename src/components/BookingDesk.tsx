@@ -90,7 +90,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
   const shown = row?.crop ?? crop;
   const rice = shown === "raktshali-rice";
   const views = (
-    tracking && !row ? ["farm", "path"] : shown === "bajra" ? ["bajra-1", "bajra-2", "bajra-3", "bajra-4"]
+    tracking && !row ? ["farm", "path"] : shown === "bajra" ? ["bajra-1", "farm", "bajra-3"]
       : rice ? ["rice", "grain", "rows", "farm"] : ["wheat", "rows", "farm"]
   ).flatMap((slot) => photos.filter((p) => p.slot === slot));
   const selected = packs.find((p) => p.crop === crop && p.grams === size);
@@ -389,7 +389,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
           <>
             <p className="shop-description">
               {rice ? t("Traditional red rice, grown on our family farm in Baran.", "हम बाराँ ज़िले के अपने खेत में लाल धान की यह पारंपरिक किस्म उगाते हैं।")
-                : t("Whole pearl millet from Mamoni. Cook it with moong dal for khichdi, or grind it fresh for rotis.", "मामोनी का साबुत बाजरा। मूँग की दाल के साथ खिचड़ी बनाएँ या रोटी के लिए ताज़ा पिसवाएँ।")}
+                : t("Whole pearl millet for khichdi or fresh roti flour.", "खिचड़ी के लिए साबुत दाने या रोटी के लिए ताज़ा पिसवाएँ।")}
             </p>
             {packs.some(p => p.crop === crop && p.price_paise !== null) && <fieldset className="shop-size" disabled={busy}>
               <legend className="font-semibold">{t("Pack size", "पैकेट चुनें")}</legend>
@@ -412,10 +412,8 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                       }}
                       className="pack-option"
                     >
-                      <span className="flex items-center justify-between font-semibold">
-                        {weight(g, hi)}
-                        <span className="pack-mark" aria-hidden="true" />
-                      </span>
+                      <span className="pack-mark" aria-hidden="true" />
+                      <span>{weight(g, hi)}</span>
                       <strong>{rupees(size === g ? unit : p.price_paise)}</strong>
                       <small>
                         {saving > 0 ? <span className="pack-saving">{hi ? `आधा किलो के दो पैकेट लेने से ${rupees(saving)} सस्ता` : <>Save {rupees(saving)} vs <span className="whitespace-nowrap">2 × 500 g</span></>}</span>
@@ -430,7 +428,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
             {open ? (
               <div className="purchase-controls">
                 <fieldset disabled={busy} className="flex items-center justify-between">
-                  <label htmlFor="pack-count">{quantity}</label>
+                  <label htmlFor="pack-count">{quantity} <span className="chosen-weight">{weight(count * size, hi)}</span></label>
                   <div className="pack-stepper">
                   <button type="button" disabled={count<=1} aria-label={t("Remove one pack","एक पैकेट घटाएँ")} onClick={()=>setCount(count-1)}>−</button>
                   <select
@@ -465,18 +463,18 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                 </div>}
                 {selected.review_postage && region != null && <PinOffice pin={pin} hi={hi} />}
                 <div className="checkout-bar">
+                  <div className="shop-amount" aria-live="polite" aria-atomic="true">
+                    <strong>{rupees(total ?? subtotal)}</strong>
+                    <span>{total === null ? t("Plus delivery", "डाक खर्च अलग") : t("With delivery", "डिलीवरी सहित")}</span>
+                  </div>
                 <button type="button" disabled={busy} className="btn btn-primary shop-proceed" onClick={async () => {
                   if (!pin || validPin) {
                     if (pin && selected.review_postage) await verifyPin();
                     go(1);
                   } else await verifyPin();
                 }}>
-                  <span>{t("Continue", "आगे बढ़ें")}</span>
-                  <span><span className="shop-amount">{rupees(total ?? subtotal)}
-                    <small>{total === null ? t("Plus delivery", "डाक खर्च अलग") : t("With delivery", "डिलीवरी सहित")}</small>
-                  </span>
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
-                  </span>
+                  {t("Continue", "आगे बढ़ें")}
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
                 </button>
                 </div>
                 <p className="pay-later">{sandbox
@@ -500,8 +498,8 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                 </Link>
               </section>
             )}
-            <div className="mt-3 flex flex-wrap justify-between gap-x-4 text-sm">
-              <Link href={base + "/grow/" + crop} className="text-link inline-flex min-h-11 items-center">{rice ? t("How we grow it", "हम इसे कैसे उगाते हैं") : t("Cooking with bajra", "बाजरा कैसे पकाएँ")}</Link>
+            <div className="shop-guide">
+              <Link href={base + "/grow/" + crop + (rice ? "" : "#kitchen")} className="text-link inline-flex min-h-11 items-center">{rice ? t("How we grow it", "हम इसे कैसे उगाते हैं") : t("Cooking with bajra", "बाजरा कैसे पकाएँ")}</Link>
             </div>
           </>
         ) : (

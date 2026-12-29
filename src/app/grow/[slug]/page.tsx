@@ -1,5 +1,4 @@
-import { PhotoReel } from "@/components/PhotoReel";
-import { bajraPhotos } from "@/content/bajra";
+import { BajraGuide } from "@/components/BajraGuide";
 import { GrainPacks } from "@/components/RicePacks";
 import { RiceGallery } from "@/components/RiceGallery";
 import { publicFarm } from "@/server/farm-content";
@@ -64,11 +63,14 @@ export default async function CropPage({ params }: Params) {
   const notes = (await publishedPosts()).filter(p => p.cropSlugs.includes(crop.slug));
   const { farm, photos } = await publicFarm();
   const rice = slug === "raktshali-rice" && photos.find(p => p.slot === "rice");
-  const bajra = slug === "bajra";
+  if (slug === "bajra") return <>
+    <Breadcrumbs items={[{ label: "What we grow", href: "/grow" }, { label: crop.name }]} path="/grow/bajra" />
+    <BajraGuide photos={photos} notes={notes} />
+  </>;
   const wheat = crop.slug === "wheat";
   const view = (wheat ? ["wheat", "rows", "farm"] : ["grain", "farm"]).find(slot => photos.some(p => p.slot === slot));
-  const update = bajra ? null : wheat ? farm.wheatStatus : farm.riceStatus;
-  const season = bajra ? null : wheat ? farm.wheatSeason : farm.riceSeason;
+  const update = wheat ? farm.wheatStatus : farm.riceStatus;
+  const season = wheat ? farm.wheatSeason : farm.riceSeason;
   const siblings = fileContent.otherCrops(crop.slug);
   const photographs = crop.photographIds.map((id) => mediaById(id)).filter(isAsset);
   const field = crop.fieldMediaId ? mediaById(crop.fieldMediaId) : undefined;
@@ -91,9 +93,9 @@ export default async function CropPage({ params }: Params) {
           {wheat && farm.wheat && <p className="mt-4">Variety · {farm.wheat}</p>}
           {season && <p className="mt-4">Harvest · {season}</p>}
           <p className="type-deck mt-5 text-ink-muted">{crop.summary}</p>
-          {!wheat && <GrainPacks crop={bajra ? "bajra" : "raktshali-rice"} />}
+          {!wheat && <GrainPacks />}
           <div className="mt-7 flex flex-wrap items-center gap-5">
-            <Link className="btn btn-primary" href={"/book?crop="+crop.slug}>{bajra ? "Shop bajra" : wheat ? "View packs and prices" : "Book Raktshali rice"}</Link>
+            <Link className="btn btn-primary" href={"/book?crop="+crop.slug}>{wheat ? "View packs and prices" : "Book Raktshali rice"}</Link>
             <Link className="text-link" href={"/wholesale?crop=" + crop.slug + "#quote"}>Wholesale enquiry</Link>
             <Link className="text-link" href="/follow">Harvest updates</Link>
           </div>
@@ -101,7 +103,7 @@ export default async function CropPage({ params }: Params) {
             <p className="mt-4 text-ink-muted">Season: {crop.season}</p>
           ) : null}
         </div>
-        {bajra ? <PhotoReel views={bajraPhotos()} product label="Whole bajra from Mamoni" /> : rice ? <RiceGallery secondary={photos.some(p => p.slot === "grain")} description={rice.description} /> : (
+        {rice ? <RiceGallery secondary={photos.some(p => p.slot === "grain")} description={rice.description} /> : (
           view ? <FarmView photos={photos} slot={view} priority /> : <Brand compact />
         )}
       </div>

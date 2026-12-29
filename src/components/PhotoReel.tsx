@@ -81,7 +81,7 @@ export function useReel(count: number, hold = false) {
 
 export function PhotoReel({ views, label, hindi = false, hero = false, thumbnails = false, product = false }: { views: Photo[]; hindi?: boolean; label: string; hero?: boolean; thumbnails?: boolean; product?: boolean }) {
   const [focused, setFocused] = useState(false);
-  const { index, requested, playing, select, toggle, neighbor, imageEvents, running, loaded } = useReel(views.length, focused);
+  const { index, requested, playing, select, toggle, neighbor, imageEvents, running, loaded } = useReel(views.length, product || focused);
   if (!views.length) return null;
   return (
     <figure aria-label={label} className={thumbnails ? "photo-reel min-w-0 herd-gallery" : "photo-reel min-w-0"}>
@@ -97,14 +97,18 @@ export function PhotoReel({ views, label, hindi = false, hero = false, thumbnail
           </a>
         ))}
       </div>
-      {product && views.length > 1 && <div className="shop-photos" role="group" aria-label={hindi ? "तस्वीर चुनें" : "Product photographs"}>
-        {views.map((photo,i)=><button type="button" key={photo.slot} onClick={()=>select(i)}
-          aria-label={photo.description} aria-pressed={i===index} disabled={loaded[i]===false}>
-          <Image src={farmImage(photo,320)} alt="" unoptimized width={104} height={80} loading="lazy" />
-        </button>)}
-        <button type="button" onClick={toggle} aria-label={hindi ? (playing ? "तस्वीरें रोकें" : "तस्वीरें चलाएँ") : playing ? "Pause slideshow" : "Play slideshow"}>
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" fill="currentColor"><path d={playing ? "M5 3h3v14H5zm7 0h3v14h-3z" : "M5 3v14l12-7z"} /></svg>
-        </button>
+      {product && views.length > 1 && <div className="grain-photos" role="group" aria-label={hindi ? "तस्वीर चुनें" : "Product photographs"}>
+        <span aria-live="polite" aria-atomic="true">{views[index].description}</span>
+        <div>
+          {[-1, 1].map(step => <button key={step} type="button" disabled={neighbor(step) === index}
+            aria-label={hindi ? (step < 0 ? "पिछली तस्वीर" : "अगली तस्वीर") : step < 0 ? "Previous photo" : "Next photo"}
+            onClick={() => select(neighbor(step))}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d={step < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+            </svg>
+          </button>)}
+          <span aria-hidden="true">{index + 1} / {views.length}</span>
+        </div>
       </div>}
       {thumbnails && views.length > 1 && (
         <div role="group" aria-label={hindi ? "गोवंश की तस्वीर चुनें" : "Choose a herd photograph"} className="mt-3 flex gap-3">
@@ -122,7 +126,7 @@ export function PhotoReel({ views, label, hindi = false, hero = false, thumbnail
           {i === index && <i data-running={running} style={{ animationDuration: interval + "ms" }} />}
         </span>)}
       </div>}
-      <figcaption className={product ? "sr-only" : "reel-caption"}>
+      {(!product || views.length === 1) && <figcaption className={product ? "sr-only" : "reel-caption"}>
         {views.length > 1 && <span className="reel-count" aria-hidden="true">
           {String(index + 1).padStart(2, "0")} / {String(views.length).padStart(2, "0")}
         </span>}
@@ -142,7 +146,7 @@ export function PhotoReel({ views, label, hindi = false, hero = false, thumbnail
             </button>
           ))}
         </div>}
-      </figcaption>
+      </figcaption>}
     </figure>
   );
 }
