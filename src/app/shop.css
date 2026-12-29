@@ -183,15 +183,8 @@
 .checkout-notice[data-test=true] { background:#fcf3de; color:#66420f; }
 .checkout-tip { margin-top:-6px; }
 .checkout-address textarea { resize:vertical; display:block; }
-.checkout-method label {
-  display:flex; align-items:flex-start; gap:10px; padding:14px; border:1px solid var(--color-line-strong);
-  border-radius:10px; background:white; cursor:pointer; transition:border-color .15s,background .15s;
-}
-.checkout-method label:hover { border-color:var(--shop-action); }
-.checkout-method label:has(:checked) { background:var(--color-green-soft); border-color:var(--shop-action); box-shadow:inset 0 0 0 1px var(--shop-action); }
-.checkout-method input { margin-top:3px; flex:none; width:17px; height:17px; accent-color:var(--shop-action); }
-.checkout-method b { background:#ffecbf; color:#623e0e; padding:3px 7px; border-radius:5px; margin-left:4px; font-size:.74rem; white-space:nowrap; }
-.checkout-method small { display:block; margin-top:5px; font-size:.82rem; line-height:1.45; font-weight:400; color:var(--color-ink-muted); }
+.checkout-policy { color:var(--color-ink-muted); font-size:.9rem; line-height:1.55; }
+.checkout-policy a { white-space:nowrap; }
 .booking-panel .checkout-consent { font-size:.86rem; font-weight:400; cursor:pointer; }
 .checkout-consent input { margin-right:6px; }
 .checkout-total { display:none; }
@@ -216,8 +209,7 @@
   .booking-steps li:not(:last-child)::after { margin:0 4px 0 0; }
   .booking-steps span { width:18px; height:18px; }
   .delivery-form fieldset { gap:12px; }
-  .checkout-contact label:has([name=name],[name=email]),.checkout-method label { grid-column:1/-1; }
-  .checkout-method label { padding:12px; }
+  .checkout-contact label:has([name=name],[name=email]) { grid-column:1/-1; }
   .checkout-heading p { font-size:.81rem; }
   .checkout-contact .field-input::placeholder { font-size:.85rem; }
 }

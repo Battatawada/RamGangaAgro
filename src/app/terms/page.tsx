@@ -53,7 +53,7 @@ export default async function TermsPage() {
               Check the pack size, quantity, address and postage before you order.
               For paid orders we reserve rice during checkout and email confirmation
               once PayU verifies payment. For unpaid bookings we confirm postage
-              and reserve stock once you agree. Test payments never result in a charge or shipment.
+              and reserve stock once you agree.
             </p>
             <h2 className="type-h2 mt-10 scroll-mt-28" id="shipping">Shipping and delivery</h2>
             <p className="mt-4 text-ink-muted">

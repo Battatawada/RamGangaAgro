@@ -1,4 +1,6 @@
 import { liveMerchant } from "@/server/payments/payu-live";
+import { adminActor } from "@/server/admin-access";
+import { notFound } from "next/navigation";
 import { hasPayuTest } from "@/server/payments/payu-test";
 import { headers } from "next/headers";
 import { requestNonce } from "@/server/request-nonce";
@@ -14,13 +16,18 @@ import { BookingDesk } from "./BookingDesk";
 import { customerIdentity } from "@/server/customer";
 import { flags } from "@/server/flags";
 
-export type BookingPageProps = { searchParams: Promise<{ crop?: string; track?: string; size?: string }> };
+export type BookingPageProps = { searchParams: Promise<{ crop?: string; track?: string; size?: string; sandbox?: string }> };
 export async function BookingPage({
   searchParams,
   hi = false,
 }: BookingPageProps & { hi?: boolean }) {
-  const [{ crop, track, size }, { photos, business }, gates, packs, identity] = await Promise.all([
-    searchParams,
+  const { crop, track, size, sandbox } = await searchParams;
+  const preview = sandbox === "1";
+  if (preview) {
+    await adminActor();
+    if (!hasPayuTest()) notFound();
+  }
+  const [{ photos, business }, gates, packs, identity] = await Promise.all([
     publicFarm(hi),
     availability(),
     retailPacks(),
@@ -56,11 +63,11 @@ export async function BookingPage({
         {hi ? "नई बुकिंग" : "New booking"}
       </Link>}
       <BookingDesk
-        live={Boolean(liveMerchant())}
-        payu={hasPayuTest()}
+        live={!preview && Boolean(liveMerchant())}
+        sandbox={preview}
         account={flags.ACCOUNTS_ENABLED}
         profile={identity?.email ? { name: identity.name, email: identity.email } : undefined}
-        key={String(tracking) + crop + size}
+        key={[tracking, crop, size, preview].join(":")}
         initialSize={size === "500" ? 500 : 1000}
         hi={hi}
         tracking={tracking}
@@ -78,12 +85,12 @@ export async function BookingPage({
           width={400} height={260} unoptimized className="object-cover" />}
         <div>
           <h2 className="type-h3">
-            {hi ? "थोक में रक्तशाली चावल" : "Raktshali for trade"}
+            {hi ? "थोक में रक्तशाली चावल" : "Wholesale rice"}
           </h2>
           <p className="mt-2 max-w-[50ch] text-ink-muted">
             {hi
-              ? "अपनी दुकान या रसोई के लिए पहले चावल आज़माना चाहें तो हम नमूना भेज सकते हैं। आप मामोनी आकर हमारा खेत भी देख सकते हैं।"
-              : "Tell us how much rice you need and where to send it. We can arrange a sample or a visit to our farm."}
+              ? "अपनी दुकान या रसोई के लिए नमूना माँगें या भाड़े सहित भाव पूछें।"
+              : "Request a sample or a delivered price for your shop or kitchen."}
           </p>
         </div>
         <Link href={base + "/wholesale"}>
@@ -94,9 +101,7 @@ export async function BookingPage({
       <div className="booking-support mt-4 flex flex-wrap gap-x-6 text-sm">
         <a className="text-link" href="mailto:orders@rgagro.me">orders@rgagro.me</a>
         <Link className="text-link" href={base + "/contact"}>
-          {hi
-            ? "बुकिंग बदलने या रद्द करने के लिए संपर्क करें"
-            : "Contact us to change or cancel a booking"}
+          {hi ? "बुकिंग में मदद" : "Order support"}
         </Link>
         {business.phone && (
           <a className="text-link" href={"tel:" + business.phone.replace(/[^+0-9]/g, "")}>

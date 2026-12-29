@@ -1,4 +1,5 @@
 import { adminActor } from "@/server/admin-access";
+import Link from "next/link";
 import { postalSandboxEnabled, sandboxTracking, sandboxOffices, sandboxBulk, postalIssue, sandboxPackRate, parcelQuote } from "@/server/postal";
 import { getRateLimiter } from "@/server/rate-limit";
 import { PostalCheck } from "./PostalCheck";
@@ -63,6 +64,7 @@ export default async function Payments({ reference }: { reference?: string }) {
     <div className="container-page section payment-admin">
       <header className="flex flex-wrap items-center gap-4">
         <h1 className="type-h2">Payment tests</h1>
+        {payu && <Link className="text-link" prefetch={false} href="/book?sandbox=1">Test shop checkout</Link>}
         <span className="test-mode">{liveMerchant() ? "Sandbox only here · Live orders in Bookings" : "Live payments off"}</span>
       </header>
       <p className="mt-3 max-w-[65ch]">

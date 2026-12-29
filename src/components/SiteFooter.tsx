@@ -4,7 +4,7 @@ import { Brand } from "@/components/Brand";
 import { publicFarm } from "@/server/farm-content";
 import Link from "next/link";
 import { farmLocation, filledSocialProfiles } from "@/content/contact-config";
-import { footerLegalNav, primaryNav, site } from "@/content/site";
+import { footerLegalNav, primaryNav } from "@/content/site";
 import { flags } from "@/server/flags";
 
 export async function SiteFooter({ hindi = false }: { hindi?: boolean }) {
@@ -19,7 +19,7 @@ export async function SiteFooter({ hindi = false }: { hindi?: boolean }) {
           <div className="max-w-[34ch]">
             <Link href={hindi ? "/hi" : "/"} className="inline-flex"><Brand hindi={hindi} /></Link>
             <p className="mt-3 text-ink-muted">
-              {hindi ? "हम मामोनी गाँव में प्राकृतिक खेती करते हैं। हमारा गाँव राजस्थान के बारां ज़िले की शाहबाद तहसील में है।" : <>Ram Ganga Naturals practices natural farming. {farmLocation}.</>}
+              {hindi ? "मामोनी, तहसील शाहबाद, ज़िला बारां, राजस्थान" : farmLocation}
             </p>
             {trustDetails.fssai ? (
               <p className="type-caption mt-3">FSSAI: {trustDetails.fssai}</p>
@@ -27,14 +27,12 @@ export async function SiteFooter({ hindi = false }: { hindi?: boolean }) {
             {trustDetails.gstin ? (
               <p className="type-caption">GSTIN: {trustDetails.gstin}</p>
             ) : null}
-            <p className="type-caption mt-4">{site.domain}</p>
             <a className="mt-2 block break-all text-link" href="mailto:orders@rgagro.me">orders@rgagro.me</a>
-            {trustDetails.email && <a className="mt-2 block break-all text-link" href={"mailto:" + trustDetails.email}>{trustDetails.email}</a>}
+            {trustDetails.email && trustDetails.email !== "orders@rgagro.me" && <a className="mt-2 block break-all text-link" href={"mailto:" + trustDetails.email}>{trustDetails.email}</a>}
             {trustDetails.phone && <a className="mt-2 block text-link" href={"tel:" + trustDetails.phone.replace(/[^+0-9]/g,"")}>{trustDetails.phone}</a>}
             <p className="mt-4 flex flex-wrap items-center gap-5">
               <LanguageSwitch />
               {hindi && flags.ACCOUNTS_ENABLED && <Link href="/hi/account" prefetch={false} className="text-link">मेरा खाता</Link>}
-              <Link href={hindi ? "/hi/wholesale" : "/wholesale"} className="text-link">{hindi ? "थोक ख़रीद" : "Wholesale enquiries"}</Link>
             </p>
             {social.length > 0 ? (
               <ul className="mt-4 flex flex-wrap gap-4">

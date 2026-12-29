@@ -15,6 +15,7 @@ import { findTest, resumeTest, startTest } from "../payments/test-orders";
 import { retailRegion } from "@/content/postal-region";
 import { parcelQuote } from "../postal";
 import { getClientIp } from "./request-context";
+import { adminActor } from "../admin-access";
 
 export async function deliveryRegion(pin: string) {
   return typeof pin === "string" ? retailRegion(pin) : null;
@@ -25,8 +26,9 @@ const basket = newBooking.extend({
   pin: z.string().regex(/^[1-8]\d{5}$/),
 });
 
-// Share the booking contract, but isolate PayU orders from fulfilment until live processing exists.
+// The dashboard preview uses the shop layout, but can only create sandbox orders.
 export async function shopTest(input: unknown) {
+  await adminActor();
   const parsed = basket.safeParse(input);
   if (!parsed.success || !contentEnabled() || !hasPayuTest()) return { error:"invalid" } as const;
   const { key, revision, language, grams, packs, pin, name, address, phone, email } = parsed.data;

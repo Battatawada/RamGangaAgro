@@ -2,7 +2,8 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { shopTest } from "@/server/actions/shop";
 import { PgDialect } from "drizzle-orm/pg-core";
 
-const { execute, check } = vi.hoisted(() => ({ execute:vi.fn(), check:vi.fn() }));
+const { execute, check, adminActor } = vi.hoisted(() => ({ execute:vi.fn(), check:vi.fn(), adminActor:vi.fn() }));
+vi.mock("@/server/admin-access", () => ({adminActor}));
 const { startTest, findTest, resumeTest } = vi.hoisted(() => ({
   startTest: vi.fn(), findTest: vi.fn(), resumeTest: vi.fn(),
 }));
@@ -24,6 +25,13 @@ beforeEach(() => {
   startTest.mockReset().mockResolvedValue(checkout);
   findTest.mockReset();
   resumeTest.mockReset();
+});
+
+it("requires admin access before a sandbox order can reach the database or PayU", async () => {
+  adminActor.mockRejectedValueOnce(new Error("Not authorized"));
+  await expect(shopTest(input)).rejects.toThrow("Not authorized");
+  expect(execute).not.toHaveBeenCalled();
+  expect(startTest).not.toHaveBeenCalled();
 });
 
 it("uses server pricing and records delivery only against a sandbox order", async () => {

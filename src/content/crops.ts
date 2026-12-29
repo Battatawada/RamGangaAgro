@@ -80,13 +80,13 @@ export const crops: Crop[] = [
     pricePaise: null,
     productSlug: null,
     description: [
-      "Hold a handful of Raktshali close to the light and you can pick out the colours one by one. Some grains are the colour of copper. Others are pale brown, with the occasional hint of green.",
-      "We wanted you to see the grain as we see it in Mamoni. The two farm photographs show the rice up close and from a little further away.",
+      "Raktshali grains vary from copper to light brown, with a few pale green grains in the mix.",
+      "Try it with dal or in khichdi. A soak before cooking helps the grains soften.",
     ],
-    essayTitle: "A handful from Mamoni",
+    essayTitle: "In the kitchen",
     facts: null,
     onThisFarm: [
-      "Raktshali (also spelled Rakthashali or Raktashali) is grown at Ram Ganga Naturals in Mamoni. The farm practices natural farming.",
+      "We follow Subhash Palekar’s methods. We make Jeevamrit and Ghan Jeevamrit on the farm using dung and urine from our Gir cows.",
     ],
     inTheField: null,
     harvest: null,
@@ -101,9 +101,9 @@ export const crops: Crop[] = [
     updates: [],
     observations: null,
     availability: {
-      title: "Booking rice for home",
+      title: "Packs and delivery",
       paragraphs: [
-        "Choose a pack size and tell us where to send it. We’ll check stock and confirm the delivery cost with you before setting your rice aside.",
+        "Choose 500 g or 1 kg and enter your PIN to see India Post charges before you order.",
       ],
     },
     laterNote: null,

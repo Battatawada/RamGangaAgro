@@ -52,10 +52,10 @@ const errors = {
 };
 type Props = {
   hi: boolean; tracking: boolean; initial: Grain; initialSize?: number; packs: Pack[]; photos: Photo[];
-  live?: boolean; payu: boolean; account?: boolean; profile?: { name: string; email: string };
+  live?: boolean; sandbox: boolean; account?: boolean; profile?: { name: string; email: string };
 };
 
-export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, photos, profile, account, live = false, payu }: Props) {
+export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, photos, profile, account, live = false, sandbox }: Props) {
   const crop = initial;
   const [size, setSize] = useState(() => {
     const available = packs.filter(p => p.crop === initial && ready(p));
@@ -65,12 +65,12 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
   const [pin, setPin] = useState("");
   const [checked, setChecked] = useState<{ pin: string; region: number | null }>();
   const [checking,setChecking] = useState(false);
-  const [testing,setTesting] = useState(false);
+  const [openingPayment,setOpeningPayment] = useState(false);
   const [deliveryError,setDeliveryError] = useState("");
   const pinField = useRef<HTMLInputElement>(null);
   const checkoutKey = useRef({basket:"",key:""});
   const [step, setStep] = useState(0);
-  const [online, setOnline] = useState(live || payu);
+  const online = live || sandbox;
   const [result, setResult] = useState<BookingResult>();
   const [pending, setPending] = useState(false);
   const [details, setDetails] = useState<Record<string, string>>({});
@@ -102,7 +102,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
   const unit = packPrice(crop, size, count, basePrice);
   const subtotal = count * unit;
   const bulk = unit < basePrice;
-  const busy = checking || testing || pending;
+  const busy = checking || openingPayment || pending;
   const region = checked?.pin === pin ? checked.region : null;
   const fee = selected?.review_postage
     ? region == null ? null : retailPostage(size * count + 100)[region]
@@ -110,7 +110,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
   const total = row ? bookingTotal(row) : fee === null ? null : subtotal + fee;
   const quantity = t("Quantity", "पैकेटों की संख्या");
   const validPin = /^[1-8]\d{5}$/.test(pin);
-  const checkoutStage = testing || pending ? 2 : 1;
+  const checkoutStage = openingPayment || pending ? 2 : 1;
   const needsQuote = selected?.review_postage && fee === null && (online || checked?.pin !== pin);
   const invalidPin = t("Enter a six-digit Indian PIN code.", "छह अंकों का सही पिन कोड भरें।");
   function updatePin(value: string) {
@@ -135,7 +135,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
       const found = directory ? directory.retailRegion(code) : await deliveryRegion(code);
       setChecked({pin:code, region:found});
       if (found !== null) return true;
-      setDeliveryError(live ? t("We can’t calculate delivery for this PIN. Check the number or contact us.", "इस पिन कोड का डाक खर्च नहीं मिला। नंबर जाँचें या हमसे संपर्क करें।") : t("PIN not found. Check the number or choose an unpaid booking at checkout so we can confirm postage.", "पिन कोड नहीं मिला। नंबर जाँचें या बिना भुगतान के बुकिंग भेजें। हम डाक खर्च की पुष्टि करेंगे।"));
+      setDeliveryError(live ? t("We can’t calculate delivery for this PIN. Check the number or contact us.", "इस पिन कोड का डाक खर्च नहीं मिला। नंबर जाँचें या हमसे संपर्क करें।") : t("Check your PIN or send a booking request for a postage quote.", "पिन कोड जाँचें या डाक खर्च जानने के लिए बुकिंग का अनुरोध भेजें।"));
     } catch {
       setDeliveryError(t("Couldn’t check this PIN. Try again.", "पिन कोड की जाँच नहीं हो पाई। दोबारा कोशिश करें।"));
     } finally {
@@ -150,8 +150,8 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
     focus();
   }
   async function tryPayu(order: Record<string, unknown>) {
-    if (busy || !selected || !open || !rice || (!live && !payu) || fee === null) return;
-    setTesting(true);
+    if (busy || !selected || !open || !rice || !online || fee === null) return;
+    setOpeningPayment(true);
     try {
       const basket = JSON.stringify(order);
       if (checkoutKey.current.basket !== basket) checkoutKey.current = {basket,key:crypto.randomUUID()};
@@ -163,13 +163,13 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
       }
       const problem = "error" in reply ? reply.error : "failed";
       setDeliveryError(problem === "weight"
-        ? t("This parcel exceeds the test delivery limit. Choose fewer packs.", "इस परीक्षण के लिए कम पैकेट चुनें।")
+        ? t("This parcel is too heavy. Choose fewer packs.", "पार्सल का वज़न ज़्यादा है। कम पैकेट चुनें।")
         : problem === "invalid" ? errors.invalid[lang] : problem === "pin" ? invalidPin
         : problem === "busy" ? errors.busy[lang] : problem === "closed" ? errors.closed[lang]
         : t("Couldn’t open PayU. Please try again.", "PayU नहीं खुला। दोबारा कोशिश करें।"));
     } catch {
       setDeliveryError(t("Couldn’t open PayU. Please try again.", "PayU नहीं खुला। दोबारा कोशिश करें।"));
-    } finally { setTesting(false); }
+    } finally { setOpeningPayment(false); }
   }
   const priceSummary = open && !row && (
     <div aria-live="polite" className="order-amounts">
@@ -178,7 +178,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
       <div><span>{selected.review_postage ? t("India Post", "इंडिया पोस्ट") : t("Delivery", "डिलीवरी")}{fee !== null && pin && " · " + pin}</span>
         <strong>{fee === null ? (pin && validPin ? t("To confirm", "पुष्टि बाकी है") : t("Enter PIN", "पिन कोड भरें")) : rupees(fee)}</strong></div>
       {total !== null && <div className="grand"><span>{t("Total", "कुल रकम")}</span><strong>{rupees(total)}</strong></div>}
-      {selected.review_postage && fee !== null && <small>{t("Postage includes GST and allows 100 g for packaging.", "डाक खर्च में जीएसटी और पैकिंग के लिए 100 ग्राम वज़न जोड़ा है।")}</small>}
+      {selected.review_postage && fee !== null && <small>{t("Postage includes GST.", "डाक खर्च में जीएसटी शामिल है।")}</small>}
     </div>
   );
   const pinInput = <input ref={pinField} id="delivery-pin" name="pin" inputMode="numeric" autoComplete="postal-code"
@@ -190,12 +190,12 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
     ? stages[row.status][lang]
     : tracking
       ? t("Track a booking", "बुकिंग की स्थिति")
-      : step === 1 ? t("Checkout", "चेकआउट") : grains[crop][lang];
+      : step === 1 ? t("Delivery details", "डिलीवरी की जानकारी") : grains[crop][lang];
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
     const fields = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    delete fields.method;
+
     const order = {
       ...fields, crop, grams: String(size), packs: String(count),
       language: hi ? "hi" : "en", revision: selected?.revision,
@@ -387,7 +387,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
         ) : step === 0 ? (
           <>
             <p className="shop-description">
-              {rice ? t("We grow this traditional red rice on our family farm in Baran, Rajasthan.", "हम बाराँ ज़िले के अपने खेत में लाल धान की यह पारंपरिक किस्म उगाते हैं।")
+              {rice ? t("Traditional red rice, grown on our family farm in Baran.", "हम बाराँ ज़िले के अपने खेत में लाल धान की यह पारंपरिक किस्म उगाते हैं।")
                 : t("Wheat grown on our fields in Mamoni.", "मामोनी में हमारे खेत का गेहूँ।")}
             </p>
             {packs.some(p => p.crop === crop && p.price_paise !== null) && <fieldset className="shop-size" disabled={busy}>
@@ -405,7 +405,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                       aria-pressed={size === g}
                       onClick={() => {
                         if (size === g) return;
-                        window.history.replaceState(null, "", base + "/book?crop=" + crop + "&size=" + g);
+                        window.history.replaceState(null, "", base + "/book?crop=" + crop + "&size=" + g + (sandbox ? "&sandbox=1" : ""));
                         setSize(g);
                         setCount(1);
                       }}
@@ -448,7 +448,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                 {rice && basePrice * 1000 / size > bulkRicePaise &&
                   <p className="bulk-hint">{bulk
                     ? t("Bulk rate applied. You save ","थोक भाव पर आपकी बचत ") + rupees(count * basePrice - subtotal)
-                    : hi ? "6 किलो से ज़्यादा पर पूरे ऑर्डर का भाव ₹200 प्रति किलो।" : "Above 6 kg, the entire order drops to ₹200/kg."}</p>}
+                    : hi ? "6 किलो से ज़्यादा पर पूरे ऑर्डर का भाव ₹200 प्रति किलो।" : "Order more than 6 kg for ₹200/kg on the full quantity."}</p>}
                 {selected.review_postage && <form className="pin-form" noValidate onSubmit={async e=>{e.preventDefault();if(!busy) await verifyPin();}}>
                   <label htmlFor="delivery-pin">{t("Delivery by India Post","इंडिया पोस्ट से डिलीवरी")}</label>
                   <div className="pin-control">
@@ -470,17 +470,18 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                     go(1);
                   } else await verifyPin();
                 }}>
-                  <span>{t("Checkout", "चेकआउट")}</span>
+                  <span>{t("Continue", "आगे बढ़ें")}</span>
                   <span><span className="shop-amount">{rupees(total ?? subtotal)}
-                    <small>{total === null ? t("Before delivery", "डाक खर्च अलग") : t("With delivery", "डिलीवरी सहित")}</small>
+                    <small>{total === null ? t("Plus delivery", "डाक खर्च अलग") : t("With delivery", "डिलीवरी सहित")}</small>
                   </span>
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
                   </span>
                 </button>
                 </div>
-                <p className="pay-later">{live ? t("Pay securely with PayU. Delivery is included in the total.", "PayU से सुरक्षित भुगतान करें। कुल रकम में डिलीवरी शामिल है।") : payu
-                  ? t("PayU test mode · Real bookings can be placed without payment.", "PayU का परीक्षण कर सकते हैं या बिना भुगतान के बुकिंग कर सकते हैं।")
-                  : t("No payment required. We’ll confirm by email.", "अभी भुगतान नहीं करना है। हम ईमेल से पुष्टि करेंगे।")}</p>
+                <p className="pay-later">{sandbox
+                  ? t("Admin preview · Test payment only", "एडमिन पूर्वावलोकन · सिर्फ़ टेस्ट भुगतान")
+                  : live ? t("Pay securely with PayU", "PayU से सुरक्षित भुगतान")
+                  : t("No payment now. We’ll confirm by email.", "अभी भुगतान नहीं करना है। हम ईमेल से पुष्टि करेंगे।")}</p>
               </div>
             ) : (
               <section className="mt-6 rounded-lg bg-green-soft p-5" aria-live="polite">
@@ -504,15 +505,13 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
           </>
         ) : (
           <form key="address" ref={addressForm} className="delivery-form mt-5 grid gap-4" onSubmit={submit}>
-            {live && <p className="checkout-notice">{t("We’ll reserve your rice for 15 minutes while you pay. Check your delivery address before continuing.", "भुगतान के लिए हम आपका चावल 15 मिनट तक अलग रखेंगे। आगे बढ़ने से पहले पता जाँच लें।")}</p>}
-            {!live && payu && <p className="checkout-notice" data-test={online}>
-              {online
-                ? t("For the PayU test, use a sample address and an email you can check.", "PayU के परीक्षण के लिए एक काल्पनिक पता और अपना ईमेल भरें।")
-                : t("For a real booking, enter your full delivery address. We’ll confirm by email.", "बुकिंग के लिए अपना पूरा पता भरें। हम ईमेल से पुष्टि करेंगे।")}
+            {live && <p className="checkout-notice">{t("Your rice is reserved for 15 minutes once you open PayU.", "PayU खुलने के बाद हम 15 मिनट तक आपका चावल अलग रखेंगे।")}</p>}
+            {sandbox && <p className="checkout-notice" data-test="true">
+              {t("Admin preview · Use test details only. No charge or shipment.", "एडमिन पूर्वावलोकन · सिर्फ़ टेस्ट के लिए। कोई भुगतान या डिलीवरी नहीं होगी।")}
             </p>}
             {trap}
-            <fieldset className="checkout-contact" disabled={testing || pending}>
-              <legend>{t("Contact and delivery", "संपर्क और डिलीवरी")}</legend>
+            <fieldset className="checkout-contact" disabled={openingPayment || pending}>
+              <legend className="sr-only">{t("Contact and delivery", "संपर्क और डिलीवरी")}</legend>
               <label>
                 {t("Full name", "पूरा नाम")}
                 <input
@@ -557,24 +556,15 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
                 />
               </label>
             </fieldset>
-            {!live && payu && <fieldset className="checkout-method" disabled={busy}>
-              <legend>{t("Payment", "भुगतान")}</legend>
-              <label>
-                <input type="radio" name="method" value="payu" checked={online} onChange={() => { setOnline(true); setResult(undefined); setDeliveryError(""); }} />
-                <span><strong>PayU</strong> <b>{t("Test mode", "परीक्षण")}</b>
-                  <small>{t("Test payment and email receipt only. No charge or shipment.", "सिर्फ़ टेस्ट भुगतान और ईमेल से रसीद। पैसे नहीं कटेंगे और पार्सल नहीं भेजा जाएगा।")}</small>
-                </span>
-              </label>
-              <label>
-                <input type="radio" name="method" value="book" checked={!online} onChange={() => { setOnline(false); setResult(undefined); setDeliveryError(""); }} />
-                <span><strong>{t("Book without payment", "बिना भुगतान के बुक करें")}</strong>
-                  <small>{t("Send a real booking request. We’ll confirm delivery by email.", "असली बुकिंग का अनुरोध भेजें। हम ईमेल से डिलीवरी की पुष्टि करेंगे।")}</small>
-                </span>
-              </label>
-            </fieldset>}
+            <p className="checkout-policy">
+              {live
+                ? t("Dispatch in 2–3 business days. Cancel before dispatch for a full refund.", "2–3 कामकाजी दिनों में पार्सल भेजेंगे। इससे पहले ऑर्डर रद्द करने पर पूरी रकम वापस मिलेगी।")
+                : !sandbox && t("We’ll confirm your booking by email. No payment is due now.", "हम ईमेल से बुकिंग की पुष्टि करेंगे। अभी भुगतान नहीं करना है।")}{" "}
+              <Link className="text-link" href={base + "/terms#refunds"} target="_blank">{t("Returns and refunds", "वापसी और रिफ़ंड")}</Link>
+            </p>
             <label className="checkout-consent">
               <span>
-                <input type="checkbox" required key={online ? "test" : "book"} name="consent" /> {t("I agree to the", "मैं")}{" "}
+                <input type="checkbox" required name="consent" /> {t("I agree to the", "मैं")}{" "}
                 <Link href={base + "/terms"} target="_blank" className="text-link">
                   {t("booking terms", "बुकिंग की शर्तों")}
                 </Link>{" "}
@@ -592,11 +582,11 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
             </p>}
             <button className="btn btn-primary" formNoValidate={!!needsQuote} disabled={busy}>
               {checking ? t("Checking PIN…", "पिन कोड जाँच रहे हैं…")
-                : testing ? t("Opening PayU…", "PayU खुल रहा है…")
+                : openingPayment ? t("Opening PayU…", "PayU खुल रहा है…")
                 : pending ? t("Sending…", "भेज रहे हैं…")
                 : needsQuote ? t("Check delivery", "डाक खर्च देखें")
                 : live ? t("Pay with PayU", "PayU से भुगतान करें") + " · " + rupees(total!)
-                : online ? t("Pay with PayU (test)", "PayU से टेस्ट भुगतान करें") + " · " + rupees(total!)
+                : sandbox ? t("Pay with PayU (test)", "PayU से टेस्ट भुगतान करें") + " · " + rupees(total!)
                 : t("Request booking", "बुकिंग का अनुरोध भेजें")}
             </button>
           </form>
