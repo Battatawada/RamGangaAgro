@@ -219,3 +219,31 @@
   .recap-product img { display:none; }
   .checkout-contact label { grid-column:1/-1; }
 }
+
+/* Keep both harvests visible before the gallery, even on narrow screens. */
+.grain-switch {
+  display: flex;
+  gap: clamp(14px, 3vw, 44px);
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: clamp(16px, 2.4vw, 32px);
+}
+.grain-switch a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 12px;
+  margin-bottom: -1px;
+  text-decoration: none;
+  color: var(--color-ink-muted);
+  border-bottom: 3px solid transparent;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.grain-switch img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+.grain-switch small { display: block; font-size: .85rem; margin-top: 3px; font-weight: 400; }
+.grain-switch a[aria-current], .grain-switch a:hover { color: var(--color-green); border-color: currentColor; }
+.booking-page:has(.booking-layout[data-browsing=false]) .grain-switch { display: none; }
+@media (max-width: 560px) {
+  .grain-switch a { flex: 1; gap: 8px; font-size: .9rem; padding-inline: 0; }
+  .grain-switch img { width: 36px; height: 36px; }
+}

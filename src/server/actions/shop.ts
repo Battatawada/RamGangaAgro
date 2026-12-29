@@ -31,7 +31,7 @@ export async function shopTest(input: unknown) {
   await adminActor();
   const parsed = basket.safeParse(input);
   if (!parsed.success || !contentEnabled() || !hasPayuTest()) return { error:"invalid" } as const;
-  const { key, revision, language, grams, packs, pin, name, address, phone, email } = parsed.data;
+  const { key, crop, revision, language, grams, packs, pin, name, address, phone, email } = parsed.data;
   const delivery = JSON.stringify({ name, address, phone, pin });
   try {
     const ip = await getClientIp();
@@ -48,20 +48,20 @@ export async function shopTest(input: unknown) {
       const [pack] = await tx.execute<{price_paise:number; freight_paise:number|null; review_postage:boolean}>(sql`
         select p.price_paise,p.freight_paise,p.review_postage from retail_packs p
         join booking_availability a using(crop)
-        where p.crop='raktshali-rice' and p.grams=${grams} and p.revision=${revision}
+        where p.crop=${crop} and p.grams=${grams} and p.revision=${revision}
         and p.price_paise>=100 and a.accepting and a.stock_grams>=${grams*packs} for share`);
       if (!pack) return {error:"closed"} as const;
       if (pack.review_postage && tariff === null) return {error:"pin"} as const;
       const freight = pack.review_postage ? tariff : pack.freight_paise;
       if (freight === null || freight > 300000) return {error:"weight"} as const;
-      const price = packPrice("raktshali-rice",grams,packs,pack.price_paise);
+      const price = packPrice(crop,grams,packs,pack.price_paise);
       const [test] = await tx.execute<{id:string}>(sql`
-        insert into payment_tests (request_id,mode,language,grams,price,packs,freight,recipient,delivery)
-        values (${key},'payu',${language},${grams},${price},${packs},${freight},${email},${delivery}::jsonb)
+        insert into payment_tests (request_id,crop,mode,language,grams,price,packs,freight,recipient,delivery)
+        values (${key},${crop},'payu',${language},${grams},${price},${packs},${freight},${email},${delivery}::jsonb)
         on conflict(request_id) do nothing returning id`);
       if (test) return test;
       const [existing] = await tx.execute<{id:string}>(sql`
-        select id from payment_tests where request_id=${key} and mode='payu'
+        select id from payment_tests where request_id=${key} and crop=${crop} and mode='payu'
         and recipient=${email} and delivery=${delivery}::jsonb
         and language=${language} and grams=${grams} and price=${price} and packs=${packs}
         and freight=${freight}`);

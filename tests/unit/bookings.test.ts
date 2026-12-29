@@ -8,6 +8,7 @@ it("applies the rice rate to every pack only above 6 kg, excluding packaging", (
   expect(packPrice("raktshali-rice", 500, 13, 15000) * 13).toBe(130000);
   expect(packPrice("raktshali-rice", 1000, 6, 30000)).toBe(30000);
   expect(packPrice("raktshali-rice", 1000, 7, 30000) * 7).toBe(140000);
+  expect(packPrice("bajra", 1000, 7, 30000)).toBe(30000);
   expect(packPrice("wheat", 1000, 7, 30000)).toBe(30000);
   expect(packPrice("raktshali-rice", 500, 20, 9900)).toBe(9900);
 });
@@ -45,6 +46,7 @@ it("keeps rates visible without accepting requests until stock and delivery are 
   ).toBeNull();
 });
 it("tracks one crop balance as whole grams, in half-kilo increments", () => {
+  expect(stockGrams.parse("100")).toBe(100000);
   expect(stockGrams.parse("50")).toBe(50000);
   expect(stockGrams.parse("49.50")).toBe(49500);
   expect(stockGrams.parse("0")).toBe(0);
@@ -67,6 +69,7 @@ it("validates household input independently of client pricing", () => {
     language: "hi",
     consent: "on",
   };
+  expect(newBooking.parse({...data, crop: "bajra"}).crop).toBe("bajra");
   expect(newBooking.parse(data).packs).toBe(2);
   expect(newBooking.safeParse({ ...data, crop: "wheat" }).success).toBe(false);
   for (const override of [

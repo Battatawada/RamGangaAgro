@@ -90,7 +90,8 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
   const shown = row?.crop ?? crop;
   const rice = shown === "raktshali-rice";
   const views = (
-    tracking && !row ? ["farm", "path"] : rice ? ["rice", "grain", "rows", "farm"] : ["wheat", "rows", "farm"]
+    tracking && !row ? ["farm", "path"] : shown === "bajra" ? ["bajra-1", "bajra-2", "bajra-3", "bajra-4"]
+      : rice ? ["rice", "grain", "rows", "farm"] : ["wheat", "rows", "farm"]
   ).flatMap((slot) => photos.filter((p) => p.slot === slot));
   const selected = packs.find((p) => p.crop === crop && p.grams === size);
   const half = packs.find(p => p.crop === crop && p.grams === 500 && ready(p));
@@ -150,7 +151,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
     focus();
   }
   async function tryPayu(order: Record<string, unknown>) {
-    if (busy || !selected || !open || !rice || !online || fee === null) return;
+    if (busy || !selected || !open || !online || fee === null) return;
     setOpeningPayment(true);
     try {
       const basket = JSON.stringify(order);
@@ -173,7 +174,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
   }
   const priceSummary = open && !row && (
     <div aria-live="polite" className="order-amounts">
-      <div><span>{t("Rice", "चावल")} · {weight(count * size, hi)}</span><strong>{rupees(subtotal)}</strong></div>
+      <div><span>{grains[shown][lang]} · {weight(count * size, hi)}</span><strong>{rupees(subtotal)}</strong></div>
       {bulk && <div className="saving">{t("Bulk savings included", "थोक भाव से बचत")}<span>{rupees(count * basePrice - subtotal)}</span></div>}
       <div><span>{selected.review_postage ? t("India Post", "इंडिया पोस्ट") : t("Delivery", "डिलीवरी")}{fee !== null && pin && " · " + pin}</span>
         <strong>{fee === null ? (pin && validPin ? t("To confirm", "पुष्टि बाकी है") : t("Enter PIN", "पिन कोड भरें")) : rupees(fee)}</strong></div>
@@ -327,7 +328,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
             )}
             {total === null && row.price_paise !== null && row.status === "requested" && (
               <>
-                <strong>{t("Rice", "चावल")} · {rupees(row.price_paise * row.packs)}</strong>
+                <strong>{grains[shown][lang]} · {rupees(row.price_paise * row.packs)}</strong>
                 <p>{t("We’ll confirm postage by email.", "हम ईमेल से डाक खर्च की पुष्टि करेंगे।")}</p>
               </>
             )}
@@ -388,7 +389,7 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
           <>
             <p className="shop-description">
               {rice ? t("Traditional red rice, grown on our family farm in Baran.", "हम बाराँ ज़िले के अपने खेत में लाल धान की यह पारंपरिक किस्म उगाते हैं।")
-                : t("Wheat grown on our fields in Mamoni.", "मामोनी में हमारे खेत का गेहूँ।")}
+                : t("Whole pearl millet from Mamoni. Cook it with moong dal for khichdi, or grind it fresh for rotis.", "मामोनी का साबुत बाजरा। मूँग की दाल के साथ खिचड़ी बनाएँ या रोटी के लिए ताज़ा पिसवाएँ।")}
             </p>
             {packs.some(p => p.crop === crop && p.price_paise !== null) && <fieldset className="shop-size" disabled={busy}>
               <legend className="font-semibold">{t("Pack size", "पैकेट चुनें")}</legend>
@@ -500,12 +501,12 @@ export function BookingDesk({ hi, tracking, initial, initialSize = 1000, packs, 
               </section>
             )}
             <div className="mt-3 flex flex-wrap justify-between gap-x-4 text-sm">
-              <Link href={base + "/grow/" + crop} className="text-link inline-flex min-h-11 items-center">{t("How we grow it", "हम इसे कैसे उगाते हैं")}</Link>
+              <Link href={base + "/grow/" + crop} className="text-link inline-flex min-h-11 items-center">{rice ? t("How we grow it", "हम इसे कैसे उगाते हैं") : t("Cooking with bajra", "बाजरा कैसे पकाएँ")}</Link>
             </div>
           </>
         ) : (
           <form key="address" ref={addressForm} className="delivery-form mt-5 grid gap-4" onSubmit={submit}>
-            {live && <p className="checkout-notice">{t("Your rice is reserved for 15 minutes once you open PayU.", "PayU खुलने के बाद हम 15 मिनट तक आपका चावल अलग रखेंगे।")}</p>}
+            {live && <p className="checkout-notice">{t("Your grain is reserved for 15 minutes once you open PayU.", "PayU खुलने के बाद हम 15 मिनट तक आपका अनाज अलग रखेंगे।")}</p>}
             {sandbox && <p className="checkout-notice" data-test="true">
               {t("Admin preview · Use test details only. No charge or shipment.", "एडमिन पूर्वावलोकन · सिर्फ़ टेस्ट के लिए। कोई भुगतान या डिलीवरी नहीं होगी।")}
             </p>}

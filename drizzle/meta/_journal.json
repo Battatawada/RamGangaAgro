@@ -127,6 +127,13 @@
       "when": 1798156800012,
       "tag": "0017_payu_checkout_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798156800013,
+      "tag": "0018_bajra",
+      "breakpoints": true
     }
   ]
 }

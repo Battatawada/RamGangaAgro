@@ -22,7 +22,7 @@ export const publicPageSeo = [
   {
     path: "/",
     title: "Ram Ganga Naturals — Raktshali rice in Baran, Rajasthan",
-    description: `Ram Ganga Naturals grows Raktshali (Rakthashali) rice at ${farmLocation}. The farm practices natural farming. Check rice pack sizes and request a booking.`,
+    description: `Ram Ganga Naturals grows Raktshali (Rakthashali) rice at ${farmLocation}. The farm practices natural farming. See our rice and whole bajra packs.`,
     absoluteTitle: true,
   },
   {
@@ -48,7 +48,7 @@ export const publicPageSeo = [
   {
     path: "/grow",
     title: "What we grow at Mamoni, Baran | Ram Ganga Naturals",
-    description: `Raktshali (Rakthashali) rice grown at ${farmLocation} by Ram Ganga Naturals. See the grain and check household pack availability.`,
+    description: `Raktshali (Rakthashali) rice and whole bajra grown at ${farmLocation} by Ram Ganga Naturals. See the grain and check household pack availability.`,
   },
   {
     path: "/journal",
@@ -85,13 +85,13 @@ export const publicPageSeo = [
   },
   {
     path: "/book",
-    title: "Raktshali rice from Rajasthan | 500 g & 1 kg",
-    description: `Order Raktshali rice directly from our farm in Mamoni, Rajasthan. Compare pack prices, bulk rates and India Post delivery estimates before booking.`,
+    title: "Raktshali rice and whole bajra | 500 g & 1 kg",
+    description: `Order Raktshali rice or whole bajra directly from our farm in Mamoni, Rajasthan. Compare pack prices, bulk rates and India Post delivery estimates before booking.`,
   },
   {
     path: "/wholesale",
-    title: "Wholesale Raktshali rice from Rajasthan | Ram Ganga Naturals",
-    description: `See farm prices for Raktshali paddy and rice from Rajasthan. Ask about a cooking sample, a farm visit or a freight quote for your shop or kitchen.`,
+    title: "Wholesale Raktshali rice and bajra | Ram Ganga Naturals",
+    description: `Ask about wholesale bajra, Raktshali paddy and rice from Rajasthan. Ask about a cooking sample, a farm visit or a freight quote for your shop or kitchen.`,
   },
   {
     path: "/shop",
@@ -231,6 +231,7 @@ export function metadataForShopProduct(name: string, path: string): Metadata {
 }
 
 export function cropTitle(slug: string, name: string): string {
+  if (slug === "bajra") return "Whole bajra (pearl millet) from Rajasthan | Ram Ganga Naturals";
   if (slug === "raktshali-rice") {
     return `Raktshali rice (Rakthashali) from Baran, Rajasthan | Ram Ganga Naturals`;
   }

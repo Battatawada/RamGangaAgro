@@ -14,10 +14,11 @@ it.each([...hindiPages.keys()])("renders the Hindi counterpart of %s", async pat
   expect(html).not.toContain('href="/checkout"');
 });
 
-it("keeps a stale Hindi enquiry link limited to rice", async () => {
+it("defaults a stale Hindi enquiry link to rice and offers bajra", async () => {
   const html = await (await fetch(base + "/hi/wholesale?crop=wheat")).text();
   expect(html).toMatch(/<h1\b[^>]*>[^<]*थोक[^<]*<\/h1>/);
-  expect(html).toContain('name="product" value="raktshali-rice"');
+  expect(html).toMatch(/<option[^>]*value="raktshali-rice"[^>]*selected/);
+  expect(html).toContain('value="bajra"');
   expect(html).not.toContain('value="wheat"');
   expect(html).toContain("माल कहाँ भेजना है?");
   expect(html).toContain("जीएसटी नंबर");

@@ -87,7 +87,7 @@ export function PhotoReel({ views, label, hindi = false, hero = false, thumbnail
     <figure aria-label={label} className={thumbnails ? "photo-reel min-w-0 herd-gallery" : "photo-reel min-w-0"}>
       <div className={hero ? "field-window" : "reel-window"}>
         {views.map((photo, i) => (
-          <a key={photo.slot} href={"/farm-photo/" + photo.slot} aria-hidden={i !== index}
+          <a key={photo.slot} href={farmImage(photo)} aria-hidden={i !== index}
             tabIndex={i === index ? 0 : -1} className="reel-frame" onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
             {(i === index || requested === i || loaded[i] === true) && <Image src={farmImage(photo, hero ? 1200 : 800)} alt={photo.description} unoptimized fill
               {...imageEvents(i)} {...((hero || product) && i === 0

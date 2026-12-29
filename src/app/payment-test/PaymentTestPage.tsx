@@ -3,7 +3,7 @@ import { CheckoutSteps } from "@/components/CheckoutSteps";
 import Image from "next/image";
 import { testProviders, testRef, testTotal } from "@/content/payment-test";
 import { resumeTest, type PaymentTest } from "@/server/payments/test-orders";
-import { TestControls, PrintReceipt, RiceThumbnail } from "./TestControls";
+import { TestControls, PrintReceipt, GrainThumbnail } from "./TestControls";
 
 export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) {
   const t = (en: string, hindi: string) => (hi ? hindi : en);
@@ -69,9 +69,9 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
             <span className="text-sm">{testRef(row.id)}</span>
           </div>
           <div className="pay-grain">
-            <RiceThumbnail />
+            <GrainThumbnail crop={row.crop} />
             <div>
-              <h3>{grains["raktshali-rice"][hi ? 1 : 0]}</h3>
+              <h3>{grains[row.crop][hi ? 1 : 0]}</h3>
               <p>
                 {row.packs} × {weight(row.grams, hi)} · {t("Mamoni, Rajasthan", "मामोनी, राजस्थान")}
               </p>
@@ -80,7 +80,7 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
           <dl>
             <div>
               <dt>
-                {t("Rice", "चावल")} ({row.packs} × {rupees(row.price)})
+                {t("Grain", "अनाज")} ({row.packs} × {rupees(row.price)})
               </dt>
               <dd>{rupees(row.packs * row.price)}</dd>
             </div>
@@ -120,7 +120,7 @@ export function PaymentTestPage({ row, hi }: { row: PaymentTest; hi: boolean }) 
         </section>
       </article>
       <p className="pay-help">
-        <a className="text-link" href={(hi ? "/hi" : "") + "/book?size=" + row.grams}>{t("Back to shop", "दुकान पर लौटें")}</a> ·{" "}
+        <a className="text-link" href={(hi ? "/hi" : "") + "/book?crop=" + row.crop + "&size=" + row.grams}>{t("Back to shop", "दुकान पर लौटें")}</a> ·{" "}
         {t("Questions about this test?", "परीक्षण से जुड़ा कोई सवाल है?")}{" "}
         <a className="text-link" href="mailto:orders@rgagro.me">
           orders@rgagro.me

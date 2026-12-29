@@ -14,7 +14,7 @@ import { wholesaleRecipients } from "@/server/actions/core/wholesale";
 import { retailPacks } from "@/server/bookings";
 import type { PaymentTest } from "@/server/payments/test-orders";
 import { paymentStates, testPath, testProviders, testRef, testTotal } from "@/content/payment-test";
-import { rupees, weight } from "@/content/bookings";
+import { grains, shopGrains, type ShopGrain, rupees, weight } from "@/content/bookings";
 import { Editor } from "./Editor";
 
 async function checkPostalService(_: string, form: FormData) {
@@ -49,9 +49,9 @@ async function checkPostalService(_: string, form: FormData) {
 
 export default async function Payments({ reference }: { reference?: string }) {
   const [example] = reference && /^[A-F0-9]{16}$/.test(reference)
-    ? await getDb().execute<{ grams: number; packs: number; freight: number; price: number }>(sql`
-      select grams, packs, freight_paise as freight, price_paise as price from harvest_bookings
-      where reference=${reference} and crop='raktshali-rice' and status!='cancelled'
+    ? await getDb().execute<{ crop: ShopGrain; grams: number; packs: number; freight: number; price: number }>(sql`
+      select crop, grams, packs, freight_paise as freight, price_paise as price from harvest_bookings
+      where reference=${reference} and crop in ('raktshali-rice','bajra') and status!='cancelled'
       and freight_paise is not null and price_paise is not null`)
     : [];
   const uat = hasUat();
@@ -88,11 +88,10 @@ export default async function Payments({ reference }: { reference?: string }) {
                 {uat && <option value="phonepe">PhonePe sandbox</option>}
               </select>
             </label>
-            {example && <p>Copied pack size, quantity and delivery only. Check the current shop total before testing. No customer details are sent to PayU.</p>}
+            {example && <p>Copied grain, pack size, quantity and delivery only. Check the current shop total before testing. No customer details are sent to PayU.</p>}
             <TestBasket key={reference} example={example}
-              packs={packs
-                .filter((p) => p.crop === "raktshali-rice" && p.price_paise)
-                .map((p) => ({ grams: p.grams, price: p.price_paise! }))}
+              packs={shopGrains.flatMap(crop => packs.filter(p => p.crop === crop && p.price_paise)
+                .map(p => ({ crop, grams: p.grams, price: p.price_paise! })))}
             />
             <label>
               Language
@@ -154,7 +153,7 @@ export default async function Payments({ reference }: { reference?: string }) {
                 <strong className="test-mode">{paymentStates[row.state][0]}</strong>
               </div>
               <p>
-                {row.packs} × {weight(row.grams)} · {rupees(testTotal(row))} including{" "}
+                {grains[row.crop][0]} · {row.packs} × {weight(row.grams)} · {rupees(testTotal(row))} including{" "}
                 {rupees(row.freight)} delivery · Attempt {row.attempt} of 3
               </p>
               <p className="break-words text-sm">

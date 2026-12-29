@@ -1,4 +1,5 @@
 import "server-only";
+import { grains, type ShopGrain } from "@/content/bookings";
 import { z } from "zod";
 import { PRODUCTION_ENDPOINT } from "../db/connection-policy";
 
@@ -32,7 +33,7 @@ async function request(url: string, init: RequestInit) {
 }
 
 let token: { client: string; value: string; until: number } | undefined;
-export type Charge = { id: string; merchant: string; price: number; packs: number; freight: number };
+export type Charge = { crop?: ShopGrain; id: string; merchant: string; price: number; packs: number; freight: number };
 
 async function invoice(order: Charge, create: boolean) {
   const config = credentials();
@@ -50,7 +51,7 @@ async function invoice(order: Charge, create: boolean) {
   const callback = "https://rgagro.me/api/payu/live/" + order.id;
   const payload = {
     invoiceNumber:reference,source:"API",currency:"INR",subAmount:total/100,
-    description:"Ram Ganga Naturals Raktshali rice",
+    description:"Ram Ganga Naturals " + grains[order.crop ?? "raktshali-rice"][0],
     // PayU expects a local timestamp in India.
     expiryDate:new Date(Date.now()+(330+15)*60000).toISOString().slice(0,19).replace("T"," "),
     maxPaymentsAllowed:1,isPartialPaymentAllowed:false,isAmountFilledByCustomer:false,

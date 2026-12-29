@@ -50,8 +50,8 @@ export function testMessage(row: PaymentTest, state: TestState, attempt: number,
           "आपका टेस्ट ऑर्डर पूरा हो गया है। PayU ने इसकी पुष्टि कर दी है। पैसे नहीं कटे हैं और कोई पार्सल नहीं भेजा जाएगा।"))
       : intro,
     details: [
-      grains["raktshali-rice"][hi ? 1 : 0] + " · " + row.packs + " × " + weight(row.grams, hi),
-      t("Rice ", "चावल ") + rupees(row.price * row.packs),
+      grains[row.crop][hi ? 1 : 0] + " · " + row.packs + " × " + weight(row.grams, hi),
+      t("Grain ", "अनाज ") + rupees(row.price * row.packs),
       t("Delivery ", "डिलीवरी ") + rupees(row.freight),
       t("Total ", "कुल रकम ") + rupees(testTotal(row)),
     ],

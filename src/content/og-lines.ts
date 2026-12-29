@@ -10,6 +10,7 @@ export const OG_ALLOWED_PATHS = new Set<string>([
   "/",
   ...publicPageSeo.map((page) => page.path),
   "/grow/raktshali-rice",
+  "/grow/bajra",
 ]);
 
 const byPath = new Map(publicPageSeo.map((page) => [page.path, page]));

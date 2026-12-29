@@ -1,3 +1,4 @@
+import { bajraPhotos } from "@/content/bajra";
 import { CropEntry } from "@/components/CropEntry";
 import type { Crop } from "@/content/crops";
 import type { Photo } from "@/server/farm-content";
@@ -16,7 +17,7 @@ export function CropIndex({
     <ul className="mt-9 grid list-none gap-10 p-0 md:grid-cols-2">
       {crops.map((crop) => {
         const slots = crop.slug === "wheat" ? ["wheat", "rows", "farm"] : ["rice", "grain"];
-        const photo = slots.flatMap(slot => photos.filter(p => p.slot === slot))[0];
+        const photo = crop.slug === "bajra" ? bajraPhotos()[0] : slots.flatMap(slot => photos.filter(p => p.slot === slot))[0];
         return (
           <li key={crop.slug}>
             <CropEntry

@@ -12,6 +12,7 @@ export const metadata: Metadata = metadataFor("/grow");
 export default async function GrowPage() {
   const { farm, photos } = await publicFarm();
   const crops = fileContent.listCrops().map(crop => {
+    if (crop.slug === "bajra") return crop;
     const update = crop.slug === "wheat" ? farm.wheatStatus : farm.riceStatus;
     return update ? { ...crop, status: null, summary: update } : crop;
   });

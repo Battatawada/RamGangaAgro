@@ -10,7 +10,7 @@ export function FieldHero({ views, hi = false }: { views: Photo[]; hi?: boolean 
       <div className="container-page field-spread">
         <div className="field-intro">
           <h1>{hi ? <>मामोनी का<br />रक्तशाली चावल</> : <>Raktshali rice<br />from Mamoni</>}</h1>
-          <p className="field-copy">{hi ? "राजस्थान के बारां ज़िले में हमारे खेत का लाल चावल। हम यहाँ 2021 से खेती कर रहे हैं।" : "We started growing grain for our own kitchen in 2021. Today we send our red rice straight from our farm in Rajasthan."}</p>
+          <p className="field-copy">{hi ? "हमने 2021 में अपने घर के लिए खेती शुरू की थी। अब हम सीधे मामोनी से लाल चावल और साबुत बाजरा भेजते हैं।" : "We started growing grain for our own kitchen in 2021. Today we send red rice and whole bajra straight from our farm in Rajasthan."}</p>
           <div className="field-actions">
             <Link href={base + "/book"}>{hi ? "दुकान" : "Shop"}</Link>
             <Link href={base + "/wholesale"}>{hi ? "थोक ख़रीद" : "Wholesale"}</Link>

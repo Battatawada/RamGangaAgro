@@ -115,7 +115,7 @@ export async function mutate(tx: Tx, form: FormData, action: string,
   }
 
   if (action === "retail-pack") {
-    const crop = z.enum(["raktshali-rice","wheat"]).parse(id);
+    const crop = z.enum(["raktshali-rice","bajra","wheat"]).parse(id);
     const parsed = packUpdate.safeParse(Object.fromEntries(form));
     if (!parsed.success) throw new InputError("Check the pack price. Leave flat delivery blank for India Post estimates.");
     const v = parsed.data;
@@ -124,7 +124,7 @@ export async function mutate(tx: Tx, form: FormData, action: string,
     return crop+"-"+v.grams;
   }
   if (action === "booking-availability") {
-    const crop = z.enum(["raktshali-rice","wheat"]).parse(id);
+    const crop = z.enum(["raktshali-rice","bajra","wheat"]).parse(id);
     const accepting = z.enum(["yes","no"]).parse(form.get("accepting")) === "yes";
     const stock = stockGrams.safeParse(form.get("stockKg"));
     if (!stock.success) throw new InputError("Enter the available weight in multiples of 0.5 kg.");

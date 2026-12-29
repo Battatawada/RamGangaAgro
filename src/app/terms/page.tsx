@@ -39,7 +39,7 @@ export default async function TermsPage() {
           </div>
         ) : (
           <div className="prose-page mt-8">
-            <h2 className="type-h2">Who sells the rice</h2>
+            <h2 className="type-h2">Who sells the grain</h2>
             <p className="mt-4 text-ink-muted">
               {business.legalName || "Pracheer Srivastava"} sells and invoices orders
               under the name Ram Ganga Naturals. We ship from Mamoni, Shahbad,
@@ -51,7 +51,7 @@ export default async function TermsPage() {
             <h2 className="type-h2 mt-10">Household bookings</h2>
             <p className="mt-4 text-ink-muted">
               Check the pack size, quantity, address and postage before you order.
-              For paid orders we reserve rice during checkout and email confirmation
+              For paid orders we reserve grain during checkout and email confirmation
               once PayU verifies payment. For unpaid bookings we confirm postage
               and reserve stock once you agree.
             </p>

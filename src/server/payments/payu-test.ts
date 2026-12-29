@@ -1,4 +1,5 @@
 import "server-only";
+import { grains } from "@/content/bookings";
 import { z } from "zod";
 import type { TestState } from "@/content/payment-test";
 import { testInvoice, type TestInvoice } from "./test-invoice";
@@ -82,7 +83,7 @@ function invoice(reference: string, paise: number) {
 }
 
 export async function startPayuTest(input: TestInvoice, attemptId: string) {
-  const { grams, packs, paise } = testInvoice(input);
+  const { crop, grams, packs, paise } = testInvoice(input);
   const referenceId = payuReference(attemptId);
   const callback = "https://rgagro.me/api/payu/test/" + attemptId;
   const send = await api();
@@ -90,7 +91,7 @@ export async function startPayuTest(input: TestInvoice, attemptId: string) {
   const expiryDate = new Date(Date.now() + (330 + 15) * 60000).toISOString().slice(0, 19).replace("T", " ");
   const created = await send("", "POST", {
     invoiceNumber: referenceId, source: "API", expiryDate, currency: "INR", subAmount: paise / 100,
-    description: `Ram Ganga Naturals TEST Raktshali rice ${packs} x ${grams} g`,
+    description: `Ram Ganga Naturals TEST ${grains[crop][0]} ${packs} x ${grams} g`,
     maxPaymentsAllowed: 1, isPartialPaymentAllowed: false, isAmountFilledByCustomer: false,
     viaEmail: false, viaSms: false, viaWhatsapp: false,
     successURL: callback, failureURL: callback,

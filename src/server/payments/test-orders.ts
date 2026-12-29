@@ -1,5 +1,5 @@
 import "server-only";
-import { packPrice } from "@/content/bookings";
+import { packPrice, shopGrains, type ShopGrain } from "@/content/bookings";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { testPath, testTotal, type TestMode, type TestState } from "@/content/payment-test";
@@ -9,6 +9,7 @@ import { checkoutUrl, hasUat, initiate, orderStatus } from "./phonepe";
 import { hasPayuTest, payuCheckoutUrl, payuReference, retirePayuTest, startPayuTest, verifyPayuTest } from "./payu-test";
 
 export type PaymentTest = {
+  crop: ShopGrain;
   id: string;
   mode: TestMode;
   state: TestState;
@@ -33,6 +34,7 @@ type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 export class TestError extends Error {}
 
 export const testSetup = z.object({
+  crop: z.enum(shopGrains).default("raktshali-rice"),
   id: z.uuid(),
   mode: z.enum(["simulator", "phonepe", "payu"]),
   language: z.enum(["en", "hi"]),
@@ -58,12 +60,12 @@ export async function administerTest(tx: Tx, form: FormData, action: string) {
       throw new TestError("Select a team inbox for this test.");
     const grams = Number(data.grams);
     const [pack] = await tx.execute<{ price_paise: number }>(sql`select price_paise
-      from retail_packs where crop='raktshali-rice' and grams=${grams} and price_paise>=100 for share`);
+      from retail_packs where crop=${data.crop} and grams=${grams} and price_paise>=100 for share`);
     if (!pack) throw new TestError("Check the pack price.");
-    const price = packPrice("raktshali-rice", grams, data.packs, pack.price_paise);
+    const price = packPrice(data.crop, grams, data.packs, pack.price_paise);
     const [test] = await tx.execute<{ id: string }>(sql`insert into payment_tests
-      (request_id,mode,language,grams,price,packs,freight,recipient,mail_queue)
-      select ${id},${data.mode},${data.language},${grams},${price},${data.packs},${data.freight},
+      (request_id,crop,mode,language,grams,price,packs,freight,recipient,mail_queue)
+      select ${id},${data.crop},${data.mode},${data.language},${grams},${price},${data.packs},${data.freight},
         ${data.recipient || null},${JSON.stringify(data.recipient ? [{ state: "ready", attempt: 0 }] : [])}::jsonb
       on conflict(request_id) do nothing returning id`);
     if (!test) throw new TestError("Check the pack price or refresh to see the previous test.");

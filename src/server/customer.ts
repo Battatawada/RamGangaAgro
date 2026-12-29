@@ -27,8 +27,8 @@ export async function customerHistory() {
     db.execute<Receipt & { created_at: Date; pin: string }>(sql`
     select ${publicColumns}, created_at, pin from harvest_bookings
     where email=${customer.email} order by created_at desc, id`),
-    db.execute<Pick<PaymentTest, "id" | "price" | "freight" | "packs" | "grams" | "created_at" | "state">>(sql`
-      select id, price, freight, packs, grams, created_at, state from payment_tests
+    db.execute<Pick<PaymentTest, "id" | "crop" | "price" | "freight" | "packs" | "grams" | "created_at" | "state">>(sql`
+      select id, crop, price, freight, packs, grams, created_at, state from payment_tests
       where recipient=${customer.email} and delivery is not null and mode='payu'
       order by created_at desc limit 20`),
   ]);

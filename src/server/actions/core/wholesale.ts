@@ -1,3 +1,4 @@
+import { grains } from "@/content/bookings";
 import { publicFarm } from "@/server/farm-content";
 import { z } from "zod";
 import { insertContactMessage } from "@/server/db/repositories";
@@ -68,7 +69,7 @@ export async function submitWholesale(
         to,
         subject:
           "Wholesale enquiry · " +
-          "Raktshali rice" +
+          grains[data.product][0] +
           " · " +
           data.quantityKg +
           " kg",

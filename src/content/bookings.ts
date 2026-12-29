@@ -1,8 +1,14 @@
 export const grains = {
   "raktshali-rice": ["Raktshali rice", "रक्तशाली चावल"],
+  bajra: ["Whole bajra", "साबुत बाजरा"],
   wheat: ["Wheat", "गेहूँ"],
 } as const;
 export type Grain = keyof typeof grains;
+export const shopGrains = ["raktshali-rice", "bajra"] as const satisfies readonly Grain[];
+export type ShopGrain = (typeof shopGrains)[number];
+export function shopGrain(value?: string): ShopGrain {
+  return shopGrains.find(slug => slug === value) ?? shopGrains[0];
+}
 export const stages = {
   requested: ["Request received", "अनुरोध मिला"],
   confirmed: ["Booking confirmed", "बुकिंग पक्की हो गई"],

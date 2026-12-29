@@ -1,5 +1,6 @@
 "use client";
 
+import { grains, shopGrains, type ShopGrain } from "@/content/bookings";
 import { hindiValidation } from "./hindi-validation";
 
 import type { ReactNode } from "react";
@@ -8,7 +9,7 @@ import { trackEvent } from "@/components/Analytics";
 import { wholesaleAction } from "@/server/actions";
 import type { ActionResult } from "@/server/actions/result";
 
-export function WholesaleForm({ hindi = false, minimum, gstRequired }: { hindi?: boolean; minimum: number; gstRequired: boolean }) {
+export function WholesaleForm({ initial = "raktshali-rice", hindi = false, minimum, gstRequired }: { initial?: ShopGrain; hindi?: boolean; minimum: number; gstRequired: boolean }) {
   const nameRef = useRef<HTMLInputElement>(null);
   const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(
     wholesaleAction,
@@ -34,7 +35,7 @@ export function WholesaleForm({ hindi = false, minimum, gstRequired }: { hindi?:
   if (hindi) {
     const hints: Record<string, string> = {
       name: "अपना नाम लिखें।", phone: "सही फ़ोन नंबर दें।", email: "सही ईमेल पता दें।",
-      company: "अपनी दुकान या फ़र्म का नाम लिखें।", product: "रक्तशाली चावल चुनें।", gstin: "अपना जीएसटी नंबर जाँचकर दोबारा लिखें।",
+      company: "अपनी दुकान या फ़र्म का नाम लिखें।", product: "अनाज चुनें।", gstin: "अपना जीएसटी नंबर जाँचकर दोबारा लिखें।",
       quantityKg: "मात्रा पूरे किलो में लिखें। न्यूनतम मात्रा " + minimum + " किलो है।",
       destination: "शहर, राज्य और पिन कोड दें।", requirements: "अपनी बात 800 अक्षरों में लिखें।",
     };
@@ -69,8 +70,9 @@ export function WholesaleForm({ hindi = false, minimum, gstRequired }: { hindi?:
 
       <h3 className="type-h3 mt-3">{hindi ? "आपको क्या चाहिए?" : "Grain and delivery"}</h3>
       <FieldBlock label={hindi ? "अनाज" : "Product"} error={errors.product} id="wholesale-product">
-        <input type="hidden" name="product" value="raktshali-rice" />
-        <input id="wholesale-product" className="field-input" readOnly value={hindi ? "रक्तशाली चावल" : "Raktshali rice"} />
+        <select id="wholesale-product" name="product" className="field-input" defaultValue={initial}>
+          {shopGrains.map(slug => <option value={slug} key={slug}>{grains[slug][hindi ? 1 : 0]}</option>)}
+        </select>
       </FieldBlock>
 
       <FieldBlock label={hindi ? "मात्रा (किलो में)" : "Quantity (kg)"} error={errors.quantityKg} id="wholesale-qty">

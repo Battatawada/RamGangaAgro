@@ -110,6 +110,40 @@ export const crops: Crop[] = [
     tone: "raktshali",
   },
   {
+    slug: "bajra",
+    name: "Whole bajra",
+    summary: "Whole pearl millet from Mamoni, Rajasthan. Choose 500 g or 1 kg for khichdi or freshly ground flour.",
+    status: null,
+    purchasable: false,
+    pricePaise: null,
+    productSlug: null,
+    essayTitle: "Bajra in the kitchen",
+    description: [
+      "For khichdi, rinse the grains and soak them overnight. Drain, crush them lightly and cook with moong dal until soft.",
+      "For rotis, grind just what you need. Knead the flour with warm water and pat out the rotis while the dough is still warm.",
+    ],
+    facts: null,
+    onThisFarm: null,
+    inTheField: null,
+    harvest: null,
+    preparation: null,
+    mediaId: "bajra-1",
+    heroMediaId: "bajra-1",
+    story: null,
+    chapters: [],
+    season: null,
+    fieldMediaId: null,
+    photographIds: [],
+    updates: [],
+    observations: null,
+    availability: {
+      title: "Packs and delivery",
+      paragraphs: ["We pack the grain whole. Enter your PIN in the shop to see postage for your order."],
+    },
+    laterNote: null,
+    tone: "farm",
+  },
+  {
     slug: "wheat",
     name: "Wheat",
     summary: "Grown at Ram Ganga Naturals.",
@@ -149,8 +183,8 @@ export const crops: Crop[] = [
   },
 ];
 
-// Keep the wheat record for staff and past orders while only rice is on display.
-export const publicCrops = crops.filter(crop => crop.slug === "raktshali-rice");
+// Keep the wheat record for staff and past orders without listing it for sale.
+export const publicCrops = crops.filter(crop => crop.slug === "raktshali-rice" || crop.slug === "bajra");
 
 export function getCrop(slug: string): Crop | undefined {
   return publicCrops.find((crop) => crop.slug === slug);

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { nextStages, stages, type Stage } from "@/content/bookings";
+import { shopGrains, nextStages, stages, type Stage } from "@/content/bookings";
 
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email());
 const website = z.literal("");
@@ -14,7 +14,7 @@ export const findBooking = z.strictObject({
 });
 export const newBooking = z.strictObject({
   key: z.uuid(),
-  crop: z.literal("raktshali-rice", {error: "Only Raktshali rice is currently available."}),
+  crop: z.enum(shopGrains),
   grams: z.enum(["500", "1000"]).transform(Number),
   packs: z
     .string()

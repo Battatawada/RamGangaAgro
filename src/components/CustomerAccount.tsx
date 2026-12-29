@@ -73,7 +73,7 @@ export function CustomerAccount({ data: { customer, bookings, testOrders }, hi =
             <p className="text-sm">{t("No charges or shipments.", "कोई रकम नहीं कटेगी और पार्सल नहीं भेजा जाएगा।")}</p>
             {testOrders.map(order => <article key={order.id} className="mt-3 border-t pt-3">
               <Link className="text-link" href={testPath(order.id, hi)}>{testRef(order.id)} · {paymentStates[order.state][lang]}</Link>
-              <p>{date.format(new Date(order.created_at))} · {order.packs} × {weight(order.grams, hi)} · {rupees(testTotal(order))}</p>
+              <p>{date.format(new Date(order.created_at))} · {grains[order.crop][lang]} · {order.packs} × {weight(order.grams, hi)} · {rupees(testTotal(order))}</p>
             </article>)}
           </section>}
         </section>}

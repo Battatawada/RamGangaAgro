@@ -10,6 +10,7 @@ export const pageSearchIndex = {
   "/our-farm/practices": true,
   "/grow": true,
   "/grow/raktshali-rice": true,
+  "/grow/bajra": true,
   "/grow/wheat": false,
   "/journal": false,
   "/contact": true,

@@ -5,7 +5,7 @@ import type { Photo } from "@/server/farm-content";
 import { HarvestStatus } from "@/components/HarvestStatus";
 import { type CropStatus, type CropTone } from "@/content/crops";
 import { flags } from "@/server/flags";
-import { RicePacks } from "./RicePacks";
+import { GrainPacks } from "./RicePacks";
 
 type Props = {
   hindi?: boolean;
@@ -33,6 +33,7 @@ export function CropEntry({
   titleAs = "h3",
   tone = "farm",
 }: Props) {
+  const bajra = href.endsWith("/bajra");
   const showPrice = flags.STOREFRONT_ENABLED && pricePaise != null && purchasable;
   const Title = titleAs;
 
@@ -53,7 +54,7 @@ export function CropEntry({
             {name}
           </Title>
           <p className="mt-3 max-w-[36ch] text-ink-muted">{summary}</p>
-          <span className="text-link mt-5 inline-block">{hindi ? (tone === "wheat" ? "गेहूँ के बारे में पढ़ें" : "चावल के दाने देखें") : tone === "wheat" ? "Read about our wheat" : "See the rice up close"}</span>
+          <span className="text-link mt-5 inline-block">{bajra ? (hindi ? "बाजरा कैसे पकाएँ" : "Cooking with bajra") : hindi ? (tone === "wheat" ? "गेहूँ के बारे में पढ़ें" : "चावल के दाने देखें") : tone === "wheat" ? "Read about our wheat" : "See the rice up close"}</span>
           {showPrice ? (
             <p className="mt-3">
               {new Intl.NumberFormat("en-IN", {
@@ -64,7 +65,7 @@ export function CropEntry({
           ) : null}
         </div>
       </Link>
-      {href.endsWith("/raktshali-rice") && <RicePacks hi={hindi} />}
+      {(bajra || href.endsWith("/raktshali-rice")) && <GrainPacks hi={hindi} crop={bajra ? "bajra" : "raktshali-rice"} />}
     </article>
   );
 }

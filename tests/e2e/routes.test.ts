@@ -10,6 +10,7 @@ const publicPaths = [
   "/our-farm/practices",
   "/grow",
   "/grow/raktshali-rice",
+  "/grow/bajra",
   "/journal",
   "/contact",
   "/follow",
@@ -20,6 +21,7 @@ const publicPaths = [
   "/hi",
   "/hi/contact",
   "/hi/grow/raktshali-rice",
+  "/hi/grow/bajra",
 ];
 
 const dormantPaths = [
@@ -141,10 +143,11 @@ describe("the crop page", () => {
     }
   });
 
-  it.each(["/grow","/hi/grow","/wholesale","/hi/wholesale"])("offers only rice on %s", async path => {
+  it.each(["/grow","/hi/grow","/wholesale","/hi/wholesale"])("offers rice and bajra without wheat on %s", async path => {
     const html = await (await get(path)).text();
     expect(html).not.toMatch(/href="[^"]*grow\/wheat|value="wheat"|गेहूँ/);
     expect(html).toContain("raktshali-rice");
+    expect(html).toContain("bajra");
   });
 });
 

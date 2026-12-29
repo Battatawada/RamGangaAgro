@@ -11,6 +11,7 @@ import {
   rupees,
   stages,
   weight,
+  type ShopGrain,
   type Receipt,
 } from "@/content/bookings";
 import { Editor } from "./Editor";
@@ -94,7 +95,7 @@ function BookingRow({ row: r }: { row: Booking }) {
       {total === null && r.price_paise !== null && r.status === "requested" && (
         <p className="font-semibold">Grain {rupees(r.price_paise * r.packs)} · Check India Post charges</p>
       )}
-      {!r.payu_invoice && total !== null && r.crop === "raktshali-rice" && r.status !== "cancelled" && (
+      {!r.payu_invoice && total !== null && r.crop !== "wheat" && r.status !== "cancelled" && (
         <Link className="text-link inline-flex min-h-11 items-center" href={"/admin/payments?ref=" + r.reference}>
           Preview this order in PayU sandbox
         </Link>
@@ -184,11 +185,11 @@ export default async function Bookings({
       sql`select status,count(*)::int as count from harvest_bookings group by status`,
     ),
     retailPacks(),
-    getDb().execute<Pick<PaymentTest, "id" | "price" | "freight" | "packs" | "grams" | "state">>(sql`
-      select id, price, freight, packs, grams, state from payment_tests
+    getDb().execute<Pick<PaymentTest, "id" | "crop" | "price" | "freight" | "packs" | "grams" | "state">>(sql`
+      select id, crop, price, freight, packs, grams, state from payment_tests
       where mode='payu' and delivery is not null order by created_at desc limit 5`),
-    getDb().execute<{id:string; grams:number; total:number; overdue:boolean}>(sql`
-      select id,grams*packs as grams,price*packs+freight as total,created_at<now()-interval '20 minutes' as overdue
+    getDb().execute<{id:string; crop:ShopGrain; grams:number; total:number; overdue:boolean}>(sql`
+      select id,crop,grams*packs as grams,price*packs+freight as total,created_at<now()-interval '20 minutes' as overdue
       from payu_checkouts where state in ('starting','pending') order by created_at limit 40`),
   ]);
   const url = (n: number) =>
@@ -200,17 +201,17 @@ export default async function Bookings({
       {!!pending.length && <section className="my-5">
         <h2 className="type-h3">Awaiting PayU verification · Stock held</h2>
         {pending.map(p => <p key={p.id} className="my-2 break-all">
-          {p.id} · {weight(p.grams)} · {rupees(p.total)} {p.overdue && <strong> · Check invoice in PayU</strong>}
+          {p.id} · {grains[p.crop][0]} · {weight(p.grams)} · {rupees(p.total)} {p.overdue && <strong> · Check invoice in PayU</strong>}
         </p>)}
       </section>}
       {!!tests.length && <section className="mt-5 rounded-lg bg-green-soft p-4">
         <h2 className="font-semibold">Latest PayU test orders · No dispatch or stock changes</h2>
         {tests.map(order => <Link key={order.id} className="text-link block py-2" href={"/admin/payments#" + testRef(order.id)}>
-          {testRef(order.id)} · {order.packs} × {weight(order.grams)} · {rupees(testTotal(order))} · {paymentStates[order.state][0]}
+          {testRef(order.id)} · {grains[order.crop][0]} · {order.packs} × {weight(order.grams)} · {rupees(testTotal(order))} · {paymentStates[order.state][0]}
         </Link>)}
       </section>}
       <p className="my-5 max-w-3xl">
-        Both sizes share one stock balance. Set a price and choose either India Post estimates
+        Each grain has its own stock balance shared by both sizes. Set a price and choose either India Post estimates
         or a flat delivery charge. Leaving both delivery options empty closes that size.
         PayU reserves stock at checkout. Unpaid requests deduct stock on confirmation. Cancelling
         before dispatch restores it. New requests and stage changes email the customer

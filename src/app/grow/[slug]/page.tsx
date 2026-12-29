@@ -1,4 +1,6 @@
-import { RicePacks } from "@/components/RicePacks";
+import { PhotoReel } from "@/components/PhotoReel";
+import { bajraPhotos } from "@/content/bajra";
+import { GrainPacks } from "@/components/RicePacks";
 import { RiceGallery } from "@/components/RiceGallery";
 import { publicFarm } from "@/server/farm-content";
 import { publishedPosts } from "@/server/farm-content";
@@ -28,7 +30,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     return { title: "Page not found", robots: { index: false, follow: true } };
   }
   const {farm} = await publicFarm();
-  const update = slug === "wheat" ? farm.wheatStatus : farm.riceStatus;
+  const update = slug === "bajra" ? null : slug === "wheat" ? farm.wheatStatus : farm.riceStatus;
   const path = `/grow/${crop.slug}`;
   return metadataForPath(path, {
     title: cropTitle(crop.slug, crop.name),
@@ -62,10 +64,11 @@ export default async function CropPage({ params }: Params) {
   const notes = (await publishedPosts()).filter(p => p.cropSlugs.includes(crop.slug));
   const { farm, photos } = await publicFarm();
   const rice = slug === "raktshali-rice" && photos.find(p => p.slot === "rice");
+  const bajra = slug === "bajra";
   const wheat = crop.slug === "wheat";
   const view = (wheat ? ["wheat", "rows", "farm"] : ["grain", "farm"]).find(slot => photos.some(p => p.slot === slot));
-  const update = wheat ? farm.wheatStatus : farm.riceStatus;
-  const season = wheat ? farm.wheatSeason : farm.riceSeason;
+  const update = bajra ? null : wheat ? farm.wheatStatus : farm.riceStatus;
+  const season = bajra ? null : wheat ? farm.wheatSeason : farm.riceSeason;
   const siblings = fileContent.otherCrops(crop.slug);
   const photographs = crop.photographIds.map((id) => mediaById(id)).filter(isAsset);
   const field = crop.fieldMediaId ? mediaById(crop.fieldMediaId) : undefined;
@@ -88,9 +91,9 @@ export default async function CropPage({ params }: Params) {
           {wheat && farm.wheat && <p className="mt-4">Variety · {farm.wheat}</p>}
           {season && <p className="mt-4">Harvest · {season}</p>}
           <p className="type-deck mt-5 text-ink-muted">{crop.summary}</p>
-          {!wheat && <RicePacks />}
+          {!wheat && <GrainPacks crop={bajra ? "bajra" : "raktshali-rice"} />}
           <div className="mt-7 flex flex-wrap items-center gap-5">
-            <Link className="btn btn-primary" href={"/book?crop="+crop.slug}>{wheat ? "View packs and prices" : "Book Raktshali rice"}</Link>
+            <Link className="btn btn-primary" href={"/book?crop="+crop.slug}>{bajra ? "Shop bajra" : wheat ? "View packs and prices" : "Book Raktshali rice"}</Link>
             <Link className="text-link" href={"/wholesale?crop=" + crop.slug + "#quote"}>Wholesale enquiry</Link>
             <Link className="text-link" href="/follow">Harvest updates</Link>
           </div>
@@ -98,7 +101,7 @@ export default async function CropPage({ params }: Params) {
             <p className="mt-4 text-ink-muted">Season: {crop.season}</p>
           ) : null}
         </div>
-        {rice ? <RiceGallery secondary={photos.some(p => p.slot === "grain")} description={rice.description} /> : (
+        {bajra ? <PhotoReel views={bajraPhotos()} product label="Whole bajra from Mamoni" /> : rice ? <RiceGallery secondary={photos.some(p => p.slot === "grain")} description={rice.description} /> : (
           view ? <FarmView photos={photos} slot={view} priority /> : <Brand compact />
         )}
       </div>
@@ -254,7 +257,7 @@ export default async function CropPage({ params }: Params) {
             <h2 className="type-h2">{crop.availability.title}</h2>
             <Prose paragraphs={crop.availability.paragraphs} />
             <p className="mt-4">
-              <Link href={wheat ? "/follow" : "/book?crop=raktshali-rice"} className="text-link">{wheat ? "Follow the farm" : "Choose a rice pack"}</Link>
+              <Link href={wheat ? "/follow" : "/book?crop=" + slug} className="text-link">{wheat ? "Follow the farm" : "Choose a pack"}</Link>
             </p>
           </section>
 

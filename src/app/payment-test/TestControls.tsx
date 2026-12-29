@@ -6,9 +6,9 @@ import { useEffect, useState, useTransition } from "react";
 import { testProviders, type TestMode, type TestState } from "@/content/payment-test";
 import { paymentStep } from "./actions";
 
-export function RiceThumbnail() {
+export function GrainThumbnail({ crop }: { crop: string }) {
   const [fallback, setFallback] = useState(false);
-  return <Image src={fallback ? "/rg-logo.png" : "/farm-photo/rice"} alt="" width={84} height={84}
+  return <Image src={fallback ? "/rg-logo.png" : crop === "bajra" ? "/bajra-1-320.webp" : "/farm-photo/rice"} alt="" width={84} height={84}
     unoptimized onError={() => setFallback(true)} />;
 }
 

@@ -1,3 +1,4 @@
+import { shopGrains } from "@/content/bookings";
 import { z } from "zod";
 
 /**
@@ -81,7 +82,7 @@ export const wholesaleRules = (minimum: number, gstRequired: boolean) => z
       .min(10, "Enter a phone number.")
       .max(20, "That phone number is too long."),
     company: z.string().trim().min(1, "Enter a company name.").max(120),
-    product: z.literal("raktshali-rice", {error: "Only Raktshali rice is currently available."}),
+    product: z.enum(shopGrains),
     quantityKg: z.coerce
       .number()
       .int("Enter whole kilograms.")

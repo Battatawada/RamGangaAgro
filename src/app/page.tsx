@@ -16,6 +16,7 @@ export default async function HomePage() {
   const views = ["farm", "path", "garden", "light"].flatMap(slot => photos.filter(p => p.slot === slot));
   const hasRicePhoto = photos.some(p => ["rice","grain"].includes(p.slot));
   const crops = fileContent.listCrops().map(crop => {
+    if (crop.slug !== "raktshali-rice") return crop;
     const update = farm.riceStatus;
     return {
       ...crop,

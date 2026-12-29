@@ -42,17 +42,26 @@ it("uses server pricing and records delivery only against a sandbox order", asyn
   const query = new PgDialect().sqlToQuery(execute.mock.calls[1][0]);
   expect(query.sql).toContain("insert into payment_tests");
   expect(query.sql).not.toMatch(/harvest_bookings|mail_queue/);
-  expect(query.params.slice(0,7)).toEqual([input.key,"hi",1000,20000,7,56000,"buyer@example.org"]);
-  expect(JSON.parse(query.params[7] as string)).toEqual({
+  expect(query.params.slice(0,8)).toEqual([input.key,input.crop,"hi",1000,20000,7,56000,"buyer@example.org"]);
+  expect(JSON.parse(query.params[8] as string)).toEqual({
     name:input.name,address:input.address,phone:input.phone,pin:input.pin,
   });
+});
+
+it("checks the bajra stock and saves a separate seven-kilo invoice at the bajra price", async () => {
+  execute.mockResolvedValueOnce([{...pack,price_paise:7000}]).mockResolvedValueOnce([{id:input.key}]);
+  expect(await shopTest({...input,crop:"bajra"})).toEqual({path:checkout});
+  const dialect = new PgDialect();
+  expect(dialect.sqlToQuery(execute.mock.calls[0][0]).params[0]).toBe("bajra");
+  const invoice = dialect.sqlToQuery(execute.mock.calls[1][0]);
+  expect(invoice.params.slice(0,7)).toEqual([input.key,"bajra","hi",1000,7000,7,56000]);
 });
 
 it("goes straight to the hosted test for the exact displayed single-pack total", async () => {
   execute.mockResolvedValueOnce([pack]).mockResolvedValueOnce([{id:input.key}]);
   expect(await shopTest({...input,packs:"1"})).toEqual({path:checkout});
   const query = new PgDialect().sqlToQuery(execute.mock.calls[1][0]);
-  expect(query.params.slice(0,6)).toEqual([input.key,"hi",1000,30000,1,13900]);
+  expect(query.params.slice(0,7)).toEqual([input.key,input.crop,"hi",1000,30000,1,13900]);
 });
 
 it("resumes an existing invoice and returns to its receipt on an uncertain result", async () => {

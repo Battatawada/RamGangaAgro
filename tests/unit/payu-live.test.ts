@@ -24,6 +24,14 @@ beforeEach(()=>{
 });
 afterEach(()=>{vi.unstubAllGlobals(); vi.unstubAllEnvs();});
 
+it("labels the PayU invoice with the chosen grain", async () => {
+  respond({totalAmount:177});
+  expect(await createLink({...charge, crop:"bajra", price:7000})).toBe(paymentLink);
+  expect(JSON.parse(send.mock.calls[1][1].body)).toMatchObject({
+    description:"Ram Ganga Naturals Whole bajra", subAmount:177,
+  });
+});
+
 it("binds the exact INR total and callback to a single-use link",async()=>{
   respond({});
   expect(await createLink(charge)).toBe(paymentLink);

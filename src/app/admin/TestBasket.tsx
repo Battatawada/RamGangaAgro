@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { packPrice, parcelRegions, retailPostage, rupees, weight } from "@/content/bookings";
+import { grains, type ShopGrain, packPrice, parcelRegions, retailPostage, rupees, weight } from "@/content/bookings";
 
 export function RefreshTests() {
   const router = useRouter();
@@ -13,25 +13,41 @@ export function RefreshTests() {
   );
 }
 
-export function TestBasket({ packs, example }: { packs: { grams: number; price: number }[]; example?: { grams: number; packs: number; freight: number; price: number } }) {
-  const [size, setSize] = useState(example?.grams ?? packs[0]?.grams);
+export function TestBasket({ packs, example }: { packs: { crop: ShopGrain; grams: number; price: number }[]; example?: { crop: ShopGrain; grams: number; packs: number; freight: number; price: number } }) {
+  const [crop, setCrop] = useState(example?.crop ?? packs[0]?.crop);
+  const choices = packs.filter(pack => pack.crop === crop);
+  const [size, setSize] = useState(example?.grams ?? choices[0]?.grams);
   const [quantity, setQuantity] = useState(String(example?.packs ?? 1));
   const [packaging, setPackaging] = useState("100");
   const [destination, setDestination] = useState(example ? "custom" : "1");
   const [custom, setCustom] = useState(example ? (example.freight / 100).toFixed(2) : "");
   const [trial, setTrial] = useState("");
-  const selected = packs.find((p) => p.grams === size);
-  if (!selected) return <p role="alert">Set a rice pack price in Bookings before testing.</p>;
+  const selected = choices.find((p) => p.grams === size);
+  if (!selected) return <p role="alert">Set a pack price in Bookings before testing.</p>;
   const count = Number(quantity);
   const grams = size * count + Number(packaging);
   const charges = retailPostage(grams);
   const freight =
     destination === "custom" ? Math.round(Number(custom) * 100) : charges[Number(destination)];
-  const subtotal = packPrice("raktshali-rice", size, count, selected.price) * count;
+  const subtotal = packPrice(crop, size, count, selected.price) * count;
   return (
     <>
       <label>
-        Raktshali rice
+        Grain
+        <select name="crop" className="field-input" value={crop} onChange={e => {
+          const next = packs.find(p => p.crop === e.target.value);
+          if (!next) return;
+          setCrop(next.crop);
+          setSize(next.grams);
+          setTrial("");
+        }}>
+          {Array.from(new Set(packs.map(p => p.crop))).map(slug => (
+            <option key={slug} value={slug}>{grains[slug][0]}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Pack size
         <select
           className="field-input"
           name="grams"
@@ -41,7 +57,7 @@ export function TestBasket({ packs, example }: { packs: { grams: number; price: 
             setTrial("");
           }}
         >
-          {packs.map((p) => (
+          {choices.map((p) => (
             <option key={p.grams} value={p.grams}>
               {weight(p.grams)} · {rupees(p.price)}
             </option>
@@ -111,7 +127,7 @@ export function TestBasket({ packs, example }: { packs: { grams: number; price: 
       <div className="test-quote tabular-nums" aria-live="polite">
         {example && example.price * example.packs !== subtotal && <p>Original grain subtotal {rupees(example.price * example.packs)}. The test uses current prices.</p>}
         <p>
-          Rice <b>{rupees(subtotal)}</b>
+          Grain <b>{rupees(subtotal)}</b>
         </p>
         <p>
           Postage incl. GST <b>{rupees(freight)}</b>
