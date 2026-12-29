@@ -6,7 +6,7 @@ import { metadataFor } from "@/content/seo";
 
 export const metadata: Metadata = metadataFor("/terms");
 
-const LAST_UPDATED = "15 December 2026";
+const LAST_UPDATED = "29 December 2026";
 
 export default async function TermsPage() {
   const { policy, business, policyDate } = await publicFarm();
@@ -16,7 +16,7 @@ export default async function TermsPage() {
       <div className="container-page section">
         <h1 className="type-h1">Terms</h1>
         <p className="type-caption mt-4">
-          Last updated: {policyDate || LAST_UPDATED}
+          Last updated: {(policy.terms && policyDate) || LAST_UPDATED}
         </p>
 
         {business.legalName && (
@@ -39,15 +39,40 @@ export default async function TermsPage() {
           </div>
         ) : (
           <div className="prose-page mt-8">
-            <h2 className="type-h2">What this site is</h2>
+            <h2 className="type-h2">Who sells the rice</h2>
             <p className="mt-4 text-ink-muted">
-              Ram Ganga Naturals publishes information about its farm at Mamoni,
-              Baran district, Rajasthan. You can request a household booking for available packs. Enquiries and waitlist signups are not
-              orders.
+              {business.legalName || "Pracheer Srivastava"} sells and invoices orders
+              under the name Ram Ganga Naturals. We ship from Mamoni, Shahbad,
+              Baran district, Rajasthan 325217. For help with an order, email{" "}
+              <a className="text-link" href="mailto:orders@rgagro.me">orders@rgagro.me</a>
+              {business.phone && <> or call <a className="text-link" href={"tel:" + business.phone.replace(/[^+0-9]/g, "")}>{business.phone}</a></>}.
             </p>
 
             <h2 className="type-h2 mt-10">Household bookings</h2>
-            <p className="mt-4 text-ink-muted">Check the pack size, quantity, address and delivery charge before placing your order. Where PayU is available, we hold the rice during checkout and confirm your order by email after verifying payment. For an unpaid request, we confirm the final postage and reserve stock once you agree. To change or cancel an order, email orders@rgagro.me with your reference before dispatch.</p>
+            <p className="mt-4 text-ink-muted">
+              Check the pack size, quantity, address and postage before you order.
+              For paid orders we reserve rice during checkout and email confirmation
+              once PayU verifies payment. For unpaid bookings we confirm postage
+              and reserve stock once you agree. Test payments never result in a charge or shipment.
+            </p>
+            <h2 className="type-h2 mt-10 scroll-mt-28" id="shipping">Shipping and delivery</h2>
+            <p className="mt-4 text-ink-muted">
+              Enter your PIN at checkout to see the delivery charge. We dispatch
+              paid orders by India Post within 2–3 business days of confirmation.
+              Delivery usually takes another 3–10 business days, depending on your PIN.
+            </p>
+            <h2 className="type-h2 mt-10 scroll-mt-28" id="refunds">Cancellations, returns and refunds</h2>
+            <p className="mt-4 text-ink-muted">
+              To change or cancel an order, email <a href="mailto:orders@rgagro.me" className="text-link">orders@rgagro.me</a>{" "}
+              with your order number before dispatch. We refund the full amount if you cancel before dispatch.
+              If your order arrives damaged or you receive the wrong item, contact us
+              with your order number so we can arrange a replacement or refund. Please contact us before returning a parcel.
+            </p>
+            <p className="mt-4 text-ink-muted">
+              We initiate refunds to your original payment method within 5 business days of approval.
+              Your bank may take additional time to credit the money. If you were debited
+              without receiving confirmation, email us the payment reference before trying again.
+            </p>
             <h2 className="type-h2 mt-10">Enquiries and availability</h2>
             <p className="mt-4 text-ink-muted">
               Use the{" "}

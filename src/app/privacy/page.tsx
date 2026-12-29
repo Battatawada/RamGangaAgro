@@ -7,7 +7,7 @@ import { metadataFor } from "@/content/seo";
 
 export const metadata: Metadata = metadataFor("/privacy");
 
-const LAST_UPDATED = "15 December 2026";
+const LAST_UPDATED = "29 December 2026";
 
 export default async function PrivacyPage() {
   const { policy, business, policyDate } = await publicFarm();
@@ -20,7 +20,7 @@ export default async function PrivacyPage() {
       <div className="container-page section">
         <h1 className="type-h1">Privacy</h1>
         <p className="type-caption mt-4">
-          Last updated: {policyDate || LAST_UPDATED}
+          Last updated: {(policy.privacy && policyDate) || LAST_UPDATED}
         </p>
 
         {business.legalName && (
@@ -50,8 +50,9 @@ export default async function PrivacyPage() {
 
             <h2 className="type-h2 mt-10">Who we are</h2>
             <p className="mt-4 text-ink-muted">
-              Ram Ganga Naturals is a farm in Mamoni, Shahbad tehsil, Baran
-              district, Rajasthan. You can reach us through the{" "}
+              {business.legalName || "Pracheer Srivastava"} operates Ram Ganga Naturals
+              in Mamoni, Shahbad tehsil, Baran district, Rajasthan 325217.
+              You can reach us through the{" "}
               <Link href="/contact" className="text-link">
                 contact page
               </Link>
@@ -160,11 +161,10 @@ export default async function PrivacyPage() {
 
             <h2 className="type-h2 mt-10">Who can see your data</h2>
             <p className="mt-4 text-ink-muted">
-              Vercel hosts the site. We store enquiries and waitlist entries in
-              a database hosted by Neon. Only authorised farm operators can read
-              enquiries. Clerk handles operator sign-in and may use cookies to
-              maintain sessions. You can use the public forms without an
-              account.
+              Oracle Cloud hosts the site and Cloudflare routes traffic to it.
+              We store orders, enquiries and waitlist entries in a database hosted by Neon.
+              Clerk handles customer and staff sign-in and may use cookies to keep you signed in.
+              You can use the public forms without an account.
               {transactionalEmail
                 ? " Brevo processes outbound confirmation mail."
                 : null}
@@ -176,6 +176,11 @@ export default async function PrivacyPage() {
                 : null}
             </p>
 
+            <p className="mt-4 text-ink-muted">
+              PayU processes payments on its own checkout page. We share the order reference,
+              description and amount and record the payment status. We do not collect your
+              card number or UPI PIN. We give India Post the delivery details needed to ship your parcel.
+            </p>
             <h2 className="type-h2 mt-10">How long we keep it</h2>
             <p className="mt-4 text-ink-muted">
               {policy.retention ||

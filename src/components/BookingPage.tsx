@@ -106,6 +106,9 @@ export async function BookingPage({
         <Link className="text-link" href={base + "/terms"}>
           {hi ? "शर्तें" : "Booking terms"}
         </Link>
+        <Link className="text-link" href={base + "/terms#shipping"}>
+          {hi ? "डिलीवरी और रिफ़ंड" : "Shipping and refunds"}
+        </Link>
       </div>
     </div>
   );

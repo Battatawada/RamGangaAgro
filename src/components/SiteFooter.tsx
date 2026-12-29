@@ -70,6 +70,8 @@ export async function SiteFooter({ hindi = false }: { hindi?: boolean }) {
           <nav aria-label={hindi ? "नीतियाँ" : "Legal"}>
             <div className="flex flex-col items-start mb-1">
               <Link className="inline-flex items-center min-h-11" href={(hindi ? "/hi" : "")+"/book?track=1"}>{hindi ? "बुकिंग देखें" : "Track booking"}</Link>
+              <Link className="inline-flex items-center min-h-11" href={(hindi ? "/hi" : "")+"/terms#shipping"}>{hindi ? "डिलीवरी और डाक खर्च" : "Shipping and delivery"}</Link>
+              <Link className="inline-flex items-center min-h-11" href={(hindi ? "/hi" : "")+"/terms#refunds"}>{hindi ? "ऑर्डर रद्द करना और रिफ़ंड" : "Cancellations and refunds"}</Link>
               <Link className="inline-flex items-center min-h-11" href={(hindi ? "/hi" : "")+"/wholesale"}>{hindi ? "थोक ख़रीद" : "Wholesale"}</Link>
             </div>
             <ul className="flex flex-col gap-1">
