@@ -1,12 +1,11 @@
 import { publicFarm } from "@/server/farm-content";
-import { farmLocation, farmTeam } from "@/content/contact-config";
+import { farmLocation } from "@/content/contact-config";
 
 export async function TrustBlock() {
   const { business: trustDetails } = await publicFarm();
   const rows = [
     { label: "Business", value: trustDetails.legalName },
     { label: "Business type", value: trustDetails.entity },
-    { label: "Owner", value: farmTeam.en.owner },
     { label: "Dispatch address", value: farmLocation + " 325217" },
     { label: "FSSAI", value: trustDetails.fssai },
     { label: "GSTIN", value: trustDetails.gstin },

@@ -27,7 +27,7 @@ export default async function Contact() {
           <h2 className="type-h3">फ़सल की ख़बर</h2>
           <p>नई फ़सल आने पर हम आपको एक ईमेल भेज सकते हैं। <Link className="text-link" href="/hi/follow">फ़सल की ख़बर पाएँ।</Link></p>
           <h2 className="type-h3">पता</h2>
-          <p>राम गंगा नैचुरल्स की मालिक {farmTeam.hi.owner} हैं। हम मामोनी, तहसील शाहबाद, ज़िला बारां, राजस्थान 325217 से पार्सल भेजते हैं।</p>
+          <p>राम गंगा नैचुरल्स मामोनी, तहसील शाहबाद, ज़िला बारां, राजस्थान 325217 से पार्सल भेजता है।</p>
           <More paths={["/follow","/grow","/wholesale"]} />
         </aside>
       </div>

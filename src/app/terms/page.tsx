@@ -7,7 +7,7 @@ import { farmTeam } from "@/content/contact-config";
 
 export const metadata: Metadata = metadataFor("/terms");
 
-const LAST_UPDATED = "29 December 2026";
+const LAST_UPDATED = "2 January 2027";
 
 export default async function TermsPage() {
   const { policy, business, policyDate } = await publicFarm();
@@ -42,9 +42,9 @@ export default async function TermsPage() {
           <div className="prose-page mt-8">
             <h2 className="type-h2">Business and order enquiries</h2>
             <p className="mt-4 text-ink-muted">
-              {farmTeam.en.owner} owns Ram Ganga Naturals. We ship Raktshali rice and
-              whole bajra from Mamoni, Shahbad, Baran district, Rajasthan 325217.
-              For help with an order, contact {farmTeam.en.orders} at{" "}
+              Ram Ganga Naturals ships Raktshali rice and whole bajra from Mamoni,
+              Shahbad, Baran district, Rajasthan 325217. For help with an order,
+              contact {farmTeam.en.orders} at{" "}
               <a className="text-link" href="mailto:orders@rgagro.me">orders@rgagro.me</a>
               {business.phone && <> or call <a className="text-link" href={"tel:" + business.phone.replace(/[^+0-9]/g, "")}>{business.phone}</a></>}.
             </p>

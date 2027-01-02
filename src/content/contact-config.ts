@@ -8,8 +8,8 @@ export const farmLocation =
   "Mamoni, Shahbad tehsil, Baran district, Rajasthan" as const;
 
 export const farmTeam = {
-  en: { owner: "Anjana Verma", orders: "Pracheer Srivastava" },
-  hi: { owner: "अंजना वर्मा", orders: "प्रचीर श्रीवास्तव" },
+  en: { orders: "Pracheer Srivastava" },
+  hi: { orders: "प्रचीर श्रीवास्तव" },
 } as const;
 
 export const publicContact = {

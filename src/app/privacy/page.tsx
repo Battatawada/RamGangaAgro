@@ -8,7 +8,7 @@ import { farmTeam } from "@/content/contact-config";
 
 export const metadata: Metadata = metadataFor("/privacy");
 
-const LAST_UPDATED = "29 December 2026";
+const LAST_UPDATED = "2 January 2027";
 
 export default async function PrivacyPage() {
   const { policy, business, policyDate } = await publicFarm();
@@ -51,8 +51,8 @@ export default async function PrivacyPage() {
 
             <h2 className="type-h2 mt-10">Who we are</h2>
             <p className="mt-4 text-ink-muted">
-              {farmTeam.en.owner} owns Ram Ganga Naturals in Mamoni, Shahbad tehsil,
-              Baran district, Rajasthan 325217. {farmTeam.en.orders} handles order enquiries.
+              Ram Ganga Naturals operates from Mamoni, Shahbad tehsil, Baran district,
+              Rajasthan 325217. {farmTeam.en.orders} handles order enquiries.
               You can reach us through the{" "}
               <Link href="/contact" className="text-link">
                 contact page
